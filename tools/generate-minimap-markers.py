@@ -5,6 +5,7 @@ Positions come from the server data, so the file follows the map:
 
   stairs, ladders and rope spots that lead up   -> up arrow
   holes, stairs and grates that lead down       -> down arrow
+    (not inside the towns, where they cover the whole map)
   NPCs trading runes, wands or blank runes      -> bag
   NPCs trading weapons, armor or shields        -> sword
   NPCs trading bows, arrows, bolts or spears    -> spear
@@ -36,6 +37,26 @@ PRIORITY = [ICON_TEMPLE, ICON_BANK, ICON_MAGIC, ICON_MELEE, ICON_AMMO, ICON_QUES
 BLANK_RUNE = 3147
 MIN_MELEE_GOODS = 3
 OTBM_ITEM, OTBM_TOWN = 6, 13
+
+# Towns where the up and down arrows are left out: name, x and y range, floors.
+# The ranges follow the house tiles of each town with some margin around them.
+# Floors below the street level (sewers, caves) keep their arrows, except in
+# Kazordoon, which is built inside the mountain.
+TOWN_AREAS = [
+    ("Thais", 32240, 32495, 32128, 32351, 0, 7),
+    ("Carlin", 32240, 32447, 31632, 31871, 0, 7),
+    ("Ab'Dendriel", 32592, 32751, 31552, 31711, 0, 7),
+    ("Kazordoon", 32560, 32687, 31792, 31983, 0, 12),
+    ("Venore", 32864, 33023, 32016, 32159, 0, 7),
+    ("Edron", 33120, 33359, 31728, 31919, 0, 7),
+    ("Darashia", 33168, 33311, 32368, 32495, 0, 7),
+    ("Ankrahmun", 33040, 33263, 32752, 32895, 0, 7),
+    ("Port Hope", 32528, 32719, 32720, 32831, 0, 7),
+]
+
+
+def in_town(x, y, z):
+    return any(x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1 for _, x0, x1, y0, y1, z0, z1 in TOWN_AREAS)
 OTBM_ATTR_CHEST_QUEST = 28
 # Sizes of the OTBM item attributes that come before the chest quest number.
 OTBM_ATTR_SIZES = {3: 4, 4: 2, 5: 2, 8: 5, 9: 2, 10: 2, 12: 1, 14: 1, 15: 1, 16: 4, 17: 1,
@@ -192,6 +213,8 @@ def map_marks(root, up, down):
         # Towns left in the map without a temple tile get no mark.
         if (x, y, z) in temples:
             marks.append(((x, y, z), ICON_TEMPLE, temples[(x, y, z)]))
+        if in_town(x, y, z):
+            continue
         if ids & up:
             marks.append(((x, y, z), ICON_UP, "Subida"))
         elif ids & down:
