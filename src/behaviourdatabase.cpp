@@ -709,6 +709,12 @@ void BehaviourDatabase::reactBehaviours(BehaviourSituation_t situation, Player* 
 		protectRaritySale = createsMoney && deletesItems;
 		excludedRarityFromCount = false;
 		raritySaleFailed = false;
+		chargedForItems = false;
+		refundedGold = 0;
+		createsInRule = 0;
+		for (const NpcBehaviourAction* action : behaviour->actions) {
+			createsInRule += action->type == BEHAVIOUR_TYPE_CREATE ? 1 : 0;
+		}
 		pendingSaleMoney = 0;
 
 		for (const NpcBehaviourCondition* condition : behaviour->conditions) {
@@ -760,6 +766,11 @@ void BehaviourDatabase::reactBehaviours(BehaviourSituation_t situation, Player* 
 		if (situation == SITUATION_VANISH) {
 			npc->conversationEndTime = 0;
 			idle();
+		}
+
+		if (const char* refusal = purchaseRefusal(behaviour, player)) {
+			npc->doSay(refusal);
+			return;
 		}
 
 		for (const NpcBehaviourAction* action : behaviour->actions) {
@@ -882,6 +893,169 @@ bool BehaviourDatabase::checkCondition(const NpcBehaviourCondition* condition, P
 	return true;
 }
 
+// A paid purchase needs one free place (or a pile of the same item to top up) and
+// the strength to carry at least one: the merchant packs the rest into new
+// backpacks, but not without room. Returns what the NPC says when it refuses.
+const char* BehaviourDatabase::purchaseRefusal(const NpcBehaviour* behaviour, Player* player)
+{
+	bool pays = false;
+	bool creates = false;
+	bool createsContainer = false;
+	for (const NpcBehaviourAction* action : behaviour->actions) {
+		pays = pays || action->type == BEHAVIOUR_TYPE_DELETEMONEY;
+		creates = creates || action->type == BEHAVIOUR_TYPE_CREATE;
+		createsContainer = createsContainer || action->type == BEHAVIOUR_TYPE_CREATECONTAINER;
+	}
+	if (!pays || (!creates && !createsContainer)) {
+		return nullptr;
+	}
+
+	// The item of the first Create: Create(Type) or a fixed id such as Create(3503).
+	// Type alone can be left over from an earlier offer of the same conversation.
+	int32_t createdId = type;
+	for (const NpcBehaviourAction* action : behaviour->actions) {
+		if (action->type == BEHAVIOUR_TYPE_CREATE && action->expression) {
+			if (action->expression->type == BEHAVIOUR_TYPE_NUMBER) {
+				createdId = action->expression->number;
+			}
+			break;
+		}
+	}
+
+	if (!creates || createdId <= 0 || createdId >= static_cast<int32_t>(Item::items.size())) {
+		// A backpack full of something: it only needs a free place.
+		return g_game.getFreeBagSlots(player) == 0 ? "Your bags are full. Make some room first." : nullptr;
+	}
+
+	const ItemType& it = Item::items[createdId];
+	if (!player->hasFlag(PlayerFlag_HasInfiniteCapacity) && it.weight > player->getFreeCapacity()) {
+		return "You cannot carry that much weight.";
+	}
+
+	if (g_game.getFreeBagSlots(player) == 0 &&
+		(!it.stackable || player->getItemTypeCount(static_cast<uint16_t>(createdId)) == 0)) {
+		return "Your bags are full. Make some room first.";
+	}
+	return nullptr;
+}
+
+// Bought items that found no room in the bags: the merchant packs them into new
+// backpacks (BACKPACK_PRICE each) and gives back the gold of whatever still cannot
+// be carried. Items the NPC gives away (no DeleteMoney) keep the old rule: the floor.
+void BehaviourDatabase::deliverOverflow(Player* player, std::vector<Item*>& leftovers, uint32_t totalUnits)
+{
+	static constexpr uint16_t BACKPACK_ID = 2854;
+	static constexpr uint64_t BACKPACK_PRICE = 20;
+
+	if (!chargedForItems) {
+		for (Item* item : leftovers) {
+			if (g_game.internalPlayerAddItem(player, item) != RETURNVALUE_NOERROR) {
+				delete item;
+			}
+		}
+		leftovers.clear();
+		return;
+	}
+
+	auto unitsOf = [](const Item* item) -> uint32_t {
+		return item->isStackable() ? item->getItemCount() : 1;
+	};
+
+	// One free place is enough: each backpack keeps its last slot for the next one.
+	const uint32_t capacity = Item::items[BACKPACK_ID].maxItems;
+	const uint64_t affordable = player->getMoney() / BACKPACK_PRICE;
+	size_t toPack = 0;
+	uint32_t packs = 0;
+	if (capacity > 1) {
+		for (size_t left = leftovers.size(); left > 0 && packs < affordable; ++packs) {
+			const size_t take = left <= capacity ? left : capacity - 1;
+			toPack += take;
+			left -= take;
+		}
+	}
+
+	uint32_t packed = 0;
+	uint32_t unplaced = 0;
+	if (packs > 0) {
+		Item* outer = nullptr;
+		Container* current = nullptr;
+		size_t next = 0;
+		for (uint32_t i = 0; i < packs; ++i) {
+			Item* backpack = Item::CreateItem(BACKPACK_ID);
+			if (!backpack || !backpack->getContainer()) {
+				delete backpack;
+				packs = i;
+				break;
+			}
+			if (current) {
+				current->internalAddThing(backpack);
+			} else {
+				outer = backpack;
+			}
+			current = backpack->getContainer();
+
+			const size_t left = toPack - next;
+			const size_t take = left <= capacity ? left : capacity - 1;
+			for (size_t j = 0; j < take; ++j) {
+				packed += unitsOf(leftovers[next]);
+				current->internalAddThing(leftovers[next++]);
+			}
+		}
+
+		for (size_t i = next; i < toPack; ++i) {
+			unplaced += unitsOf(leftovers[i]); // backpack creation failed
+			delete leftovers[i];
+		}
+
+		if (outer && g_game.internalPlayerAddBoughtItem(player, outer) != RETURNVALUE_NOERROR) {
+			unplaced += packed; // too heavy or no free place: refunded below
+			packed = 0;
+			packs = 0;
+			delete outer;
+		}
+	}
+
+	for (size_t i = toPack; i < leftovers.size(); ++i) {
+		unplaced += unitsOf(leftovers[i]);
+		delete leftovers[i];
+	}
+	leftovers.clear();
+
+	// One price pays for every Create of the rule (a parcel and its label): each
+	// Create gives back its share of the price, never more than was paid in all.
+	// Refunding the whole price per Create paid it back twice and created gold.
+	const uint64_t packCost = BACKPACK_PRICE * packs;
+	uint64_t refund = 0;
+	if (totalUnits > 0 && unplaced > 0) {
+		const uint64_t fullPrice = static_cast<uint64_t>(std::max<int32_t>(0, price));
+		const uint64_t parts = std::max<uint32_t>(1, createsInRule);
+		refund = fullPrice * std::min(unplaced, totalUnits) / (static_cast<uint64_t>(totalUnits) * parts);
+		refund = std::min(refund, fullPrice > refundedGold ? fullPrice - refundedGold : 0);
+		refundedGold += refund;
+	}
+	if (refund > packCost) {
+		g_game.addMoney(player, refund - packCost);
+	} else if (packCost > refund) {
+		g_game.removeMoney(player, packCost - refund);
+	}
+
+	if (packs > 0) {
+		std::ostringstream ss;
+		ss << "Your bags were full, so " << npc->getName() << " packed " << packed << (packed == 1 ? " item" : " items")
+			<< " in " << packs << (packs == 1 ? " new backpack" : " new backpacks") << " (" << BACKPACK_PRICE << " gold each).";
+		player->sendTextMessage(MESSAGE_INFO_DESCR, ss.str());
+	}
+	if (unplaced > 0) {
+		std::ostringstream ss;
+		ss << "There was no room for " << unplaced << " of them";
+		if (refund > 0) {
+			ss << ", so " << refund << " gold " << (refund == 1 ? "was" : "were") << " given back";
+		}
+		ss << '.';
+		player->sendTextMessage(MESSAGE_INFO_DESCR, ss.str());
+	}
+}
+
 void BehaviourDatabase::checkAction(const NpcBehaviourAction* action, Player* player, const std::string& message)
 {
 	switch (action->type) {
@@ -943,46 +1117,59 @@ void BehaviourDatabase::checkAction(const NpcBehaviourAction* action, Player* pl
 		break;
 	case BEHAVIOUR_TYPE_DELETEMONEY:
 		g_game.removeMoney(player, price);
+		chargedForItems = true;
 		break;
 	case BEHAVIOUR_TYPE_CREATE: {
 		int32_t itemId = evaluate(action->expression, player, message);
 		const ItemType& it = Item::items[itemId];
+		const int32_t total = std::max<int32_t>(1, amount);
 
+		// Bought items go into the bags (every bag, not only the first level);
+		// what finds no room is handled by deliverOverflow instead of the floor.
+		std::vector<Item*> leftovers;
+		// A paid purchase bigger than the free room keeps the last free place for
+		// the backpack the merchant packs the rest into, or for the gold given
+		// back when the player cannot pay for backpacks (see deliverOverflow).
+		const int32_t piles = it.stackable ? (total + 99) / 100 : total;
+		const bool packing = chargedForItems && static_cast<uint32_t>(piles) > g_game.getFreeBagSlots(player);
+		auto keepForPacking = [&](int32_t pilesLeft) {
+			return packing && pilesLeft > 0 && g_game.getFreeBagSlots(player) <= 1;
+		};
+		int32_t pilesLeft = piles;
 		if (it.stackable) {
-			do {
-				int32_t count = std::min<int32_t>(100, amount);
-				amount -= count;
+			for (int32_t left = total; left > 0;) {
+				int32_t count = std::min<int32_t>(100, left);
+				left -= count;
 
 				Item* item = Item::CreateItem(itemId, count);
 				if (!item) {
 					break;
 				}
 
-				ReturnValue ret = g_game.internalPlayerAddItem(player, item);
-				if (ret != RETURNVALUE_NOERROR) {
-					delete item;
-					break;
+				if (g_game.internalPlayerAddBoughtItem(player, item, !keepForPacking(pilesLeft--)) != RETURNVALUE_NOERROR) {
+					leftovers.push_back(item);
 				}
-			} while (amount);
+			}
 		} else {
 			if (it.charges) {
 				data = it.charges;
 			}
 
-			for (int32_t i = 0; i < std::max<int32_t>(1, amount); i++) {
+			for (int32_t i = 0; i < total; i++) {
 				Item* item = Item::CreateItem(itemId, data);
 				if (!item) {
 					break;
 				}
 
-				ReturnValue ret = g_game.internalPlayerAddItem(player, item);
-				if (ret != RETURNVALUE_NOERROR) {
-					delete item;
-					break;
+				if (keepForPacking(pilesLeft--) || g_game.internalPlayerAddBoughtItem(player, item) != RETURNVALUE_NOERROR) {
+					leftovers.push_back(item);
 				}
 			}
 		}
 
+		if (!leftovers.empty()) {
+			deliverOverflow(player, leftovers, static_cast<uint32_t>(total));
+		}
 		break;
 	}
 	case BEHAVIOUR_TYPE_DELETE: {
@@ -1146,8 +1333,8 @@ void BehaviourDatabase::checkAction(const NpcBehaviourAction* action, Player* pl
 				realContainer->internalAddThing(item);
 			}
 
-			ReturnValue ret = g_game.internalPlayerAddItem(player, container);
-			if (ret != RETURNVALUE_NOERROR) {
+			if (g_game.internalPlayerAddBoughtItem(player, container) != RETURNVALUE_NOERROR &&
+				g_game.internalPlayerAddItem(player, container) != RETURNVALUE_NOERROR) {
 				delete container;
 				break;
 			}

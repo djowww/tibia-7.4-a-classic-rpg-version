@@ -46,7 +46,8 @@ std::string Guardian::cleanDetail(const std::string& detail)
 {
 	// The text ends up in the staff log: keep printable ASCII only.
 	std::string clean;
-	clean.reserve(std::min(detail.size(), MAX_DETAIL));
+	const size_t maxDetail = MAX_DETAIL; // std::min takes references; avoids an ODR use in C++11
+	clean.reserve(std::min(detail.size(), maxDetail));
 	for (char c : detail) {
 		if (clean.size() >= MAX_DETAIL) {
 			break;

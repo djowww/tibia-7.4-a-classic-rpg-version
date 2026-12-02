@@ -21,7 +21,7 @@ CREATE INDEX market_catalog_prices
   ON market_offers(status,item_id,currency_id,side,unit_price);
 ```
 
-The Market uses extended opcode `202` and the Gold Coin item ID `3031` plus Antigas Coin item ID `5130` from this server's `items.srv`. Listings reserve their item or full currency amount. Partial fills are supported. Cancellation and trade proceeds create claims collected with the Market's **Collect** button: Gold goes to the character's bank balance, while items and Antigas Coins go to the character's town depot.
+The Market uses extended opcode `202` and the Gold Coin item ID `3031` plus Antigas Coin item ID `5130` from this server's `items.otb`/`items.xml`. Listings reserve their item or full currency amount. Partial fills are supported. Cancellation and trade proceeds create claims collected with the Market's **Collect** button: Gold goes to the character's bank balance, while items and Antigas Coins go to the character's town depot.
 
 The server intentionally rejects containers, fluid containers, doors, fields, splashes, and inventory instances carrying a unique/action ID. Such objects cannot safely be recreated from only an item ID and quantity. Buy and sell offers are limited to 15 active offers per character; an order's reserved total is capped at 100,000,000 Gold or 10,000 Antigas Coins.
 

@@ -37,7 +37,7 @@ Gere de novo sempre que `data/world/map.otbm` mudar. O pacote local inclui o arq
 | Cruz | Templo de cada cidade |
 | Exclamação | Baús de quest |
 
-As posições saem dos dados do servidor (mapa, scripts de troca de andar, arquivos dos NPCs e `items.srv`):
+As posições saem dos dados do servidor (mapa, scripts de troca de andar, arquivos dos NPCs e `items.otb`/`items.xml`):
 
 ```sh
 python3 tools/generate-minimap-markers.py

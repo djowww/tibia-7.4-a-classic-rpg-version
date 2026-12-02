@@ -23,6 +23,8 @@
 #include "enums.h"
 #include "callbackgeneration.h"
 
+#include <vector>
+
 enum BehaviourSituation_t
 {
 	SITUATION_ADDRESS = 1,
@@ -116,6 +118,7 @@ enum NpcBehaviourParameterSearch_t
 
 class Npc;
 class Player;
+class Item;
 
 struct NpcBehaviourNode
 {
@@ -286,6 +289,8 @@ class BehaviourDatabase
 
 		bool checkCondition(const NpcBehaviourCondition* condition, Player* player, const std::string& message);
 		void checkAction(const NpcBehaviourAction* action, Player* player, const std::string& message);
+		void deliverOverflow(Player* player, std::vector<Item*>& leftovers, uint32_t totalUnits);
+		const char* purchaseRefusal(const NpcBehaviour* behaviour, Player* player);
 
 		int32_t evaluate(NpcBehaviourNode* node, Player* player, const std::string& message = "");
 
@@ -331,6 +336,9 @@ class BehaviourDatabase
 		bool protectRaritySale = false;
 		bool excludedRarityFromCount = false;
 		bool raritySaleFailed = false;
+		bool chargedForItems = false; // this rule took the price (DeleteMoney) before creating the items
+		uint64_t refundedGold = 0; // gold of this rule already given back (one price for all its Creates)
+		uint32_t createsInRule = 0; // Create actions of the rule being run
 		uint64_t pendingSaleMoney = 0;
 		uint64_t lastSalePaid = 0; // gold really paid by the last sale (dynamic price)
 

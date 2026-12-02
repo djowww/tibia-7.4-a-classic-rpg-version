@@ -321,6 +321,14 @@ function BotDetector.checkAll()
 			BotDetector.players[guid] = nil
 		end
 	end
+	-- Guardian keeps one entry per login (by creature id, new on every login).
+	if Guardian and Guardian.logins then
+		for cid in pairs(Guardian.logins) do
+			if not Player(cid) then
+				Guardian.logins[cid] = nil
+			end
+		end
+	end
 end
 
 -- In-game check: a simple sum the player answers in the chat.

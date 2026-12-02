@@ -4,6 +4,12 @@ As mudanças de cada dia de trabalho, da mais recente para a mais antiga. As not
 
 ## Em desenvolvimento (na `main`, ainda não no servidor oficial)
 
+### 2026-12-02
+
+- **Compras do NPC direto na mochila:** o que se compra vai para dentro das mochilas, inclusive bags dentro da backpack, e completa os montes que já existem (flechas, por exemplo). O que não couber vem empacotado em backpacks novas, uma dentro da outra, a 20 gp cada: 100 mana fluids chegam em 5 backpacks. Nada cai mais no chão. Sem espaço nenhum ou sem peso livre, o NPC recusa e não cobra; sem dinheiro para as backpacks, ele entrega o que cabe e devolve o ouro do resto. O troco também usa todas as mochilas e não cai mais no chão quando se paga com uma moeda grande e a mochila está cheia. Ouro que não cabe em lugar nenhum vai para o banco do personagem, com aviso, em vez de cair no chão.
+- **Correção: ouro duplicado na compra de parcels:** comprar parcels (parcel + label) sem espaço ou sem peso livre devolvia o preço duas vezes, uma para o parcel e outra para o label. Agora cada item da compra devolve só a sua parte do preço, nunca mais do que foi pago, e a recusa por peso confere o item que o NPC entrega de verdade. Troco e compras também não entram mais dentro de parcels carregados na mochila (iriam junto pelo correio).
+- **Itens em items.otb + items.xml:** o `items.srv` foi trocado pelo formato padrão do OpenTibia, que o Remere's Map Editor, o ItemEditor e o OTClient abrem direto. Os 5.275 itens mantêm os mesmos ids e atributos, conferidos campo por campo com o carregador antigo. Ver [docs/items.md](docs/items.md).
+
 ### 2026-11-27
 
 - **Launcher novo com Guardian:** o launcher ganhou a tela nova (muralha com tochas, notícias do site e jogadores online) e o Guardian. Antes de abrir o jogo, ele confere cada arquivo do cliente com a lista assinada da versão, procura bots conhecidos abertos no computador e pede ao servidor um token para a sessão, que o cliente apresenta ao entrar. O que o launcher informa soma pontos no detector de bots do servidor. Continua sem punição automática: só a equipe é avisada.

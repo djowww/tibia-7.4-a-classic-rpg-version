@@ -6,7 +6,7 @@ Everything comes from the server files, so the wiki follows the game:
   data/monster/*.xml      -> health, experience, summon cost, look and loot
   data/world/spawns.xml   -> where each monster lives and the hunting places
   data/world/map.otbm     -> town temples, used to name the places
-  data/items/items.srv    -> item attributes
+  data/items/items.otb/.xml -> item attributes
   data/npc/*.npc          -> which NPC sells or buys each item
   data/spells/spells.xml  -> names, charges and magic level of the runes
 
@@ -24,6 +24,10 @@ import struct
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from pathlib import Path
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import itemdata  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CELL = 96            # size, in tiles, of the squares that group spawns into places
@@ -167,28 +171,7 @@ def read_spawns(root):
 
 
 def read_items(root):
-    items = {}
-    text = (root / "data/items/items.srv").read_text(encoding="latin-1")
-    for block in re.split(r"\n\s*\n", text):
-        type_id = re.search(r"^TypeID\s*=\s*(\d+)", block, re.M)
-        name = re.search(r'^Name\s*=\s*"([^"]*)"', block, re.M)
-        if not type_id or not name:
-            continue
-        flags = re.search(r"^Flags\s*=\s*\{([^}]*)\}", block, re.M)
-        attributes = re.search(r"^Attributes\s*=\s*\{([^}]*)\}", block, re.M)
-        description = re.search(r'^Description\s*=\s*"([^"]*)"', block, re.M)
-        attrs = {}
-        for pair in (attributes.group(1).split(",") if attributes else []):
-            if "=" in pair:
-                key, value = pair.split("=", 1)
-                attrs[key.strip()] = value.strip()
-        items[int(type_id.group(1))] = {
-            "name": name.group(1),
-            "flags": set(part.strip() for part in flags.group(1).split(",")) if flags else set(),
-            "attrs": attrs,
-            "description": description.group(1) if description else None,
-        }
-    return items
+    return itemdata.read_items(root)
 
 
 def read_runes(root):

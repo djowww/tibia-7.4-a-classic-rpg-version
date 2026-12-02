@@ -12,6 +12,10 @@ local function describe(minutes)
 end
 
 function onSay(player, words, param)
+	if words == "/worldtime" and not player:getGroup():getAccess() then
+		return true
+	end
+
 	if words == "/worldtime" and param ~= "" then
 		local hours, minutes = param:match("^%s*(%d+):(%d+)%s*$")
 		hours, minutes = tonumber(hours), tonumber(minutes)

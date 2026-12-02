@@ -263,6 +263,13 @@ class Game
 		ReturnValue internalRemoveItem(Item* item, int32_t count = -1, bool test = false, uint32_t flags = 0);
 
 		ReturnValue internalPlayerAddItem(Player* player, Item* item, bool dropOnMap = true, slots_t slot = CONST_SLOT_WHEREEVER);
+		// NPC purchases: tops up piles and fills the free slots of every carried bag
+		// (backpack first, then bags inside it), then a free hand. Never drops on
+		// the floor: on failure the caller keeps the item (a pile may come back smaller).
+		// With newPlaces = false only existing piles are topped up.
+		ReturnValue internalPlayerAddBoughtItem(Player* player, Item* item, bool newPlaces = true);
+		// Empty places a bought item could take: free slots in carried bags plus empty hands.
+		uint32_t getFreeBagSlots(Player* player) const;
 
 		/**
 		  * Find an item of a certain type

@@ -188,20 +188,13 @@ local function updateDetail()
   if not ok then
     note = mode == 'buy' and 'You do not have enough gold.' or 'You have none of this item.'
   elseif mode == 'buy' and capacity and offer.weight * units / 100 > capacity then
-    note = 'Too heavy: it would drop on the floor.'
+    note = 'Too heavy: what you cannot carry is refunded.'
   elseif mode == 'buy' and freeSlots then
     local needed = isStackable(offer.itemId) and math.ceil(units / 100) or units
     if freeSlots < needed then
-      if freeSlots == 0 then
-        note = 'Backpack full: it drops on the floor.'
-      elseif needed == units then
-        note = 'Only ' .. freeSlots .. ' fit: the rest drops on the floor.'
-      else
-        note = 'Backpack full: it may drop on the floor.'
-      end
-    elseif freeSlots == needed and total > 0 then
-      -- Change coins need a slot too when no coin stack can take them.
-      note = 'No room left: change may drop on the floor.'
+      -- The server packs the rest into new backpacks (20 slots, 20 gp each).
+      local packs = math.ceil((needed - freeSlots) / 20)
+      note = 'Bags full: +' .. packs .. (packs == 1 and ' backpack' or ' backpacks') .. ' (' .. (packs * 20) .. ' gp).'
     end
   end
   if note == '' then

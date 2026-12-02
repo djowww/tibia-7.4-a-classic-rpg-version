@@ -66,7 +66,7 @@ map:load()
 runEvents()
 assert(#map.flags == 1, 'the mark saved by the player is loaded')
 assert(count(5) == 1, 'Thais temple has its cross')
-assert(count(14) + count(15) > 0, 'stairs around the temple are marked')
+assert(count(14) + count(15) == 0, 'no up or down arrows inside Thais')
 for mark, flag in pairs(map.guideFlags) do
   assert(flag.temporary and flag.tooltip == mark.description)
   assert(math.abs(mark.pos.x - map.camera.x) <= 90 and math.abs(mark.pos.y - map.camera.y) <= 90 and mark.pos.z == 7)
@@ -97,6 +97,7 @@ map.camera = { x = 32369, y = 32241, z = 8 }
 map:onCameraPositionChange(map.camera)
 runEvents()
 for mark in pairs(map.guideFlags) do assert(mark.pos.z == 8) end
+assert(count(14) + count(15) > 0, 'the sewers under Thais keep their arrows')
 
 -- The player can turn the guide marks off; their own marks stay.
 map:setGuideFlagsEnabled(false)

@@ -1356,6 +1356,148 @@ ReturnValue Game::internalPlayerAddItem(Player* player, Item* item, bool dropOnM
 	return ret;
 }
 
+// Bags the player carries: the backpack slot first, then the bags inside them, breadth first.
+static std::vector<Container*> carriedContainers(Player* player)
+{
+	std::vector<Container*> containers;
+	static const slots_t order[] = {CONST_SLOT_BACKPACK, CONST_SLOT_LEFT, CONST_SLOT_RIGHT, CONST_SLOT_AMMO};
+	for (slots_t slot : order) {
+		Item* item = player->getInventoryItem(slot);
+		if (item && (item->getID() == ITEM_PARCEL || item->getID() == ITEM_PARCEL_STAMPED)) {
+			continue;
+		}
+		if (Container* container = item ? item->getContainer() : nullptr) {
+			containers.push_back(container);
+		}
+	}
+
+	for (size_t i = 0; i < containers.size() && containers.size() < 1000; ++i) {
+		for (Item* item : containers[i]->getItemList()) {
+			// Parcels are left alone: change or a purchase hidden in a parcel would
+			// leave with it at the mailbox.
+			if (item->getID() == ITEM_PARCEL || item->getID() == ITEM_PARCEL_STAMPED) {
+				continue;
+			}
+			if (Container* sub = item->getContainer()) {
+				containers.push_back(sub);
+			}
+		}
+	}
+	return containers;
+}
+
+// How many units of this item the player can still carry.
+static uint32_t carriableUnits(const Player* player, const Item* item)
+{
+	if (player->hasFlag(PlayerFlag_HasInfiniteCapacity)) {
+		return std::numeric_limits<uint32_t>::max();
+	}
+
+	const uint32_t unitWeight = item->getContainer() ? item->getWeight() : Item::items[item->getID()].weight;
+	if (unitWeight == 0) {
+		return std::numeric_limits<uint32_t>::max();
+	}
+	return player->getFreeCapacity() / unitWeight;
+}
+
+uint32_t Game::getFreeBagSlots(Player* player) const
+{
+	uint32_t slots = 0;
+	for (const Container* container : carriedContainers(player)) {
+		slots += container->capacity() - std::min<uint32_t>(container->capacity(), container->size());
+	}
+	for (slots_t slot : {CONST_SLOT_LEFT, CONST_SLOT_RIGHT}) {
+		if (!player->getInventoryItem(slot)) {
+			++slots;
+		}
+	}
+	return slots;
+}
+
+ReturnValue Game::internalPlayerAddBoughtItem(Player* player, Item* item, bool newPlaces /*= true*/)
+{
+	if (!player || !item) {
+		return RETURNVALUE_NOTPOSSIBLE;
+	}
+
+	const std::vector<Container*> containers = carriedContainers(player);
+
+	if (item->isStackable()) {
+		// Top up the piles already in the bags.
+		for (Container* container : containers) {
+			int32_t index = 0;
+			for (Item* pile : container->getItemList()) {
+				if (pile != item && pile->equals(item) && pile->getItemCount() < 100) {
+					const uint32_t room = std::min<uint32_t>(100 - pile->getItemCount(), item->getItemCount());
+					const uint32_t n = std::min<uint32_t>(room, carriableUnits(player, item));
+					if (n == 0) {
+						return RETURNVALUE_NOTENOUGHCAPACITY;
+					}
+
+					container->updateThing(pile, pile->getID(), pile->getItemCount() + n);
+					container->postAddNotification(pile, nullptr, index);
+					if (n == item->getItemCount()) {
+						ReleaseItem(item);
+						return RETURNVALUE_NOERROR;
+					}
+					item->setItemCount(item->getItemCount() - n);
+				}
+				++index;
+			}
+		}
+
+		if (!newPlaces) {
+			return RETURNVALUE_CONTAINERNOTENOUGHROOM;
+		}
+
+		// A new pile only takes what the player can carry.
+		const uint32_t units = carriableUnits(player, item);
+		if (units == 0) {
+			return RETURNVALUE_NOTENOUGHCAPACITY;
+		}
+		if (units < item->getItemCount()) {
+			Item* part = item->clone();
+			part->setItemCount(units);
+			if (internalPlayerAddBoughtItem(player, part) != RETURNVALUE_NOERROR) {
+				delete part;
+				return RETURNVALUE_NOTENOUGHCAPACITY;
+			}
+			item->setItemCount(item->getItemCount() - units);
+			return RETURNVALUE_NOTENOUGHCAPACITY;
+		}
+	}
+
+	if (!newPlaces) {
+		return RETURNVALUE_CONTAINERNOTENOUGHROOM;
+	}
+
+	ReturnValue ret = RETURNVALUE_CONTAINERNOTENOUGHROOM;
+	for (Container* container : containers) {
+		if (container->size() >= container->capacity()) {
+			continue;
+		}
+
+		ret = internalAddItem(container, item, INDEX_WHEREEVER, FLAG_IGNOREAUTOSTACK);
+		if (ret == RETURNVALUE_NOERROR || ret == RETURNVALUE_NOTENOUGHCAPACITY) {
+			return ret;
+		}
+	}
+
+	// Bags full: a free hand (or the ammo slot) still beats the floor.
+	static const slots_t hands[] = {CONST_SLOT_LEFT, CONST_SLOT_RIGHT, CONST_SLOT_AMMO};
+	for (slots_t slot : hands) {
+		if (player->getInventoryItem(slot)) {
+			continue;
+		}
+
+		if (player->queryAdd(slot, *item, item->getItemCount(), 0) == RETURNVALUE_NOERROR &&
+			internalAddItem(player, item, slot) == RETURNVALUE_NOERROR) {
+			return RETURNVALUE_NOERROR;
+		}
+	}
+	return ret;
+}
+
 Item* Game::findItemOfType(Cylinder* cylinder, uint16_t itemId,
                            bool depthSearch /*= true*/, int32_t subType /*= -1*/) const
 {
@@ -1472,8 +1614,9 @@ bool Game::removeMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*
 			const uint32_t worth = moneyEntry.first / item->getItemCount();
 			const uint32_t removeCount = std::ceil(money / static_cast<double>(worth));
 
-			addMoney(cylinder, (worth * removeCount) - money, flags);
+			// Take the coins first: the change can then use the place they leave.
 			internalRemoveItem(item, removeCount);
+			addMoney(cylinder, (worth * removeCount) - money, flags);
 			break;
 		} else {
 			internalRemoveItem(item);
@@ -1489,6 +1632,26 @@ void Game::addMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*/)
 		return;
 	}
 
+	// A player's coins (change included) may go into any carried bag, not only the
+	// first level, before the old rules and the floor.
+	Player* player = cylinder->getCreature() ? cylinder->getCreature()->getPlayer() : nullptr;
+	// Coins that fit nowhere go to the player's bank account instead of the floor.
+	uint64_t banked = 0;
+	auto putMoney = [&](Item* coins) {
+		if (player && flags == 0 && internalPlayerAddBoughtItem(player, coins) == RETURNVALUE_NOERROR) {
+			return;
+		}
+		if (internalAddItem(cylinder, coins, INDEX_WHEREEVER, flags) == RETURNVALUE_NOERROR) {
+			return;
+		}
+		if (player && flags == 0) {
+			banked += coins->getWorth();
+			ReleaseItem(coins);
+			return;
+		}
+		internalAddItem(cylinder->getTile(), coins, INDEX_WHEREEVER, FLAG_NOLIMIT);
+	};
+
 	uint32_t crystalCoins = money / 10000;
 	money -= crystalCoins * 10000;
 	while (crystalCoins > 0) {
@@ -1496,10 +1659,7 @@ void Game::addMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*/)
 
 		Item* remaindItem = Item::CreateItem(ITEM_CRYSTAL_COIN, count);
 
-		ReturnValue ret = internalAddItem(cylinder, remaindItem, INDEX_WHEREEVER, flags);
-		if (ret != RETURNVALUE_NOERROR) {
-			internalAddItem(cylinder->getTile(), remaindItem, INDEX_WHEREEVER, FLAG_NOLIMIT);
-		}
+		putMoney(remaindItem);
 
 		crystalCoins -= count;
 	}
@@ -1508,10 +1668,7 @@ void Game::addMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*/)
 	if (platinumCoins != 0) {
 		Item* remaindItem = Item::CreateItem(ITEM_PLATINUM_COIN, platinumCoins);
 
-		ReturnValue ret = internalAddItem(cylinder, remaindItem, INDEX_WHEREEVER, flags);
-		if (ret != RETURNVALUE_NOERROR) {
-			internalAddItem(cylinder->getTile(), remaindItem, INDEX_WHEREEVER, FLAG_NOLIMIT);
-		}
+		putMoney(remaindItem);
 
 		money -= platinumCoins * 100;
 	}
@@ -1519,10 +1676,14 @@ void Game::addMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*/)
 	if (money != 0) {
 		Item* remaindItem = Item::CreateItem(ITEM_GOLD_COIN, money);
 
-		ReturnValue ret = internalAddItem(cylinder, remaindItem, INDEX_WHEREEVER, flags);
-		if (ret != RETURNVALUE_NOERROR) {
-			internalAddItem(cylinder->getTile(), remaindItem, INDEX_WHEREEVER, FLAG_NOLIMIT);
-		}
+		putMoney(remaindItem);
+	}
+
+	if (banked > 0) {
+		player->setBankBalance(player->getBankBalance() + banked);
+		std::ostringstream ss;
+		ss << banked << " gold did not fit in your bags and went to your bank account.";
+		player->sendTextMessage(MESSAGE_INFO_DESCR, ss.str());
 	}
 }
 

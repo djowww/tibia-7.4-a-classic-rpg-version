@@ -25,6 +25,10 @@ import re
 import struct
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import itemdata  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 
 # Icon numbers of the client images /images/game/minimap/flagN.png.
@@ -85,14 +89,7 @@ def floor_change_items(root):
 
 
 def item_flags(root):
-    flags = {}
-    text = (root / "data/items/items.srv").read_text(encoding="latin-1")
-    for block in re.split(r"\n\s*\n", text):
-        type_id = re.search(r"^TypeID\s*=\s*(\d+)", block, re.M)
-        found = re.search(r"^Flags\s*=\s*\{([^}]*)\}", block, re.M)
-        if type_id and found:
-            flags[int(type_id.group(1))] = set(found.group(1).split(","))
-    return flags
+    return {item_id: item["flags"] for item_id, item in itemdata.read_items(root).items()}
 
 
 def npc_text(root, path, seen=None):

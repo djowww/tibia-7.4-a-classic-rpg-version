@@ -95,7 +95,7 @@ static uint16_t findType(const std::function<bool(const ItemType&)>& predicate)
 			return type.id;
 		}
 	}
-	throw std::runtime_error("required item category missing from items.srv");
+	throw std::runtime_error("required item category missing from items.otb/items.xml");
 }
 
 static Item* equip(Player& player, uint16_t id, slots_t slot, ItemRarityBonus_t bonus, uint8_t value,

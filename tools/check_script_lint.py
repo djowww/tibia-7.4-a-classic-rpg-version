@@ -59,8 +59,8 @@ def main():
                           "executable_sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()}
     shell = files("*.sh", "*.bash")
     workflows = files(".github/workflows/*.yml", ".github/workflows/*.yaml")
-    if not shell or not workflows:
-        raise RuntimeError("Incomplete analysis: expected shell scripts and workflows.")
+    if not workflows:
+        raise RuntimeError("Incomplete analysis: expected workflows.")
     report = {"tools": versions, "scope": {"shell": shell, "workflows": workflows},
               "source_sha256": {path: hashlib.sha256((ROOT / path).read_bytes()).hexdigest() for path in shell + workflows},
               "baseline": "none", "repository_suppressions": "no extra CLI exclusions",
@@ -68,11 +68,16 @@ def main():
     receipt = args.tool_directory / "receipts.json" if args.tool_directory else None
     if receipt and receipt.is_file():
         report["archive_receipts"] = json.loads(receipt.read_text(encoding="utf-8"))
-    commands = {
-        "shellcheck": [tools["shellcheck"], "--norc", "--format=json1", "--severity=style", *shell],
+    commands = {}
+    if shell:
+        commands["shellcheck"] = [tools["shellcheck"], "--norc", "--format=json1", "--severity=style", *shell]
+    else:
+        # The repository has no shell scripts at the moment; workflows are still checked.
+        report["checks"]["shellcheck"] = {"skipped": "no shell scripts"}
+    commands.update({
         # Disable only the unrelated optional Python linter. ShellCheck remains explicit.
         "actionlint": [tools["actionlint"], "-no-color", "-shellcheck", tools["shellcheck"], "-pyflakes", "", *workflows],
-    }
+    })
     failed = False
     for name, command in commands.items():
         result = run(command)

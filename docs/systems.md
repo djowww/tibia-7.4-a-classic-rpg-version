@@ -30,7 +30,7 @@ O Bestiary mantém contadores de abates por monstro e personagem. Os dados são 
 
 Cada Bestiary concluído concede um bônus permanente de **0,2% de experiência**. O servidor controla os contadores e o total de conclusões.
 
-No cliente, o Bestiary é uma aba da **Game Wiki** (botão Wiki do inventário), ao lado da Itempedia e do Hunting Guide. Os dados dessas abas são gerados dos arquivos do servidor por [`generate-game-wiki.py`](../tools/generate-game-wiki.py): locais vêm de `spawns.xml`, loot dos monstros, atributos de `items.srv` e compra e venda dos NPCs. Rode o script depois de mudar spawns, monstros, itens ou NPCs.
+No cliente, o Bestiary é uma aba da **Game Wiki** (botão Wiki do inventário), ao lado da Itempedia e do Hunting Guide. Os dados dessas abas são gerados dos arquivos do servidor por [`generate-game-wiki.py`](../tools/generate-game-wiki.py): locais vêm de `spawns.xml`, loot dos monstros, atributos de `items.otb`/`items.xml` e compra e venda dos NPCs. Rode o script depois de mudar spawns, monstros, itens ou NPCs.
 
 Referências: [`antigasBestiary.lua`](../data/lib/custom/antigasBestiary.lua) e [`bestiary.lua`](../data/creaturescripts/scripts/custom/bestiary.lua).
 
@@ -80,7 +80,7 @@ A luz do jogo fica sempre ligada no cliente, como no 7.4: a opção de desligar 
 
 O terminal Lua do cliente (Ctrl+T) só abre para contas da equipe.
 
-Referências: [`options.lua`](../client/modules/client_options/options.lua), [`terminal.lua`](../client/modules/client_terminal/terminal.lua) e os tempos das tochas em `data/items/items.srv`.
+Referências: [`options.lua`](../client/modules/client_options/options.lua), [`terminal.lua`](../client/modules/client_terminal/terminal.lua) e os tempos das tochas em `data/items/items.xml` (atributo `duration`).
 
 ## Janela de Skills
 

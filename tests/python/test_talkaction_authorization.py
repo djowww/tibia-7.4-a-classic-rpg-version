@@ -30,6 +30,8 @@ EXPECTED_POLICIES = {
     "!frags": ("public", None), "!share": ("public", None),
     "!uptime": ("public", None), "!serverinfo": ("public", None),
     "!online": ("access", None), "!spells": ("public", None),
+    "/worldtime": ("access", None), "!time": ("public", None),
+    "!bounty": ("public", None), "!fatigue": ("public", None),
     "!deathlist": ("public", None), "!pz": ("public", None),
     "!z": ("access", None), "!x": ("access", None),
 }

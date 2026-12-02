@@ -15,6 +15,10 @@ import struct
 import zlib
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import itemdata  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 BLOCK = 64
 TILE_SEEN, TILE_NOT_PATHABLE, TILE_NOT_WALKABLE = 1, 2, 4
@@ -82,15 +86,13 @@ def load_dat(path):
     return items
 
 
-def load_disguises(path):
+def load_disguises(root):
     """Server ids the client never sees: items sent as their DisguiseTarget."""
-    text = Path(path).read_text(encoding="latin-1")
     disguises = {}
-    for block in re.split(r"\n\s*\n", text):
-        type_id = re.search(r"^TypeID\s*=\s*(\d+)", block, re.M)
-        target = re.search(r"DisguiseTarget=(\d+)", block)
-        if type_id and target and re.search(r"^Flags\s*=\s*\{[^}]*\bDisguise\b", block, re.M):
-            disguises[int(type_id.group(1))] = int(target.group(1))
+    for item_id, item in itemdata.read_items(root).items():
+        target = item["attrs"].get("DisguiseTarget")
+        if target and "Disguise" in item["flags"]:
+            disguises[item_id] = int(target)
     return disguises
 
 
@@ -178,9 +180,9 @@ def minimap_tile(item_ids, items):
     return flags, color, speed
 
 
-def build(map_path, dat_path, srv_path, out_path):
+def build(map_path, dat_path, data_root, out_path):
     items = load_dat(dat_path)
-    disguises = load_disguises(srv_path)
+    disguises = load_disguises(data_root)
     blocks, tiles = {}, 0
     empty = bytes((0, NO_COLOR, 10)) * (BLOCK * BLOCK)
     for x, y, z, item_ids in read_map(map_path):
@@ -207,8 +209,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--map", type=Path, default=ROOT / "data/world/map.otbm")
     parser.add_argument("--dat", type=Path, required=True, help="Tibia.dat of the 7.72 client (data/things/772/Tibia.dat)")
-    parser.add_argument("--items", type=Path, default=ROOT / "data/items/items.srv")
+    parser.add_argument("--root", type=Path, default=ROOT, help="server folder with data/items/items.otb and items.xml")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    tiles, blocks, size = build(args.map, args.dat, args.items, args.out)
+    tiles, blocks, size = build(args.map, args.dat, args.root, args.out)
     print(f"{tiles} tiles in {blocks} blocks, {size} bytes -> {args.out}")

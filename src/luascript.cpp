@@ -259,7 +259,8 @@ LuaScriptInterface::LuaScriptInterface(std::string interfaceName, bool initializ
 
 LuaScriptInterface::~LuaScriptInterface()
 {
-	closeState();
+	// Qualified: virtual dispatch does not apply in a destructor anyway.
+	LuaScriptInterface::closeState();
 }
 
 bool LuaScriptInterface::reInitState()

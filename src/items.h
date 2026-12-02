@@ -321,7 +321,17 @@ class Items
 
 		nameMap nameToItems;
 
+		// items.otb version header (OpenTibia format; must match the map editor's).
+		uint32_t majorVersion = 0;
+		uint32_t minorVersion = 0;
+		uint32_t buildNumber = 0;
+
 	protected:
+		bool loadFromOtb(const std::string& file);
+		bool loadFromXml(const std::string& file);
+		bool loadAttributeFromXml(ItemType& it, const std::string& key, const pugi::xml_node& node);
+		bool loadFieldFromXml(ItemType& it, const pugi::xml_node& fieldNode);
+
 		std::vector<ItemType> items;
 };
 #endif
