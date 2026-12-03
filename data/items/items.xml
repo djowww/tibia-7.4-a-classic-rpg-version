@@ -17104,4 +17104,20 @@
 		<attribute key="description" value="When used increases speed +10" />
 		<attribute key="weight" value="50" />
 	</item>
+	<item id="5365" article="a" name="task board">
+		<attribute key="disguise" value="1" />
+		<attribute key="disguisetarget" value="5302" />
+	</item>
+	<item id="5366" article="a" name="task board">
+		<attribute key="disguise" value="1" />
+		<attribute key="disguisetarget" value="5303" />
+	</item>
+	<item id="5367" article="a" name="reward board">
+		<attribute key="disguise" value="1" />
+		<attribute key="disguisetarget" value="5304" />
+	</item>
+	<item id="5368" article="a" name="reward board">
+		<attribute key="disguise" value="1" />
+		<attribute key="disguisetarget" value="5305" />
+	</item>
 </items>

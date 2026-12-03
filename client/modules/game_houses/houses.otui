@@ -1,0 +1,100 @@
+HouseStat < UIWidget
+  height: 34
+  focusable: false
+
+  Item
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    size: 32 32
+    virtual: true
+    phantom: true
+
+  Label
+    id: value
+    anchors.left: icon.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #F0C860
+    phantom: true
+
+  Label
+    id: unit
+    anchors.left: value.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    text-auto-resize: true
+    color: #9A9A9A
+    phantom: true
+
+MainWindow
+  id: houseConfirmWindow
+  text: House
+  size: 260 214
+  @onEscape: modules.game_houses.cancel()
+  @onEnter: modules.game_houses.confirm()
+
+  HouseStat
+    id: price
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+
+  HouseStat
+    id: rent
+    anchors.top: price.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+
+  Label
+    id: size
+    anchors.top: rent.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    margin-left: 4
+    text-auto-resize: true
+    color: #C8C8C8
+
+  Label
+    id: beds
+    anchors.top: size.top
+    anchors.right: parent.right
+    margin-right: 4
+    text-auto-resize: true
+    color: #C8C8C8
+
+  Label
+    id: note
+    anchors.top: size.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 14
+    text-align: center
+    color: #E08A6A
+
+  HorizontalSeparator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: okButton.top
+    margin-bottom: 8
+
+  Button
+    id: okButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 80
+    text: Buy
+    @onClick: modules.game_houses.confirm()
+
+  Button
+    id: cancelButton
+    anchors.right: okButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    width: 80
+    text: Cancel
+    @onClick: modules.game_houses.cancel()

@@ -72,7 +72,13 @@ function UIItem:onDestroy()
 end
 
 function UIItem:onHoverChange(hovered)
-  UIWidget.onHoverChange(self, hovered)
+  -- A module that connects to UIWidget.onHoverChange turns it into a list of functions.
+  local base = UIWidget.onHoverChange
+  if type(base) == 'table' then
+    for _, slot in ipairs(base) do slot(self, hovered) end
+  elseif base then
+    base(self, hovered)
+  end
 
   if self:isVirtual() or not self:isDraggable() then return end
 

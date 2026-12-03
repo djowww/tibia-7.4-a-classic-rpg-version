@@ -26,13 +26,12 @@ EXPECTED_POLICIES = {
     "/suspects": ("access", "gamemaster"), "/botinfo": ("access", "gamemaster"),
     "/botcheck": ("access", "gamemaster"), "/botclear": ("access", "gamemaster"),
     "!human": ("public", None), "!humano": ("public", None), "/mute": ("account", "tutor"), "/unmute": ("account", "tutor"),
-    "!buyhouse": ("public", None), "!leavehouse": ("public", None),
-    "!frags": ("public", None), "!share": ("public", None),
-    "!uptime": ("public", None), "!serverinfo": ("public", None),
-    "!online": ("access", None), "!spells": ("public", None),
-    "/worldtime": ("access", None), "!time": ("public", None),
-    "!bounty": ("public", None), "!fatigue": ("public", None),
-    "!deathlist": ("public", None), "!pz": ("public", None),
+    
+     
+    "!online": ("access", None), 
+    "/worldtime": ("access", None), 
+     
+     
     "!z": ("access", None), "!x": ("access", None),
 }
 

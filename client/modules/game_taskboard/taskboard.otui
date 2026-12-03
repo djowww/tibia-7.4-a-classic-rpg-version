@@ -1,0 +1,260 @@
+TaskBoardTab < Button
+  size: 110 20
+  color: #C3C3BC
+
+  $on:
+    image-clip: 0 46 22 23
+    color: #FFFFFF
+
+TaskPosterText < Label
+  font: verdana-11px-rounded
+  color: #3A2410
+  text-align: center
+  phantom: true
+
+TaskPoster < UIWidget
+  size: 176 196
+  image-source: /images/taskboard/poster
+  image-smooth: false
+
+  TaskPosterText
+    id: header
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 11
+    margin-right: 3
+    height: 14
+    text: WANTED
+
+  UICreature
+    id: creature
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 32
+    size: 64 64
+    phantom: true
+
+  TaskPosterText
+    id: name
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 101
+    margin-right: 3
+    height: 14
+
+  UIItem
+    id: coin
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 119
+    margin-left: 16
+    size: 20 20
+    virtual: true
+    phantom: true
+
+  TaskPosterText
+    id: gold
+    anchors.verticalCenter: coin.verticalCenter
+    anchors.left: coin.right
+    margin-left: 1
+    text-auto-resize: true
+    text-align: left
+
+  TaskPosterText
+    id: xp
+    anchors.verticalCenter: coin.verticalCenter
+    anchors.right: parent.right
+    margin-right: 19
+    text-auto-resize: true
+    text-align: right
+
+  UIProgressBar
+    id: bar
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 144 17 0 14
+    height: 14
+    background-color: #8A2A1C
+    border: 1 #1c1d1b
+    background-border: 1
+    color: #FFFFFF
+    font: verdana-11px-rounded
+    text-align: center
+    visible: false
+
+  Button
+    id: action
+    anchors.bottom: parent.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 8
+    margin-right: 2
+    size: 86 20
+    text: Take
+
+WantedCard < UIWidget
+  size: 180 62
+  image-source: /images/taskboard/card
+  image-smooth: false
+
+  UICreature
+    id: creature
+    anchors.top: parent.top
+    anchors.left: parent.left
+    margin-top: 2
+    margin-left: 4
+    size: 52 52
+    phantom: true
+
+  TaskPosterText
+    id: name
+    anchors.top: parent.top
+    anchors.left: creature.right
+    anchors.right: parent.right
+    margin: 6 6 0 4
+    height: 14
+    text-align: left
+
+  TaskPosterText
+    id: level
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: name.right
+    height: 14
+    text-align: left
+    color: #5A3C18
+
+  UIItem
+    id: coin
+    anchors.top: level.bottom
+    anchors.left: name.left
+    margin-top: -3
+    margin-left: -3
+    size: 20 20
+    virtual: true
+    phantom: true
+
+  TaskPosterText
+    id: gold
+    anchors.verticalCenter: coin.verticalCenter
+    anchors.left: coin.right
+    margin-left: 1
+    text-auto-resize: true
+    text-align: left
+    color: #A02818
+
+MainWindow
+  id: taskBoardWindow
+  text: Task board
+  size: 592 318
+  @onEscape: modules.game_taskboard.hide()
+
+  TaskBoardTab
+    id: tasksTab
+    anchors.top: parent.top
+    anchors.left: parent.left
+    text: Hunting tasks
+    @onClick: modules.game_taskboard.setTab('tasks')
+
+  TaskBoardTab
+    id: wantedTab
+    anchors.top: tasksTab.top
+    anchors.left: tasksTab.right
+    margin-left: 2
+    text: Bounty Hunter
+    @onClick: modules.game_taskboard.setTab('wanted')
+
+  Label
+    id: range
+    anchors.verticalCenter: tasksTab.verticalCenter
+    anchors.right: parent.right
+    text-auto-resize: true
+    color: #DDD8C6
+
+  UIWidget
+    id: board
+    anchors.top: tasksTab.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    size: 560 212
+    image-source: /images/taskboard/board
+    image-smooth: false
+
+    UIWidget
+      id: tasks
+      anchors.fill: parent
+
+    UIWidget
+      id: wanted
+      anchors.fill: parent
+      visible: false
+
+    Label
+      id: empty
+      anchors.centerIn: parent
+      font: verdana-11px-rounded
+      color: #F2ECD8
+      text-auto-resize: true
+      text-align: center
+      phantom: true
+
+  Label
+    id: status
+    anchors.top: board.bottom
+    anchors.left: parent.left
+    margin-top: 12
+    text-auto-resize: true
+    color: #DDD8C6
+
+  UIWidget
+    id: pip1
+    anchors.verticalCenter: status.verticalCenter
+    anchors.left: status.right
+    margin-left: 8
+    size: 16 10
+    border: 1 #1c1d1b
+    background-color: #0D0D0D
+
+  UIWidget
+    id: pip2
+    anchors.verticalCenter: status.verticalCenter
+    anchors.left: pip1.right
+    margin-left: 4
+    size: 16 10
+    border: 1 #1c1d1b
+    background-color: #0D0D0D
+
+  UIWidget
+    id: pip3
+    anchors.verticalCenter: status.verticalCenter
+    anchors.left: pip2.right
+    margin-left: 4
+    size: 16 10
+    border: 1 #1c1d1b
+    background-color: #0D0D0D
+
+  UIItem
+    id: chest
+    anchors.verticalCenter: status.verticalCenter
+    anchors.left: pip3.right
+    margin-left: 4
+    size: 32 32
+    virtual: true
+
+  Label
+    id: timer
+    anchors.verticalCenter: status.verticalCenter
+    anchors.left: chest.right
+    margin-left: 14
+    text-auto-resize: true
+    color: #DDD8C6
+
+  Button
+    id: closeButton
+    anchors.verticalCenter: status.verticalCenter
+    anchors.right: parent.right
+    size: 70 22
+    text: Close
+    @onClick: modules.game_taskboard.hide()

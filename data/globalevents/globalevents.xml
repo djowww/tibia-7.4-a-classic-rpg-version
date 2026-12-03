@@ -10,12 +10,16 @@
     <globalevent type="startup" name="lamp_states" script="load_states.lua"/>
 	<!-- Horse-rental advertising removed together with the mount feature. -->
 	<globalevent type="startup" name="ExplorationChests" script="custom/exploration_chests.lua" />
+	<globalevent type="startup" name="TaskBoards" script="custom/task_board.lua" />
+	<globalevent type="startup" name="RewardBoards" script="custom/reward_board.lua" />
+	<globalevent type="startup" name="CampTraining" script="custom/camp_training.lua" />
 	<globalevent type="startup" name="RashidSpawn" script="RashidSpawn.lua" />	
 	<globalevent name="SpawnRaid" interval="60000" script="raids.lua"/>
 	<globalevent name="BotDetector" interval="60000" script="custom/botdetector.lua"/>
 	<globalevent name="HuntNight" interval="10000" script="custom/hunt_night.lua"/>
 	<globalevent type="startup" name="CityLightsStartup" script="custom/city_lights.lua"/>
 	<globalevent name="CityLights" interval="10000" script="custom/city_lights.lua"/>
+	<globalevent name="CityGuards" interval="2000" script="custom/city_guards.lua"/>
 	
 
 </globalevents>

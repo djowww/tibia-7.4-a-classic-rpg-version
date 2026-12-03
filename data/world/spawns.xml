@@ -42628,4 +42628,33 @@
 	<spawn centerx="33194" centery="32957" centerz="15" radius="1">
 		<monster name="flamethrower" x="0" y="0" z="15" spawntime="60" />
 	</spawn>
+	<spawn centerx="32342" centery="32276" centerz="7" radius="2">
+		<npc name="cityguard" x="0" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="32380" centery="32184" centerz="7" radius="2">
+		<npc name="cityguard" x="0" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="32370" centery="32252" centerz="7" radius="2">
+		<npc name="cityguard" x="0" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="32341" centery="31752" centerz="7" radius="2">
+		<npc name="cityguard" x="0" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="32380" centery="31757" centerz="7" radius="2">
+		<npc name="cityguard" x="0" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="32345" centery="31790" centerz="7" radius="2">
+		<npc name="cityguard" x="0" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="32960" centery="32093" centerz="7" radius="2">
+		<npc name="cityguard" x="0" y="0" z="7" spawntime="60" direction="2" />
+	</spawn>
+	<spawn centerx="32354" centery="32162" centerz="7" radius="8">
+		<monster name="archery target" x="-6" y="-3" z="7" spawntime="60" />
+		<monster name="archery target" x="-4" y="-3" z="7" spawntime="60" />
+		<monster name="archery target" x="-2" y="-3" z="7" spawntime="60" />
+		<monster name="target dummy" x="2" y="-1" z="7" spawntime="60" />
+		<monster name="sparring dummy" x="5" y="-1" z="7" spawntime="60" />
+		<npc name="campherald" x="0" y="1" z="7" spawntime="60" direction="2" />
+	</spawn>
 </spawns>

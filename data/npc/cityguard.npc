@@ -1,0 +1,31 @@
+# GIMUD - Graphical Interface Multi User Dungeon
+# cityguard.npc: guarda das cidades (Antigas 7.4). Ataca monstros que entram na cidade
+# (ver data/lib/custom/cityGuards.lua). Posicoes em data/world/spawns.xml.
+
+Name = "City Guard"
+Outfit = (131,76-38-76-95)
+Radius = 2
+
+Behaviour = {
+ADDRESS,"hello$",!       -> "<salutes> Stay out of trouble, citizen."
+ADDRESS,"hi$",!          -> *
+ADDRESS,!                -> Idle
+BUSY,"hello$",!          -> "Not now, I am on duty."
+BUSY,"hi$",!             -> *
+BUSY,!                   -> NOP
+VANISH,!                 -> "Move along."
+
+"bye"             -> "Move along, citizen.", Idle
+"farewell"        -> *
+"name"            -> "I am just a guard of this town."
+"job"             -> "I guard this town. No beast enters these streets while I am on duty."
+"guard"           -> *
+"monster"         -> "Every monster that dares to enter the town will meet my spear."
+"lure"            -> "Some fools drag beasts into town. We kill those beasts, and nobody gets their loot."
+"loot"            -> *
+"help"            -> "If a monster follows you into town, run to us. We will deal with it."
+"time"            -> "Time for my next round."
+"king"            -> "HAIL TO THE KING!"
+"sell"            -> "I sell nothing. I am on duty."
+"buy"             -> *
+}

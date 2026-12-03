@@ -4,7 +4,9 @@
 For every town of the map, draws the temple and its surroundings exactly as
 the client would (same sprites, same floor rules) and writes one picture per
 town to client/data/images/charselect/<town>.png. The temple tile is always
-at tile (20, 11) of the 40x22 tile picture; characterlist.lua relies on that.
+at tile (31, 18) of the 62x36 tile picture; characterlist.lua relies on that.
+The client shows the picture at its own size (one screen pixel per pixel), so
+it has to cover a 1920x1080 window with the temple tile in the middle.
 
 Needs the client's Tibia.dat and Tibia.spr (7.72 format), which are not part
 of this repository:
@@ -21,7 +23,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-WIDTH, HEIGHT = 40, 22  # tiles
+WIDTH, HEIGHT = 62, 36  # tiles
 # Water variants that only exist on the server; the client draws plain water.
 SERVER_ONLY_WATER = range(4615, 4621)
 PLAIN_WATER = 4608

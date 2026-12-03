@@ -1,4 +1,5 @@
--- Game Wiki: Bestiary (with kill progress), Itempedia, and Hunting Guide.
+-- Game Wiki: Bestiary (with kill progress), Itempedia, Hunting Guide and Houses.
+-- The Houses tab reads the live house list of game_houses (opcode 137).
 -- The data files are generated from the server files by tools/generate-game-wiki.py.
 local catalog = dofile('/modules/game_wiki/data/monsters.lua')
 local monsters = catalog.monsters
@@ -11,7 +12,8 @@ local MAX_ITEM_ROWS = 120
 local HUNT_PAGE = 6       -- hunts shown at first, and added by "Show more"
 local HUNT_MIN_CREATURES = 4
 local MAP_FLAG_ICON = 9
-local TABS = {'bestiary', 'itempedia', 'hunting'}
+local TABS = {'bestiary', 'itempedia', 'hunting', 'houses'}
+local MAX_HOUSE_ROWS = 160
 local RARITY = {'Very rare', 'Rare', 'Uncommon', 'Common'}
 local RARITY_COLOR = {'#F0C040', '#B070E0', '#5AA0E6', '#6E6E6E'}
 local VOCATION_NAME = {K = 'knight', P = 'paladin', S = 'sorcerer', D = 'druid'}
@@ -27,6 +29,7 @@ local itemCategory = 'All'
 local huntVocation, huntLevel, huntMode = 'K', 20, 'solo'
 local huntFromCharacter = false
 local huntShown, huntStatus = HUNT_PAGE, ''
+local houseStatus = ''
 local bestiaryProgress = {}
 local bestiaryCompletedCount = 0
 local monsterRows = {}
@@ -113,6 +116,8 @@ local function updateStatus()
 		text = #items .. ' items in the Itempedia. Click a creature to open it in the Bestiary.'
 	elseif activeTab == 'hunting' then
 		text = huntStatus
+	elseif activeTab == 'houses' then
+		text = houseStatus
 	end
 	child('status'):setText(text)
 end
@@ -269,6 +274,10 @@ function openMonster(index)
 	end
 end
 
+function openMonsterByName(name)
+	if monsterByName[name] then openMonster(monsterByName[name]) end
+end
+
 -- Itempedia -------------------------------------------------------------
 
 local itemRows = {}
@@ -359,6 +368,10 @@ function openItem(index)
 	setTab('itempedia')
 	refreshItemList(true)
 	showItem(index)
+end
+
+function openItemByName(name)
+	if itemByName[name] then openItem(itemByName[name]) end
 end
 
 -- Hunting Guide ---------------------------------------------------------
@@ -514,6 +527,207 @@ function useMyCharacter()
 	end
 end
 
+-- Houses ----------------------------------------------------------------
+
+local HOUSE_IMG = '/images/houses/'
+local houseFilter, houseTown, selectedHouse = 'all', 0, nil
+local houseRows = {}
+local houseTownIds = {}
+local houseMarkers = {}
+local HOUSE_MAP_ZOOM = 1
+local HOUSE_MAP_REACH = 60 -- neighbours drawn around the chosen house, in tiles
+local filling = false
+
+local function houseData()
+	local module = modules.game_houses
+	if not module or not module.getHouses then return {}, {}, 0 end
+	return module.getHouses()
+end
+
+local function houseState(h, mine)
+	if h.id == mine then return 'mine' end
+	return h.owned and 'owned' or 'free'
+end
+
+local function naturalKey(name)
+	return (name:lower():gsub('%d+', function(digits) return string.format('%08d', tonumber(digits)) end))
+end
+
+local function houseFloor(z)
+	if z == GROUND_FLOOR then return 'ground floor' end
+	return z < GROUND_FLOOR and ('floor +' .. (GROUND_FLOOR - z)) or ('basement -' .. (z - GROUND_FLOOR))
+end
+
+local function fillHouseTowns()
+	local _, towns = houseData()
+	local combo = child('houseTown')
+	local list = {}
+	for id, name in pairs(towns) do list[#list + 1] = {id = id, name = name} end
+	table.sort(list, function(a, b) return a.name < b.name end)
+	local key = {}
+	for _, town in ipairs(list) do key[#key + 1] = town.id end
+	if table.concat(key, ',') == table.concat(houseTownIds, ',') and combo:getOptionsCount() > 0 then return end
+	filling = true
+	combo:clearOptions()
+	combo:addOption('All cities')
+	houseTownIds = key
+	for _, town in ipairs(list) do combo:addOption(town.name) end
+	local current = towns[houseTown]
+	combo:setCurrentOption(current or 'All cities')
+	if not current then houseTown = 0 end
+	filling = false
+end
+
+-- A piece of the real map around the entrance, with the house and its neighbours.
+local function showHouseMap(h, houses, mine)
+	local map = child('houseSpotMap')
+	for _, marker in ipairs(houseMarkers) do marker:destroy() end
+	houseMarkers = {}
+	if map.cross then map.cross:destroy() map.cross = nil end
+	if not h then return end
+	map:setZoom(HOUSE_MAP_ZOOM)
+	map:setCameraPosition(h.entry)
+	local near = {}
+	for _, other in pairs(houses) do
+		if other.entry.z == h.entry.z and math.abs(other.entry.x - h.entry.x) <= HOUSE_MAP_REACH
+			and math.abs(other.entry.y - h.entry.y) <= HOUSE_MAP_REACH then
+			near[#near + 1] = other
+		end
+	end
+	table.sort(near, function(a, b)
+		if (a.id == h.id) ~= (b.id == h.id) then return b.id == h.id end
+		return a.id < b.id
+	end)
+	for _, other in ipairs(near) do -- the chosen house is drawn last, on top
+		local marker = g_ui.createWidget('WikiHouseMarker', map)
+		marker:setImageSource(HOUSE_IMG .. 'marker_' .. houseState(other, mine))
+		marker:setTooltip(other.name)
+		marker.onClick = function() showHouse(other.id) end
+		map:centerInPosition(marker, other.entry)
+		houseMarkers[#houseMarkers + 1] = marker
+	end
+	map:setCrossPosition(h.entry)
+end
+
+function showHouse(id)
+	if not wikiWindow then return end
+	local houses, towns, mine = houseData()
+	local h = id and houses[id]
+	selectedHouse = h and id or nil
+	for _, row in ipairs(houseRows) do row:setOn(row.houseId == selectedHouse) end
+	local lines = child('houseLines')
+	lines:destroyChildren()
+	child('houseMap'):setEnabled(h ~= nil)
+	child('houseOpen'):setEnabled(h ~= nil)
+	showHouseMap(h, houses, mine)
+	if not h then
+		child('houseName'):setText('Choose a house')
+		child('housePlace'):setText('')
+		child('houseHint'):setText('To buy a house, right-click its door and choose Buy house. Premium account, one house per character.')
+		lines:setHeight(1)
+		return
+	end
+	local state = houseState(h, mine)
+	child('houseName'):setText(h.name)
+	child('housePlace'):setText(string.format('%s, %s', towns[h.town] or '?', houseFloor(h.entry.z)))
+	local owner = state == 'mine' and 'You' or (h.owned and (h.owner ~= '' and h.owner or 'Owned') or 'Free')
+	local rows = {
+		{'Owner', owner},
+		{'Size', h.sqm .. ' sqm'},
+		{'Beds', tostring(h.beds)},
+		{'Price', formatNumber(h.price) .. ' gp'},
+		{'Rent per week', formatNumber(h.rent) .. ' gp'},
+	}
+	if h.guildhall then table.insert(rows, 2, {'Type', 'Guildhall'}) end
+	for _, pair in ipairs(rows) do
+		local line = g_ui.createWidget('WikiLine', lines)
+		setLine(line, pair[1], pair[2])
+		if pair[1] == 'Owner' then line.value:setColor(state == 'free' and '#45D145' or (state == 'mine' and '#F0C040' or '#E06060')) end
+	end
+	lines:setHeight(#rows * 16)
+	if state == 'free' then
+		child('houseHint'):setText('Buy it at the door: right-click the door, then Buy house. You pay the price from your backpack and bank; the rent comes from your bank every week.')
+	elseif state == 'mine' then
+		child('houseHint'):setText('Your house. Keep the weekly rent in the bank. To give it up, right-click the door and choose Leave house.')
+	else
+		child('houseHint'):setText('This house has an owner. It becomes free if the owner leaves it or stops paying the rent.')
+	end
+end
+
+function refreshHouseList(resetScroll)
+	if not wikiWindow or not built then return end
+	fillHouseTowns()
+	local houses, towns, mine = houseData()
+	local text = child('houseSearch'):getText():lower()
+	local fit, free, total = {}, 0, 0
+	for _, h in pairs(houses) do
+		total = total + 1
+		if not h.owned then free = free + 1 end
+		local state = houseState(h, mine)
+		local passes = houseFilter == 'all' or (houseFilter == 'free' and state == 'free')
+			or (houseFilter == 'owned' and state ~= 'free') or (houseFilter == 'guildhall' and h.guildhall)
+		if passes and (houseTown == 0 or h.town == houseTown) and (text == '' or h.name:lower():find(text, 1, true)) then
+			fit[#fit + 1] = h
+		end
+	end
+	for _, h in ipairs(fit) do h.wikiKey = h.wikiKey or naturalKey(h.name) end
+	table.sort(fit, function(a, b)
+		if a.town ~= b.town and houseTown == 0 then return (towns[a.town] or '') < (towns[b.town] or '') end
+		return a.wikiKey < b.wikiKey
+	end)
+	local list = child('houseList')
+	list:destroyChildren()
+	houseRows = {}
+	for index = 1, math.min(#fit, MAX_HOUSE_ROWS) do
+		local h = fit[index]
+		local row = g_ui.createWidget('WikiHouseRow', list)
+		row.houseId = h.id
+		row.marker:setImageSource(HOUSE_IMG .. 'marker_' .. houseState(h, mine))
+		row.name:setText(h.name)
+		row.info:setText(formatNumber(h.price) .. ' gp')
+		row:setTooltip(string.format('%s\n%s, %d sqm, %d %s', h.name, towns[h.town] or '?', h.sqm, h.beds, h.beds == 1 and 'bed' or 'beds'))
+		row:setOn(h.id == selectedHouse)
+		row.onClick = function() showHouse(h.id) end
+		houseRows[#houseRows + 1] = row
+	end
+	local empty = child('houseEmpty')
+	empty:setText(total == 0 and 'The house list arrives when you are online.' or 'No house matches.')
+	empty:setVisible(#fit == 0)
+	if #fit > MAX_HOUSE_ROWS then
+		houseStatus = string.format('Showing %d of %d houses. Pick a city or type a name.', MAX_HOUSE_ROWS, #fit)
+	else
+		houseStatus = string.format('%d houses, %d free right now.', total, free)
+	end
+	if activeTab == 'houses' then updateStatus() end
+	if resetScroll then child('houseScroll'):setValue(0) end
+	local listed = false
+	for _, h in ipairs(fit) do if h.id == selectedHouse then listed = true break end end
+	if not listed then selectedHouse = fit[1] and fit[1].id or nil end
+	showHouse(selectedHouse)
+end
+
+function setHouseFilter(filter)
+	houseFilter = filter
+	for _, name in ipairs({'all', 'free', 'owned', 'guildhall'}) do child('houseFilter_' .. name):setOn(name == filter) end
+	refreshHouseList(true)
+end
+
+function showHouseOnMap()
+	local houses = houseData()
+	local h = selectedHouse and houses[selectedHouse]
+	if h then showOnMap(h.entry.x, h.entry.y, h.entry.z, h.name) end
+end
+
+function openHouseWindow()
+	local module = modules.game_houses
+	if selectedHouse and module and module.openWindow then module.openWindow(selectedHouse) end
+end
+
+-- game_houses calls this whenever the house list or an owner changes.
+function onHousesChanged()
+	if wikiWindow and wikiWindow:isVisible() and activeTab == 'houses' then refreshHouseList(false) end
+end
+
 -- Window ----------------------------------------------------------------
 
 function setTab(tab)
@@ -523,6 +737,7 @@ function setTab(tab)
 		child('tab_' .. name):setOn(name == tab)
 		child(name .. 'Panel'):setVisible(name == tab)
 	end
+	if tab == 'houses' then refreshHouseList(false) end
 	if tab == 'hunting' and not huntFromCharacter then
 		huntFromCharacter = true
 		useMyCharacter()
@@ -591,6 +806,7 @@ local function onGameEnd()
 	activeFilter = 'all'
 	huntFromCharacter = false
 	huntShown = HUNT_PAGE
+	selectedHouse, houseTownIds = nil, {}
 	mapFlag = nil
 	hide()
 	updateVisibleProgress()
@@ -620,6 +836,14 @@ function init()
 	end
 	child('bestiarySearch').onTextChange = function() refreshMonsterList(true) end
 	child('itemSearch').onTextChange = function() refreshItemList(true) end
+	child('houseSearch').onTextChange = function() refreshHouseList(true) end
+	child('houseTown').onOptionChange = function(_, text)
+		if filling then return end
+		houseTown = 0
+		local _, towns = houseData()
+		for id, name in pairs(towns) do if name == text then houseTown = id end end
+		refreshHouseList(true)
+	end
 	child('huntLevel').onValueChange = function(_, value) setHuntLevel(value) end
 	child('huntLevel'):setValue(huntLevel)
 
@@ -628,6 +852,13 @@ function init()
 	end
 	-- The small map of the Bestiary only shows places: no walking, no marks of its own.
 	local map = child('spotMap')
+	map.autowalk = false
+	map.guideFlags = nil
+	map.onMouseRelease = function() return true end
+	if map.onAddAutomapFlag then
+		disconnect(g_game, {onAddAutomapFlag = map.onAddAutomapFlag, onRemoveAutomapFlag = map.onRemoveAutomapFlag})
+	end
+	map = child('houseSpotMap')
 	map.autowalk = false
 	map.guideFlags = nil
 	map.onMouseRelease = function() return true end
@@ -658,7 +889,8 @@ function terminate()
 	disconnect(g_game, {onGameStart = onGameStart, onGameEnd = onGameEnd})
 	ProtocolGame.unregisterExtendedOpcode(BESTIARY_OPCODE)
 	if wikiWindow then wikiWindow:destroy() end
-	wikiWindow, monsterRows, itemRows, mapDots, mapFlag, built = nil, {}, {}, {}, nil, false
+	wikiWindow, monsterRows, itemRows, houseRows, mapDots, mapFlag, built = nil, {}, {}, {}, {}, nil, false
+	houseTownIds = {}
 end
 
 function show()
@@ -667,6 +899,7 @@ function show()
 	renameInventoryButton()
 	build()
 	refreshMonsterList(false)
+	if activeTab == 'houses' then refreshHouseList(false) end
 	updateStatus()
 	wikiWindow:show()
 	wikiWindow:raise()

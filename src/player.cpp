@@ -392,7 +392,6 @@ void Player::addSkillAdvance(skills_t skill, uint64_t count)
 	if (skill > SKILL_LAST) {
 		return; // index comes from Lua scripts
 	}
-	uint64_t currReqTries = vocation->getReqSkillTries(skill, skills[skill].level);
 	uint64_t nextReqTries = vocation->getReqSkillTries(skill, skills[skill].level + 1);
 	if (nextReqTries == 0) {
 		//player has reached max skill
@@ -419,7 +418,6 @@ void Player::addSkillAdvance(skills_t skill, uint64_t count)
 		g_creatureEvents->playerAdvance(this, skill, (skills[skill].level - 1), skills[skill].level);
 
 		sendUpdateSkills = true;
-		currReqTries = nextReqTries;
 		nextReqTries = vocation->getReqSkillTries(skill, skills[skill].level + 1);
 		if (nextReqTries == 0) {
 			count = 0;
@@ -1447,7 +1445,6 @@ void Player::addManaSpent(uint64_t amount)
 		return;
 	}
 
-	uint64_t currReqMana = vocation->getReqMana(magLevel);
 	uint64_t nextReqMana = vocation->getReqMana(magLevel + 1);
 	if (nextReqMana == 0) {
 		//player has reached max magic level
@@ -1474,7 +1471,6 @@ void Player::addManaSpent(uint64_t amount)
 		g_creatureEvents->playerAdvance(this, SKILL_MAGLEVEL, magLevel - 1, magLevel);
 
 		sendUpdateStats = true;
-		currReqMana = nextReqMana;
 		nextReqMana = vocation->getReqMana(magLevel + 1);
 		if (nextReqMana == 0) {
 			return;

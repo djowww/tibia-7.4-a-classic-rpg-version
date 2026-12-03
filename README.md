@@ -2,161 +2,161 @@
 
 # Tibia 7.4 - A classic rpg version
 
-[![Discord](https://img.shields.io/badge/Discord-entrar-5865F2?logo=discord&logoColor=white)](https://discord.gg/CVneyh53mZ)
+[![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/CVneyh53mZ)
 [![Site](https://img.shields.io/badge/site-tibia74.tech-c8a040)](https://tibia74.tech/)
-[![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--2.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-GPL--2.0-blue)](LICENSE)
 
-Servidor MMORPG independente inspirado em Tibia 7.4. O repositório reúne o núcleo C++, os scripts Lua, os módulos do cliente do projeto (OTClient, só OpenGL), o launcher, o site e um ambiente localhost para desenvolvimento e testes.
+An independent MMORPG server inspired by Tibia 7.4. This repository holds the C++ core, the Lua scripts, the project's client modules (OTClient, OpenGL only), the launcher, the website and a localhost environment for development and testing.
 
-O servidor se chama **Antigas**, nome que aparece no launcher, no cliente e na moeda do jogo (Antigas Coins). *Tibia 7.4 - A classic rpg version* é o nome do projeto e deste repositório.
+The server is called **Antigas**, the name you see in the launcher, in the client and on the in-game currency (Antigas Coins). *Tibia 7.4 - A classic rpg version* is the name of the project and of this repository.
 
-**Site oficial:** [tibia74.tech](https://tibia74.tech/) · **Discord:** [discord.gg/CVneyh53mZ](https://discord.gg/CVneyh53mZ)
+**Official site:** [tibia74.tech](https://tibia74.tech/) · **Discord:** [discord.gg/CVneyh53mZ](https://discord.gg/CVneyh53mZ)
 
-> **English summary:** Antigas is an independent open-source MMORPG server inspired by Tibia 7.4, with the original 7.4 map and 7.72-based formulas plus its own systems (Market, Achievements, Bestiary, item rarity, an in-client Game Wiki and exploration chests). It runs on a GIMUD/TFS-based C++ core with LuaJIT and a custom OTClient (OpenGL). Play at [tibia74.tech](https://tibia74.tech/), try it on localhost with the Windows package below, or build the server from source. Most documentation is in Portuguese; questions are welcome on [Discord](https://discord.gg/CVneyh53mZ).
+## Play now
 
-## Jogar agora
+The official server is online. Create an account on the [site](https://tibia74.tech/index.php?jogar=1#criar-conta), download the [launcher](https://tibia74.tech/index.php?jogar=1#download) and log in. The [player guide](https://tibia74.tech/wiki.php#guia) covers the first steps.
 
-O servidor oficial está no ar. Crie sua conta no [site](https://tibia74.tech/index.php?jogar=1#criar-conta), baixe o [launcher](https://tibia74.tech/index.php?jogar=1#download) e entre no jogo. O [guia do jogador](https://tibia74.tech/wiki.php#guia) explica os primeiros passos.
+The launcher (current version: **v78**) downloads the client, checks the signatures and keeps everything up to date. It needs Windows and an OpenGL graphics card.
 
-O launcher (versão atual: **v78**) baixa o cliente, confere as assinaturas e mantém tudo atualizado sozinho. Precisa de Windows e de uma placa de vídeo com OpenGL.
+## What is different
 
-## O que tem de diferente
+**True to 7.4.** The goal is to get as close as possible to Tibia 7.4 as it was, in sprites, map and systems. The map is back to the original: areas that did not exist back then (Yalahar, trainers, arenas, extra islands and buildings) were removed. Most combat, defense, experience and progression formulas come from the 7.72 server code that circulates in the community, adapted to this core. Light is always the game's own light, with no option to brighten the screen. See the [damage and defense formulas](docs/combat-formulas.md) and the [known differences from 7.4](docs/classic-74-compatibility.md).
 
-**Fiel ao 7.4.** O objetivo é chegar o mais perto possível do Tibia 7.4 da época, nos sprites, no mapa e nos sistemas. O mapa voltou ao original: áreas que não existiam na época (Yalahar, trainers, arenas, ilhas e construções extras) foram retiradas. A maior parte das fórmulas de combate, defesa, experiência e progressão vem do código do servidor 7.72 que circula na comunidade, adaptada a este núcleo. A luz é sempre a do jogo, sem opção de clarear a tela. Veja as [fórmulas de dano e defesa](docs/combat-formulas.md) e as [diferenças conhecidas em relação ao 7.4](docs/classic-74-compatibility.md).
+**Systems of its own.** The look is classic, but the server has systems that did not exist back then:
 
-**Sistemas próprios.** A inspiração é clássica, mas o servidor tem sistemas que não existiam na época:
+- **Task board and Bounty Hunter:** a board in every depot draws 3 hunting tasks for your level range; gold goes to the bank and the third task of the day gives a ring or amulet. The Bounty Hunter tab lists the wanted player killers and the gold on each head.
+- **Daily rewards:** a second board in every depot with three seals a day (visit, hunt, finish a task). Seven days with all three seals open the weekly chest.
+- **City guards:** guards attack monsters that are lured into town. A monster hit by a guard drops no loot and does not count for tasks.
+- **Tournament Camp:** a camp north of Thais with archery targets, training dummies and straw mats. Dummies show a damage test window; a mat logs you out to train a skill offline.
+- **Houses:** buy or leave a house with a right-click on its door. A Houses window shows the city map with every house, owner, price, weekly rent and beds, and the Game Wiki has a Houses tab.
+- **Info window:** game time and hunting night, rates, frags, bounties and creature fatigue in one window, in place of the old `!` commands.
+- **Night Watch character screen:** your character stands in the temple of its home town, under the light of the game clock.
+- **Borderless client:** fullscreen without the Windows title bar, with three small buttons (minimize, window mode, exit) and a stone-and-gold plate for ping and FPS.
+- **Trophy Hall:** achievements shown as a hall with 12 pedestals that improve with each goal, and the 6 ranks on the back wall.
+- **Item rarity:** five tiers with extra attributes, a colored aura behind the slot and a halo on the ground, and a **Loot** channel colored by rarity.
+- **NPC shop and speech:** a shop window behind the NPC's counter; what you buy goes straight into your backpacks, and NPCs talk on their own (rumors and quest hints).
+- **Market, Bestiary and Game Wiki:** buy and sell offers in Gold and Antigas Coins, kill counters with experience bonus, and an in-client book with Bestiary, Itempedia, Hunting Guide and Houses.
+- **Exploration chests** and a **quest journal.**
 
-- **Market:** ofertas de compra e venda em Gold e Antigas Coins, negociações parciais, histórico e coleta de entregas.
-- **Achievements e Bestiary:** conquistas com recompensas e contadores de abates que dão bônus de experiência.
-- **Raridade de equipamentos:** cinco tiers, atributos adicionais e identificação visual no inventário, nos containers e no chão, com canal **Loot** colorido por raridade.
-- **Game Wiki:** livro dentro do cliente com Bestiary, Itempedia e Hunting Guide.
-- **Baús de exploração:** um baú escondido por região dá um bônus permanente ao personagem que o encontra.
-- **Diário de quests** e **NPCs** com janela de trade, balão de conversa e cumprimento com clique direito.
+See the [systems guide](docs/systems.md) for the rules of each one. Use the client distributed by the project to stay compatible.
 
-Consulte o [guia dos sistemas](docs/systems.md) para as regras de cada um. Use o cliente distribuído pelo projeto para manter a compatibilidade.
+## Screenshots
 
-## Imagens
-
-Capturas feitas com o cliente do projeto (Game Wiki e Skills atualizadas em novembro de 2026).
+Taken with the project's client on the test server (December 2026).
 
 | | |
 | --- | --- |
-| ![Caça em wide screen com o canal Loot colorido por raridade](docs/screenshots/01-widescreen-hunt.jpg) | ![Itens com raridade e tooltip dos atributos](docs/screenshots/04-rarity-loot.jpg) |
-| ![Game Wiki: Bestiary com abates, locais no mapa e loot](docs/screenshots/10-wiki-bestiary.jpg) | ![Game Wiki: Hunting Guide filtrado por vocação, level e solo ou party](docs/screenshots/12-wiki-hunting-guide.jpg) |
+| ![Borderless client with the ping and FPS plate and the three window buttons](docs/screenshots/13-borderless-client.jpg) | ![Night Watch character screen in the temple of Thais](docs/screenshots/14-night-watch-character-screen.jpg) |
+| ![Task board of Thais with three hunting tasks](docs/screenshots/16-task-board.jpg) | ![Bounty Hunter tab with the wanted player killers](docs/screenshots/17-bounty-hunter.jpg) |
+| ![Daily rewards board with the bronze, silver and gold seals](docs/screenshots/18-daily-rewards.jpg) | ![City guard attacking an orc warrior at the north gate of Thais](docs/screenshots/15-city-guards.jpg) |
+| ![Tournament Camp with training dummies and the offline training window](docs/screenshots/19-tournament-camp.jpg) | ![Trophy Hall of the achievements](docs/screenshots/02-trophy-hall.jpg) |
 
 <details>
-<summary>Mais imagens</summary>
+<summary>More screenshots</summary>
 
 | | |
 | --- | --- |
-| ![Achievements com ranks, contadores e bônus](docs/screenshots/02-achievements.jpg) | ![Bestiary com o progresso de abates por monstro](docs/screenshots/03-bestiary.jpg) |
-| ![Market com ofertas de compra e venda](docs/screenshots/05-market.jpg) | ![Skills com as barras novas, comida e regeneração de vida e mana](docs/screenshots/06-skills-regen.jpg) |
-| ![Trade avisando que só parte da compra cabe no peso](docs/screenshots/07-trade-espaco.jpg) | ![Trade avisando que a mochila está cheia](docs/screenshots/08-trade-mochila-cheia.jpg) |
-| ![Trade avisando que o troco vai cair no chão](docs/screenshots/09-trade-troco.jpg) | ![Game Wiki: Itempedia com atributos, quem dropa e NPCs](docs/screenshots/11-wiki-itempedia.jpg) |
+| ![Game Wiki: Houses tab with map, owner, price and rent](docs/screenshots/20-wiki-houses.jpg) | ![Houses window with every house of Thais on the map](docs/screenshots/21-houses-window.jpg) |
+| ![Info window with game time, rates, frags, bounties and fatigue](docs/screenshots/22-info-window.jpg) | ![NPC shop: the purchase goes straight into the backpack](docs/screenshots/23-npc-shop-backpack.jpg) |
+| ![Rarity aura in the inventory slots and halo on the ground](docs/screenshots/24-rarity-aura.gif) | ![NPCs talking on their own](docs/screenshots/25-npc-speech.gif) |
+| ![Day and night with the city lights](docs/screenshots/26-day-night.gif) | ![Skills window with the skill bars](docs/screenshots/06-skill-bars.gif) |
+| ![Widescreen hunt with the Loot channel colored by rarity](docs/screenshots/01-widescreen-hunt.jpg) | ![Market with buy and sell offers](docs/screenshots/05-market.jpg) |
+| ![Game Wiki: Bestiary with kills, map locations and loot](docs/screenshots/10-wiki-bestiary.jpg) | ![Game Wiki: Hunting Guide filtered by vocation, level and solo or party](docs/screenshots/12-wiki-hunting-guide.jpg) |
+| ![Game Wiki: Itempedia with attributes, droppers and NPCs](docs/screenshots/11-wiki-itempedia.jpg) | |
 
 </details>
 
-## Novidades
+## What's new
 
-**Chegando no próximo update** (já na `main`, ainda não no servidor oficial):
+The latest update brought:
 
-- **Launcher novo com Guardian:** confere os arquivos do cliente e avisa a equipe sobre bots conhecidos abertos no PC.
-- **Tela de personagem nova** com o personagem em destaque no templo da cidade dele.
-- **Raridade com aura de fundo** no slot e halo suave no chão.
-- **NPCs falam sozinhos** (rumores e dicas de quest) e **luzes das cidades** acesas a noite toda.
-- **Noite de caça:** à noite no jogo, os monstros dão mais XP e loot e nascem mais rápido, mas batem mais forte.
-- **Cansaço por criatura, preço dinâmico nos NPCs e ouro 1x:** caçar sempre o mesmo monstro ou vender muito do mesmo item rende cada vez menos.
-- **Recompensa por PK** (`!bounty`) e **aluguel semanal** das casas.
-- **Dia e noite** com amanhecer e entardecer, e **save automático** a cada 5 minutos.
-- **Baús de exploração:** um baú escondido em cada região. Quem encontra escolhe um bônus permanente para o personagem: ouro, mana ou vida.
-- **Barras de skill** mais discretas na janela Skills, que agora também mostra de onde vem a regeneração de vida e mana.
-- **Luz clássica:** iluminação sempre ligada, como no 7.4, e tochas com o dobro da duração.
-- **Detecção de bots:** o servidor identifica comportamento automatizado e avisa a equipe.
+- **Task board** and **daily rewards board** in every depot, with their own wall sprites, usable from up to 3 tiles away.
+- **Bounty Hunter** tab with the wanted player killers.
+- **Tournament Camp** with damage test and offline training.
+- **City guards** that defend the towns from lured monsters.
+- **Houses** by right-click on the door, the **Houses window** and the Houses tab in the Game Wiki.
+- **Info window** in place of the `!` commands, and the anti-bot question in a small window.
+- **Night Watch** character screen, **borderless fullscreen** client and the **ping and FPS plate.**
+- **NPC purchases straight into the backpack:** what does not fit comes packed in new backpacks, and nothing drops on the floor.
+- **Trophy Hall** achievements, **rarity aura**, **NPC speech**, **city lights** at night and the **hunting night** (more XP and loot, stronger monsters).
 
-**Já no servidor oficial:**
+The full history is in the [CHANGELOG](CHANGELOG.md) (in Portuguese).
 
-- **Trade com NPCs:** diga `hi` e depois `trade` para abrir uma janela com preço, peso e quantidade. A janela avisa quando a compra não cabe no peso ou na mochila.
-- **Minimapa completo com marcações** de cidades, templos, depots e lojas.
-- **Água e comida por até 1 hora,** com o tempo restante na janela de Skills.
-- **Game Wiki (em desenvolvimento)** e bônus de XP e skills de volta.
+## Try it on your computer
 
-O histórico completo está no [CHANGELOG](CHANGELOG.md).
+Download the [local package for Windows](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/releases/tag/local-test-v2), extract it and open **Tibia74-Local.exe**, with Docker Desktop installed. The package includes the client; when you use the repository instead, the starter downloads the client and checks it by SHA-256. The starter's code is in [`local/launcher/Tibia74Local.cs`](local/launcher/Tibia74Local.cs).
 
-## Testar no seu computador
-
-Baixe o [pacote local para Windows](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/releases/tag/local-test-v2), extraia e abra **Tibia74-Local.exe**, com o Docker Desktop instalado. O pacote inclui o cliente; ao usar o repositório, o iniciador baixa e verifica o cliente automaticamente pelo SHA-256. O código do iniciador está em [`local/launcher/Tibia74Local.cs`](local/launcher/Tibia74Local.cs).
-
-| Conta | Senha | Personagem |
+| Account | Password | Character |
 | --- | --- | --- |
 | `2` | `local123` | `Local Adventurer` |
-| `1` | `1` | `Gamemaster on Antigas` (GOD, para testes) |
+| `1` | `1` | `Gamemaster on Antigas` (GOD, for testing) |
 
-Servidor e cliente usam **127.0.0.1**, nas portas **17173/17174**. Banco e chaves são preparados automaticamente, sem dados da produção. A primeira inicialização compila o servidor e pode demorar vários minutos; exige internet. Ao fechar o jogo, o servidor local é parado sem apagar o progresso.
+Server and client use **127.0.0.1**, ports **17173/17174**. Database and keys are prepared automatically, with no production data. The first start compiles the server and can take several minutes; it needs internet. Closing the game stops the local server without erasing progress.
 
-Veja o [guia do ambiente local](local/README.md) para requisitos, persistência e diagnóstico. Não é necessário configurar o site ou os pagamentos para jogar localmente.
+See the [local environment guide](local/README.md) for requirements, persistence and troubleshooting. You do not need to set up the website or payments to play locally.
 
-## Para desenvolvedores
+## For developers
 
-### Estrutura do repositório
+### Repository layout
 
-| Caminho | Conteúdo |
+| Path | Contents |
 | --- | --- |
-| `src/` | Núcleo C++: mundo, combate, rede, persistência e APIs Lua. |
-| `data/` | Scripts Lua, NPCs, monstros, itens, definições XML e mapa. Os scripts próprios do projeto ficam nas subpastas `custom/` de cada tipo (por exemplo `data/creaturescripts/scripts/custom/` e `data/lib/custom/`). |
-| `data/sql/` | Estrutura e migrações do Market. |
-| `client/` | Módulos, layouts e estilos do cliente do projeto. Não é uma distribuição completa do OTClient. |
-| `launcher/` | Código do launcher Windows e script de empacotamento do cliente. |
-| `site/` | Páginas PHP do site, traduções e manifesto público de downloads. |
-| `local/` e `compose.yaml` | Ambiente localhost: banco vazio, contas de teste e iniciador do cliente. |
-| `tests/` | Testes separados por linguagem (`cpp/`, `lua/`, `python/`, `php/`, `launcher/`). |
-| `tools/` | Geradores (Game Wiki, minimapa, catálogo de quests), lint e assinatura de releases. |
-| `docs/` | Guias de compilação, sistemas e componentes complementares. |
-| `config.example.lua` | Modelo de configuração para uma instalação própria. |
+| `src/` | C++ core: world, combat, network, persistence and Lua APIs. |
+| `data/` | Lua scripts, NPCs, monsters, items, XML definitions and map. The project's own scripts live in the `custom/` subfolder of each type (for example `data/creaturescripts/scripts/custom/` and `data/lib/custom/`). |
+| `data/sql/` | Market schema and migrations. |
+| `client/` | Modules, layouts, images and styles of the project's client. Not a full OTClient distribution. |
+| `launcher/` | Windows launcher (`AntigasLauncher`), the borderless window helper (`AntigasWindow`) and the client packaging script. |
+| `site/` | Website PHP pages, translations and the public download manifest. |
+| `local/` and `compose.yaml` | Localhost environment: empty database, test accounts and client starter. |
+| `tests/` | Tests by language (`cpp/`, `lua/`, `python/`, `php/`, `launcher/`). |
+| `tools/` | Generators (Game Wiki, minimap, quest catalog, client sprites and pictures), lint and release signing. |
+| `docs/` | Build, systems and component guides, and the screenshots of this page. |
+| `config.example.lua` | Configuration template for your own installation. |
 
-O servidor usa MySQL/MariaDB. O ambiente local inclui banco de demonstração e preparação por Docker Compose; o cliente completo é distribuído na release local. Os serviços privados do portal e de pagamentos ficam fora desse ambiente. O launcher de produção verifica assinaturas ECDSA e SHA-256. Consulte [compilação e configuração](docs/building.md) e [cliente, launcher e site](docs/client-and-web.md).
+The server uses MySQL/MariaDB. The local environment includes a demo database and Docker Compose setup; the full client is distributed in the local release. The private services of the portal and payments are not part of that environment. The production launcher checks ECDSA signatures and SHA-256. See [building and configuration](docs/building.md) and [client, launcher and website](docs/client-and-web.md).
 
-### Compilar o servidor
+### Build the server
 
-Em Linux, com CMake 3.16+, compilador C++11 e as dependências instaladas:
+On Linux, with CMake 3.16+, a C++11 compiler and the dependencies installed:
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
 ```
 
-As dependências incluem Boost System/Filesystem, LuaJIT, PugiXML, GMP e a biblioteca cliente MySQL/MariaDB. O [guia de compilação](docs/building.md) descreve os requisitos e a configuração necessária para executar o servidor.
+Dependencies include Boost System/Filesystem, LuaJIT, PugiXML, GMP and the MySQL/MariaDB client library. The [build guide](docs/building.md) lists the requirements and the configuration needed to run the server.
 
-### Rodar os testes
+### Run the tests
 
-Da raiz do repositório:
+From the repository root:
 
 ```sh
-# Python: código, dados, workflows e este README
+# Python: code, data, workflows and this README
 PYTHONPATH=tests/python python3 -m unittest discover -s tests/python -p "test_*.py"
 
-# Lua: scripts do servidor e módulos do cliente
+# Lua: server scripts and client modules
 luajit tests/lua/achievements-tests.lua
 
-# C++: ative as suítes com as opções TFS_BUILD_*_TESTS do CMake
+# C++: enable the suites with the TFS_BUILD_*_TESTS CMake options
 cmake -S . -B build -DTFS_BUILD_RARITY_TESTS=ON -DTFS_BUILD_CLASSIC_RULES_TESTS=ON
 cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-O [guia dos testes](tests/README.md) explica cada pasta.
+The [tests guide](tests/README.md) explains each folder.
 
-## Participar
+## Contributing
 
-Leia o [guia de contribuição](CONTRIBUTING.md) para propor mudanças e a [política de segurança](SECURITY.md) para comunicar vulnerabilidades. Para conversar, tirar dúvidas ou relatar bugs, entre no [Discord](https://discord.gg/CVneyh53mZ) ou abra uma [issue](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/issues/new/choose). Mais documentação em [docs/INDEX.md](docs/INDEX.md).
+Read the [contribution guide](CONTRIBUTING.md) to propose changes and the [security policy](SECURITY.md) to report vulnerabilities. To chat, ask questions or report bugs, join the [Discord](https://discord.gg/CVneyh53mZ) or open an [issue](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/issues/new/choose). More documentation in [docs/INDEX.md](docs/INDEX.md). Most guides are in Portuguese.
 
-## Créditos e licenças
+## Credits and licenses
 
-A manutenção e as adaptações deste projeto preservam a autoria das bases utilizadas:
+The maintenance and adaptations of this project keep the authorship of the bases it uses:
 
-- **CipSoft e os criadores de Tibia:** criação do jogo e do universo de referência. Este projeto é independente, sem vínculo oficial com a CipSoft.
-- **Alejandro Mujica:** os cabeçalhos do núcleo identificam a base como **Tibia GIMUD Server**, com copyright de 2017 e termos GPL versão 2 ou posterior.
-- **Comunidades OpenTibia e OTClient e colaboradores das distribuições utilizadas:** bases, ferramentas e conhecimento. O cliente contém referências a OTClientV8; os avisos de cada componente permanecem nos arquivos.
-- **rxi:** biblioteca JSON em Lua, distribuída sob licença MIT, com avisos originais preservados no servidor e no cliente.
-- **Colaboradores e comunidade:** contribuições, testes e relatos registrados no [histórico de commits](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/commits/main/) e na [lista de contribuidores](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/graphs/contributors).
+- **CipSoft and the creators of Tibia:** creators of the game and of the reference universe. This project is independent and has no official link with CipSoft.
+- **Alejandro Mujica:** the core headers identify the base as **Tibia GIMUD Server**, copyright 2017, under GPL version 2 or later.
+- **The OpenTibia and OTClient communities and the contributors of the distributions used:** bases, tools and knowledge. The client contains references to OTClientV8; each component's notices stay in its files.
+- **rxi:** Lua JSON library, under the MIT license, with the original notices kept in the server and in the client.
+- **Contributors and community:** contributions, tests and reports recorded in the [commit history](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/commits/main/) and the [contributor list](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/graphs/contributors).
 
-O código do servidor é distribuído sob a [GPL versão 2 ou posterior](LICENSE). Consulte [NOTICE.md](NOTICE.md) e os cabeçalhos de cada arquivo para procedência e termos. Esses avisos não atribuem uma licença única a mapas, gráficos, músicas ou outros conteúdos de terceiros. O banner usa capturas do próprio cliente do projeto.
+The server code is distributed under the [GPL version 2 or later](LICENSE). See [NOTICE.md](NOTICE.md) and each file's header for origin and terms. These notices do not give a single license to maps, graphics, music or other third-party content. The banner and the screenshots use captures of the project's own client.

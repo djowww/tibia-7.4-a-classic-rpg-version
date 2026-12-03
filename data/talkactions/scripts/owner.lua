@@ -16,6 +16,7 @@ function onSay(player, words, param)
 
 	if param == "" or param == "none" then
 		house:setOwnerGuid(0)
+		HouseMenu.broadcast(house)
 		return false
 	end
 
@@ -26,5 +27,7 @@ function onSay(player, words, param)
 	end
 
 	house:setOwnerGuid(targetPlayer:getGuid())
+	HouseMenu.broadcast(house)
+	HouseMenu.send(targetPlayer, "M|" .. HouseMenu.mine(targetPlayer))
 	return false
 end

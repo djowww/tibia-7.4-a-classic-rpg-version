@@ -1,0 +1,11 @@
+Module
+  name: game_taskboard
+  description: Task board of the depots (hunting tasks and wanted player killers)
+  author: Antigas
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1007
+  dependencies: [ game_interface ]
+  scripts: [ taskboard ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -138,6 +138,7 @@ internal static class ClientIntegrity
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var extension = Path.GetExtension(relative);
+                if (IsWindowHelperCopy(relative)) continue;
                 if (!extension.Equals(".otml", StringComparison.OrdinalIgnoreCase) && CodeExtensions.Contains(extension))
                     problems.Add("+settings/" + relative);
             }
@@ -146,6 +147,11 @@ internal static class ClientIntegrity
         var state = problems.Count == 0 ? IntegrityState.Verified : IntegrityState.Modified;
         return new IntegrityResult(state, manifest.Files.Count, problems.Take(MaxProblems).ToArray());
     }
+
+    // The client copies its borderless-fullscreen helper (Antigas_window.exe) to the settings
+    // folder as Antigas_window_v<N>.exe and starts it from there; the client never loads it.
+    private static bool IsWindowHelperCopy(string relative) =>
+        System.Text.RegularExpressions.Regex.IsMatch(relative, @"^Antigas_window_v\d{1,3}\.exe$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     private static IEnumerable<string> EnumerateFiles(string root)
     {

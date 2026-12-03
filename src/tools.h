@@ -32,7 +32,6 @@ void printXMLError(const std::string& where, const std::string& fileName, const 
 std::string transformToSHA1(const std::string& input);
 uint8_t getLiquidColor(uint8_t type);
 
-void extractArticleAndName(std::string& data, std::string& article, std::string& name);
 std::string pluralizeString(std::string str);
 void replaceString(std::string& str, const std::string& sought, const std::string& replacement);
 void trim_right(std::string& source, char t);

@@ -51,6 +51,7 @@ VANISH,!                   -> "Daraman's blessings!"
 
 #FEMOR CARPET
 ADDRESS,"bring","me","to","femor" -> "I'm sorry, but you need a premium account in order to travel onboard our ships."
+ADDRESS,"bring","me","to","femor",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 ADDRESS,"bring","me","to","femor" Premium,CountMoney>=60 -> Price=60, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(32535,31837,4), EffectOpp(11) 
 ADDRESS,"bring","me","to","femor" Premium,CountMoney<=60 -> Price=60, "You don't have enough money."
 ADDRESS,"bring","me","to","femor" Premium,QuestValue(250)>2 ,CountMoney>=50 -> Price=50, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(32535,31837,4), EffectOpp(11)
@@ -58,6 +59,7 @@ ADDRESS,"bring","me","to","femor" Premium,QuestValue(250)>2 ,CountMoney<=50 -> P
 
 #EDRON CARPET
 ADDRESS,"bring","me","to","edron" -> "I'm sorry, but you need a premium account in order to travel onboard our ships."
+ADDRESS,"bring","me","to","edron",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 ADDRESS,"bring","me","to","edron" Premium,CountMoney>=40 -> Price=40, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(33193,31784,3), EffectOpp(11)
 ADDRESS,"bring","me","to","edron" Premium,CountMoney<=40 -> Price=40, "You don't have enough money."
 ADDRESS,"bring","me","to","edron" Premium,QuestValue(250)>2 ,CountMoney>=30 -> Price=30, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(33193,31784,3), EffectOpp(11)
@@ -65,10 +67,12 @@ ADDRESS,"bring","me","to","edron" Premium,QuestValue(250)>2 ,CountMoney<=30 -> P
 
 @"gen-post.ndb"
 
+Topic=4,"yes",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 Topic=4,"yes",CountMoney>=Price -> "Hold on!", DeleteMoney, Idle, EffectOpp(11), Teleport(32535,31837,4), EffectOpp(11)
 Topic=4,"yes"                   -> "You don't have enough money."
 Topic=4                         -> "You shouldn't miss the experience."
 
+Topic=5,"yes",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 Topic=5,"yes",CountMoney>=Price -> "Hold on!", DeleteMoney, Idle, EffectOpp(11), Teleport(33193,31784,3), EffectOpp(11)
 Topic=5,"yes"                   -> "You don't have enough money."
 Topic=5                         -> "You shouldn't miss the experience."

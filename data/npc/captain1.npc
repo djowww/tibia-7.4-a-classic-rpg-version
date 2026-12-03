@@ -82,6 +82,7 @@ ADDRESS,"bring","me","to","thais",Premium -> "This is Thais."
 
 #CARLIN BOAT
 ADDRESS,"bring","me","to","carlin" -> "I'm sorry, but you need a premium account in order to travel onboard our ships."
+ADDRESS,"bring","me","to","carlin",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 ADDRESS,"bring","me","to","carlin" Premium, QuestValue(227)=1,CountMoney>=110 -> Price=110, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(32390,31821,7), EffectOpp(11),SetQuestValue(227,2)
 ADDRESS,"bring","me","to","carlin" Premium,CountMoney>=110 -> Price=110, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(32390,31821,7), EffectOpp(11)
 ADDRESS,"bring","me","to","carlin" Premium,CountMoney<=110 -> Price=110, "You don't have enough money."
@@ -97,6 +98,7 @@ ADDRESS,"bring","me","to","carlin" Premium,QuestValue(250)>2 ,CountMoney<=100 ->
 
 #AB DENDRIEL BOAT
 ADDRESS,"bring","me","to","ab'dendriel" -> "I'm sorry, but you need a premium account in order to travel onboard our ships."
+ADDRESS,"bring","me","to","ab'dendriel",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 ADDRESS,"bring","me","to","ab'dendriel" Premium,CountMoney>=130 -> Price=130, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(32734,31663,7), EffectOpp(11)
 ADDRESS,"bring","me","to","ab'dendriel" Premium,CountMoney<=130 -> Price=130, "You don't have enough money."
 ADDRESS,"bring","me","to","ab'dendriel" Premium,QuestValue(250)>2 ,CountMoney>=120 -> Price=120, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(32734,31663,7), EffectOpp(11)
@@ -110,6 +112,7 @@ ADDRESS,"bring","me","to","ab'dendriel" Premium,QuestValue(250)>2 ,CountMoney<=1
 
 #EDRON BOAT
 ADDRESS,"bring","me","to","edron" -> "I'm sorry, but you need a premium account in order to travel onboard our ships."
+ADDRESS,"bring","me","to","edron",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 ADDRESS,"bring","me","to","edron" Premium,CountMoney>=160 -> Price=160, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(33181,31764,7), EffectOpp(11) 
 ADDRESS,"bring","me","to","edron" Premium,CountMoney<=160 -> Price=160, "You don't have enough money."
 ADDRESS,"bring","me","to","edron" Premium,QuestValue(250)>2 ,CountMoney>=150 -> Price=150, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(33181,31764,7), EffectOpp(11) 
@@ -123,6 +126,7 @@ ADDRESS,"bring","me","to","edron" Premium,QuestValue(250)>2 ,CountMoney<=150 -> 
 
 #VENORE BOAT
 ADDRESS,"bring","me","to","venore" -> "I'm sorry, but you need a premium account in order to travel onboard our ships."
+ADDRESS,"bring","me","to","venore",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 ADDRESS,"bring","me","to","venore" Premium,CountMoney>=170 -> Price=170, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(32960,32022,7), EffectOpp(11) 
 ADDRESS,"bring","me","to","venore" Premium,CountMoney<=170 -> Price=170, "You don't have enough money."
 ADDRESS,"bring","me","to","venore" Premium,QuestValue(250)>2 ,CountMoney>=160 -> Price=160, "Set the sails!", DeleteMoney, EffectOpp(11), Teleport(32960,32022,7), EffectOpp(11) 
@@ -148,11 +152,15 @@ ADDRESS,"bring","me","to","venore" Premium,QuestValue(250)>2 ,CountMoney<=160 ->
 # 7.4 CIP-399: BUSY,"bring","me","to","port", "hope" Premium,QuestValue(250)>2 ,CountMoney<=150 -> Price=150, "You don't have enough money."
 
 # f�r postquest
+Topic=2,"yes",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 Topic=2,"yes",Premium,QuestValue(227)=1,CountMoney>=Price -> "Set the sails!", DeleteMoney, Idle, EffectOpp(11), Teleport(32388,31821,7), EffectOpp(11),SetQuestValue(227,2)
 
 Topic=2,"yes",Premium,CountMoney>=Price -> "Set the sails!", DeleteMoney, Idle, EffectOpp(11), Teleport(32388,31821,7), EffectOpp(11)
+Topic=3,"yes",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 Topic=3,"yes",Premium,CountMoney>=Price -> "Set the sails!", DeleteMoney, Idle, EffectOpp(11), Teleport(32733,31664,7 ), EffectOpp(11)
+Topic=4,"yes",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 Topic=4,"yes",Premium,CountMoney>=Price -> "Set the sails!", DeleteMoney, Idle, EffectOpp(11), Teleport(33182,31764,7), EffectOpp(11)
+Topic=5,"yes",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 Topic=5,"yes",Premium,CountMoney>=Price -> "Set the sails!", DeleteMoney, Idle, EffectOpp(11), Teleport(32956,32023,7), EffectOpp(11)
 # 7.4 CIP-329: Topic=7,"yes",Premium,CountMoney>=Price -> "Set the sails!", DeleteMoney, Idle, EffectOpp(11), Teleport(32530,32784,6), EffectOpp(11)
 

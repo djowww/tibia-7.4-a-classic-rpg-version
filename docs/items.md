@@ -13,7 +13,7 @@ Até 02/12/2026 tudo ficava em `data/items/items.srv`. A troca manteve os 5.275 
 - **Nome e atributos:** direto no `items.xml`. Cada atributo é um `<attribute key="..." value="..."/>` e vale na ordem em que aparece (`slottype` e as proteções `absorb*` se somam).
 - **Mapa:** no RME, use o `items.otb` e o `items.xml` desta pasta na versão de cliente do mapa.
 
-Item novo precisa entrar nos dois arquivos com o mesmo id. Depois de mudar itens, rode `python3 tools/generate-game-wiki.py` para atualizar a Game Wiki.
+Item novo precisa entrar nos dois arquivos com o mesmo id. Sprite nova de verdade (que não existe no cliente 7.72) entra no fim do `Tibia.dat`; como os ids 5302 a 5364 do servidor já são de itens aposentados, o item do servidor ganha outro id e usa `disguise` + `disguisetarget` apontando para o id do cliente. É assim que `tools/generate-wall-boards.py` cria o mural de tasks e o quadro de recompensas (servidor 5365 a 5368, cliente 5302 a 5305). Depois de mudar itens, rode `python3 tools/generate-game-wiki.py` para atualizar a Game Wiki.
 
 ## Chaves do items.xml
 

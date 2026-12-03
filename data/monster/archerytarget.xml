@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Tournament Camp (data/lib/custom/campTraining.lua): measures damage, gives no skill, never dies. -->
+<monster name="Archery Target" nameDescription="an archery target" race="undead" experience="0" speed="0" manacost="0">
+	<health now="100000" max="100000" />
+	<look type="269" head="0" body="0" legs="0" feet="0" corpse="0" />
+	<targetchange interval="60000" chance="0" />
+	<targetstrategy nearest="100" weakest="0" mostdamage="0" random="0" />
+	<flags>
+		<flag summonable="0" />
+		<flag attackable="1" />
+		<flag hostile="0" />
+		<flag illusionable="0" />
+		<flag convinceable="0" />
+		<flag pushable="0" />
+		<flag canpushitems="0" />
+		<flag canpushcreatures="0" />
+		<flag targetdistance="1" />
+		<flag staticattack="100" />
+		<flag runonhealth="0" />
+	</flags>
+	<defenses armor="0" defense="0">
+	</defenses>
+	<immunities>
+		<immunity paralyze="1" />
+		<immunity invisible="1" />
+		<immunity drunk="1" />
+	</immunities>
+	<script>
+		<event name="CampDummy" />
+	</script>
+</monster>

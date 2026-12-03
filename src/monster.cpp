@@ -904,14 +904,6 @@ void Monster::doAttacking(uint32_t interval)
 
 bool Monster::canUseAttack(const Position& pos, const Creature* target) const
 {
-	bool updateLook = true;
-
-    if(isFleeing()) {
-        if (uniform_random(1, 10) <= 8) {
-            updateLook = false;
-        }
-    }
-
 	if (isHostile()) {
 		const Position& targetPos = target->getPosition();
 		uint32_t distance = std::max<uint32_t>(Position::getDistanceX(pos, targetPos), Position::getDistanceY(pos, targetPos));

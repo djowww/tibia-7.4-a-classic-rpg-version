@@ -470,51 +470,51 @@
 	<house name="Shadow Caves 26" houseid="469" entryx="32656" entryy="31672" entryz="10" rent="600" townid="4" size="7" />
 	<house name="Shadow Caves 27" houseid="470" entryx="32654" entryy="31676" entryz="10" rent="600" townid="4" size="7" />
 	<house name="Shadow Caves 28" houseid="471" entryx="32656" entryy="31676" entryz="10" rent="600" townid="4" size="7" />
-	<house name="Haggler's Hangout 1" houseid="472" entryx="32593" entryy="32759" entryz="7" rent="2700" townid="9" size="20" />
-	<house name="Haggler's Hangout 2" houseid="473" entryx="32601" entryy="32761" entryz="7" rent="2600" townid="9" size="22" />
-	<house name="Haggler's Hangout 3" houseid="474" entryx="32612" entryy="32739" entryz="7" rent="14800" townid="9" size="135" />
-	<house name="Haggler's Hangout 4a" houseid="475" entryx="32616" entryy="32752" entryz="7" rent="3700" townid="9" size="28" />
-	<house name="Haggler's Hangout 4b" houseid="476" entryx="32616" entryy="32758" entryz="7" rent="3100" townid="9" size="22" />
-	<house name="Haggler's Hangout 5" houseid="477" entryx="32630" entryy="32757" entryz="7" rent="3100" townid="9" size="22" />
-	<house name="Haggler's Hangout 6" houseid="478" entryx="32638" entryy="32750" entryz="7" rent="12600" townid="9" size="111" />
-	<house name="Banana Bay 1" houseid="479" entryx="32553" entryy="32799" entryz="6" rent="900" townid="9" size="6" />
-	<house name="Banana Bay 2" houseid="480" entryx="32550" entryy="32803" entryz="6" rent="1530" townid="9" size="13" />
-	<house name="Banana Bay 3" houseid="481" entryx="32561" entryy="32805" entryz="6" rent="900" townid="9" size="6" />
-	<house name="Banana Bay 4" houseid="482" entryx="32556" entryy="32814" entryz="6" rent="900" townid="9" size="6" />
-	<house name="Crocodile Bridge 1" houseid="483" entryx="32571" entryy="32794" entryz="6" rent="1990" townid="9" size="15" />
-	<house name="Crocodile Bridge 2" houseid="484" entryx="32571" entryy="32787" entryz="6" rent="1630" townid="9" size="13" />
-	<house name="Crocodile Bridge 3" houseid="485" entryx="32579" entryy="32788" entryz="6" rent="2440" townid="9" size="20" />
-	<house name="Crocodile Bridge 4" houseid="486" entryx="32592" entryy="32792" entryz="6" rent="9210" townid="9" size="87" />
-	<house name="Crocodile Bridge 5" houseid="487" entryx="32605" entryy="32793" entryz="6" rent="7840" townid="9" size="79" />
-	<house name="Woodway 1" houseid="488" entryx="32618" entryy="32787" entryz="6" rent="1530" townid="9" size="13" />
-	<house name="Woodway 2" houseid="489" entryx="32629" entryy="32784" entryz="6" rent="1170" townid="9" size="9" />
-	<house name="Woodway 3" houseid="490" entryx="32642" entryy="32784" entryz="6" rent="2980" townid="9" size="25" />
-	<house name="Woodway 4" houseid="491" entryx="32653" entryy="32782" entryz="6" rent="810" townid="9" size="5" />
-	<house name="Flamingo Flats 1" houseid="492" entryx="32664" entryy="32773" entryz="6" rent="1270" townid="9" size="8" />
-	<house name="Flamingo Flats 2" houseid="493" entryx="32672" entryy="32774" entryz="6" rent="1990" townid="9" size="15" />
-	<house name="Flamingo Flats 3" houseid="494" entryx="32681" entryy="32770" entryz="6" rent="1270" townid="9" size="7" />
-	<house name="Flamingo Flats 4" houseid="495" entryx="32674" entryy="32783" entryz="6" rent="1630" townid="9" size="11" />
-	<house name="Flamingo Flats 5" houseid="496" entryx="32664" entryy="32786" entryz="6" rent="3690" townid="9" size="37" />
-	<house name="Bamboo Garden 1" houseid="497" entryx="32574" entryy="32795" entryz="7" rent="3080" townid="9" size="23" />
-	<house name="Bamboo Garden 2" houseid="498" entryx="32622" entryy="32796" entryz="7" rent="1990" townid="9" size="15" />
-	<house name="Bamboo Garden 3" houseid="499" entryx="32645" entryy="32789" entryz="7" rent="2980" townid="9" size="25" />
-	<house name="Coconut Quay 1" houseid="500" entryx="32568" entryy="32775" entryz="6" rent="3430" townid="9" size="31" />
-	<house name="Coconut Quay 2" houseid="501" entryx="32577" entryy="32766" entryz="6" rent="1990" townid="9" size="15" />
-	<house name="Coconut Quay 3" houseid="502" entryx="32586" entryy="32773" entryz="6" rent="3990" townid="9" size="31" />
-	<house name="Coconut Quay 4" houseid="503" entryx="32598" entryy="32773" entryz="6" rent="4070" townid="9" size="35" />
-	<house name="River Homes 1" houseid="504" entryx="32618" entryy="32773" entryz="6" rent="6770" townid="9" size="65" />
-	<house name="River Homes 2a" houseid="505" entryx="32627" entryy="32773" entryz="6" rent="2440" townid="9" size="20" />
-	<house name="River Homes 2b" houseid="506" entryx="32634" entryy="32773" entryz="6" rent="2990" townid="9" size="23" />
-	<house name="River Homes 3" houseid="507" entryx="32647" entryy="32769" entryz="6" rent="9510" townid="9" size="80" />
-	<house name="Jungle Edge 1" houseid="508" entryx="32662" entryy="32752" entryz="6" rent="4790" townid="9" size="43" />
-	<house name="Jungle Edge 2" houseid="509" entryx="32673" entryy="32746" entryz="6" rent="6140" townid="9" size="56" />
-	<house name="Jungle Edge 3" houseid="510" entryx="32680" entryy="32745" entryz="6" rent="1630" townid="9" size="11" />
-	<house name="Jungle Edge 4" houseid="511" entryx="32674" entryy="32757" entryz="6" rent="1630" townid="9" size="11" />
-	<house name="Jungle Edge 5" houseid="512" entryx="32680" entryy="32756" entryz="6" rent="1630" townid="9" size="11" />
-	<house name="Jungle Edge 6" houseid="513" entryx="32690" entryy="32757" entryz="6" rent="900" townid="9" size="6" />
-	<house name="Shark Manor" houseid="514" entryx="32556" entryy="32767" entryz="6" rent="16160" guildhall="true" townid="9" size="124" />
-	<house name="Bamboo Fortress" houseid="515" entryx="32664" entryy="32791" entryz="7" rent="42040" guildhall="true" townid="9" size="364" />
-	<house name="The Treehouse" houseid="516" entryx="32747" entryy="32697" entryz="7" rent="46040" guildhall="true" townid="9" size="315" />
+	<house name="Haggler's Hangout 1" houseid="472" entryx="32593" entryy="32759" entryz="7" rent="2700" townid="13" size="20" />
+	<house name="Haggler's Hangout 2" houseid="473" entryx="32601" entryy="32761" entryz="7" rent="2600" townid="13" size="22" />
+	<house name="Haggler's Hangout 3" houseid="474" entryx="32612" entryy="32739" entryz="7" rent="14800" townid="13" size="135" />
+	<house name="Haggler's Hangout 4a" houseid="475" entryx="32616" entryy="32752" entryz="7" rent="3700" townid="13" size="28" />
+	<house name="Haggler's Hangout 4b" houseid="476" entryx="32616" entryy="32758" entryz="7" rent="3100" townid="13" size="22" />
+	<house name="Haggler's Hangout 5" houseid="477" entryx="32630" entryy="32757" entryz="7" rent="3100" townid="13" size="22" />
+	<house name="Haggler's Hangout 6" houseid="478" entryx="32638" entryy="32750" entryz="7" rent="12600" townid="13" size="111" />
+	<house name="Banana Bay 1" houseid="479" entryx="32553" entryy="32799" entryz="6" rent="900" townid="13" size="6" />
+	<house name="Banana Bay 2" houseid="480" entryx="32550" entryy="32803" entryz="6" rent="1530" townid="13" size="13" />
+	<house name="Banana Bay 3" houseid="481" entryx="32561" entryy="32805" entryz="6" rent="900" townid="13" size="6" />
+	<house name="Banana Bay 4" houseid="482" entryx="32556" entryy="32814" entryz="6" rent="900" townid="13" size="6" />
+	<house name="Crocodile Bridge 1" houseid="483" entryx="32571" entryy="32794" entryz="6" rent="1990" townid="13" size="15" />
+	<house name="Crocodile Bridge 2" houseid="484" entryx="32571" entryy="32787" entryz="6" rent="1630" townid="13" size="13" />
+	<house name="Crocodile Bridge 3" houseid="485" entryx="32579" entryy="32788" entryz="6" rent="2440" townid="13" size="20" />
+	<house name="Crocodile Bridge 4" houseid="486" entryx="32592" entryy="32792" entryz="6" rent="9210" townid="13" size="87" />
+	<house name="Crocodile Bridge 5" houseid="487" entryx="32605" entryy="32793" entryz="6" rent="7840" townid="13" size="79" />
+	<house name="Woodway 1" houseid="488" entryx="32618" entryy="32787" entryz="6" rent="1530" townid="13" size="13" />
+	<house name="Woodway 2" houseid="489" entryx="32629" entryy="32784" entryz="6" rent="1170" townid="13" size="9" />
+	<house name="Woodway 3" houseid="490" entryx="32642" entryy="32784" entryz="6" rent="2980" townid="13" size="25" />
+	<house name="Woodway 4" houseid="491" entryx="32653" entryy="32782" entryz="6" rent="810" townid="13" size="5" />
+	<house name="Flamingo Flats 1" houseid="492" entryx="32664" entryy="32773" entryz="6" rent="1270" townid="13" size="8" />
+	<house name="Flamingo Flats 2" houseid="493" entryx="32672" entryy="32774" entryz="6" rent="1990" townid="13" size="15" />
+	<house name="Flamingo Flats 3" houseid="494" entryx="32681" entryy="32770" entryz="6" rent="1270" townid="13" size="7" />
+	<house name="Flamingo Flats 4" houseid="495" entryx="32674" entryy="32783" entryz="6" rent="1630" townid="13" size="11" />
+	<house name="Flamingo Flats 5" houseid="496" entryx="32664" entryy="32786" entryz="6" rent="3690" townid="13" size="37" />
+	<house name="Bamboo Garden 1" houseid="497" entryx="32574" entryy="32795" entryz="7" rent="3080" townid="13" size="23" />
+	<house name="Bamboo Garden 2" houseid="498" entryx="32622" entryy="32796" entryz="7" rent="1990" townid="13" size="15" />
+	<house name="Bamboo Garden 3" houseid="499" entryx="32645" entryy="32789" entryz="7" rent="2980" townid="13" size="25" />
+	<house name="Coconut Quay 1" houseid="500" entryx="32568" entryy="32775" entryz="6" rent="3430" townid="13" size="31" />
+	<house name="Coconut Quay 2" houseid="501" entryx="32577" entryy="32766" entryz="6" rent="1990" townid="13" size="15" />
+	<house name="Coconut Quay 3" houseid="502" entryx="32586" entryy="32773" entryz="6" rent="3990" townid="13" size="31" />
+	<house name="Coconut Quay 4" houseid="503" entryx="32598" entryy="32773" entryz="6" rent="4070" townid="13" size="35" />
+	<house name="River Homes 1" houseid="504" entryx="32618" entryy="32773" entryz="6" rent="6770" townid="13" size="65" />
+	<house name="River Homes 2a" houseid="505" entryx="32627" entryy="32773" entryz="6" rent="2440" townid="13" size="20" />
+	<house name="River Homes 2b" houseid="506" entryx="32634" entryy="32773" entryz="6" rent="2990" townid="13" size="23" />
+	<house name="River Homes 3" houseid="507" entryx="32647" entryy="32769" entryz="6" rent="9510" townid="13" size="80" />
+	<house name="Jungle Edge 1" houseid="508" entryx="32662" entryy="32752" entryz="6" rent="4790" townid="13" size="43" />
+	<house name="Jungle Edge 2" houseid="509" entryx="32673" entryy="32746" entryz="6" rent="6140" townid="13" size="56" />
+	<house name="Jungle Edge 3" houseid="510" entryx="32680" entryy="32745" entryz="6" rent="1630" townid="13" size="11" />
+	<house name="Jungle Edge 4" houseid="511" entryx="32674" entryy="32757" entryz="6" rent="1630" townid="13" size="11" />
+	<house name="Jungle Edge 5" houseid="512" entryx="32680" entryy="32756" entryz="6" rent="1630" townid="13" size="11" />
+	<house name="Jungle Edge 6" houseid="513" entryx="32690" entryy="32757" entryz="6" rent="900" townid="13" size="6" />
+	<house name="Shark Manor" houseid="514" entryx="32556" entryy="32767" entryz="6" rent="16160" guildhall="true" townid="13" size="124" />
+	<house name="Bamboo Fortress" houseid="515" entryx="32664" entryy="32791" entryz="7" rent="42040" guildhall="true" townid="13" size="364" />
+	<house name="The Treehouse" houseid="516" entryx="32747" entryy="32697" entryz="7" rent="46040" guildhall="true" townid="13" size="315" />
 	<house name="Castle Shop 1" houseid="517" entryx="33205" entryy="31794" entryz="7" rent="3780" townid="5" size="31" />
 	<house name="Castle Shop 2" houseid="518" entryx="33205" entryy="31801" entryz="7" rent="3780" townid="5" size="31" />
 	<house name="Castle Shop 3" houseid="519" entryx="33205" entryy="31808" entryz="7" rent="3780" townid="5" size="31" />

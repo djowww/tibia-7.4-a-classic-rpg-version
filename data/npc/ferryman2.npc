@@ -43,14 +43,17 @@ VANISH,!                  -> "Good bye. You are welcome."
 "vega"  -> Price=10, "Do you want a passage to Vega for %P gold?", Topic=2
 "tibia" -> Price=0,  "Do you want a free passage back to Tibia?", Topic=3
 
+Topic=1,"yes",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 Topic=1,"yes",CountMoney>=Price -> "Have a nice trip!", DeleteMoney, Idle, EffectOpp(11), Teleport(32048,31582,7), EffectOpp(11)
 Topic=1,"yes"                   -> "You don't have enough money."
 Topic=1                         -> "You shouldn't miss the experience."
 
+Topic=2,"yes",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 Topic=2,"yes",CountMoney>=Price -> "Have a nice trip!", DeleteMoney, Idle, EffectOpp(11), Teleport(32025,31692,7), EffectOpp(11)
 Topic=2,"yes"                   -> "You don't have enough money."
 Topic=2                         -> "You shouldn't miss the experience."
 
+Topic=3,"yes",PZBlock,! -> "First get rid of those blood stains! You are not going to ruin my vehicle!"
 Topic=3,"yes",CountMoney>=Price -> "Have a nice trip!", DeleteMoney, Idle, EffectOpp(11), Teleport(32236,31677,7), EffectOpp(11)
 Topic=3,"yes"                   -> "You don't have enough money."
 Topic=3                         -> "You shouldn't miss the experience."

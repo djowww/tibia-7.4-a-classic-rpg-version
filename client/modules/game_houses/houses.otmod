@@ -1,0 +1,11 @@
+Module
+  name: game_houses
+  description: House door menu (Buy house / Leave house) and the house list
+  author: Antigas
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1006
+  dependencies: [ game_interface, game_minimap ]
+  scripts: [ houses ]
+  @onLoad: init()
+  @onUnload: terminate()

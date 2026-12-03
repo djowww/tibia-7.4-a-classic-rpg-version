@@ -12,9 +12,10 @@ local resendWaitEvent
 local loginEvent
 local autoReconnectEvent
 local lastLogout = 0
--- loading screen "Nightfall Passage" (defined below the character screen code)
-local journey
-local startJourney, stopJourney, canJourney
+-- entering the game (defined below the character screen code)
+local entering
+local startEntering, stopEntering, canEnterHere
+local idleEvent
 
 -- private functions
 local function tryLogin(charInfo, tries)
@@ -40,21 +41,21 @@ local function tryLogin(charInfo, tries)
     g_game.cancelLogin()
     CharacterList.show()
   end
-  if canJourney(charInfo) then
-    -- loading screen on the character screen itself: the hero walks out of
-    -- the temple while night falls, then teleports into the game
+  if canEnterHere(charInfo) then
+    -- loading on the character screen itself: the light closes around the
+    -- hero, who then teleports into the game
     loadBox = { destroy = function()
       if g_game.isOnline() then
-        if not journey and charactersWindow then charactersWindow:hide() end
+        if not entering and charactersWindow then charactersWindow:hide() end
         -- the game interface tells us when the map is on screen
         scheduleEvent(function()
-          if journey and not journey.ready and g_game.isOnline() then journey.ready = true end
+          if entering and not entering.ready and g_game.isOnline() then entering.ready = true end
         end, 2500)
       else
-        stopJourney()
+        stopEntering()
       end
     end }
-    startJourney(charInfo, cancel)
+    startEntering(charInfo, cancel)
   elseif Transition then
     -- loading screen instead of the small "Please wait" box: the character
     -- screen fades to black and the hero walks while the server connects
@@ -187,7 +188,7 @@ function onGameUpdateNeeded(signature)
 end
 
 function onGameEnd()
-  stopJourney()
+  stopEntering()
   scheduleAutoReconnect()
   if Transition and characterList and characterList:hasChildren() and not errorBox then
     Transition.reveal(500)
@@ -248,6 +249,8 @@ function CharacterList.terminate()
   disconnect(g_game, { onGameEnd = onGameEnd })
   disconnect(g_game, { onLogout = onLogout })
 
+  removeEvent(idleEvent)
+  idleEvent = nil
   if charactersWindow then
     characterList = nil
     charactersWindow:destroy()
@@ -283,14 +286,24 @@ function CharacterList.terminate()
   CharacterList = nil
 end
 
--- Character screen: the selected character stands in the temple of its home
--- town. Scenes are pictures built from the server map (tools/generate-charselect-scenes.py),
--- one per town, with the temple tile at SCENE_TILE of a 40x22 tile picture.
-local SCENE_ZOOM = 3
-local SCENE_TILE_X, SCENE_TILE_Y = 20, 11
-local LIST_RIGHT = 0 -- the list is hidden; the arrow at the bottom right switches characters
+-- Character screen "Night Watch": the selected character stands still in the
+-- temple of its home town, drawn at the size of the game (no zoom), under the
+-- light of the game clock. Scenes are pictures built from the server map
+-- (tools/generate-charselect-scenes.py), one per town, with the temple tile
+-- at SCENE_TILE of a 62x36 tile picture.
+local SCENE_W, SCENE_H = 62, 36
+local SCENE_TILE_X, SCENE_TILE_Y = 31, 18
 local DEFAULT_SCENE = '/images/charselect/thais'
+local LIGHT_SIZE = 540      -- the pool of light around the hero at night
+local LIGHT_CLOSED = 170    -- while the game loads
+local NIGHT_PARTS = { 'nightTop', 'nightBottom', 'nightLeft', 'nightRight', 'light' }
+-- the hero never leaves the tile: now and then it looks around
+local LOOK = { 2, 2, 2, 1, 2, 2, 3, 2, 2, 2, 0, 2 }
+local LOOK_MS = 1400
 local heroDirection = 2
+local lookIndex = 1
+local lightSize = LIGHT_SIZE
+local lastLook = 0
 
 local function sceneFor(town)
   local slug = tostring(town or ''):lower():gsub('[^a-z]', '')
@@ -300,13 +313,18 @@ local function sceneFor(town)
   return DEFAULT_SCENE
 end
 
+local function townName(details)
+  local town = details and details.town or ''
+  return town ~= '' and town or 'Thais'
+end
+
 local function characterInfoText(details, withTown)
   if not details then return '' end
   local vocation = details.vocation or ''
   if vocation == '' or vocation:lower() == 'none' then vocation = 'No vocation' end
   local text = 'Level ' .. details.level .. ' ' .. vocation
   if withTown and details.town and details.town ~= '' then
-    text = text .. ', ' .. details.town
+    text = text .. '  \183  Temple of ' .. details.town
   end
   return text
 end
@@ -320,80 +338,160 @@ local function ease(x)
   return x * x * (3 - 2 * x)
 end
 
--- Places the scenery, the hero and the plate. While the game loads the hero
--- walks (journey.hx/hy in tiles from the temple) and the camera follows him
--- without showing the edge of the scenery.
+-- Game clock, the same rule as the server (src/daynight.h): one game day
+-- every 4 real hours, counted from the real clock.
+local function worldMinute()
+  return math.floor((os.time() % 14400) / 10)
+end
+
+-- 0 at night, 1 by day; dawn is 05:00-07:00 and dusk 17:00-19:00
+local function daylight(minute)
+  if minute < 300 or minute >= 1140 then return 0 end
+  if minute < 420 then return (minute - 300) / 120 end
+  if minute < 1020 then return 1 end
+  return (1140 - minute) / 120
+end
+
+local function phaseName(minute)
+  if minute >= 300 and minute < 420 then return 'Dawn' end
+  if minute >= 420 and minute < 1020 then return 'Day' end
+  if minute >= 1020 and minute < 1140 then return 'Dusk' end
+  return 'Night'
+end
+
+-- The scenery is shown pixel by pixel. Only a window bigger than the picture
+-- gets it doubled.
+local function sceneZoom(W, H)
+  local zoom = 1
+  while zoom < 4 and ((SCENE_W - SCENE_TILE_X - 0.5) * 32 * zoom < W / 2 or (SCENE_H - SCENE_TILE_Y - 0.5) * 32 * zoom < H / 2) do
+    zoom = zoom + 1
+  end
+  return zoom
+end
+
+local function place(widget, x, y, w, h)
+  if w <= 0 or h <= 0 then
+    widget:hide()
+    return
+  end
+  widget:show()
+  widget:setMarginLeft(x)
+  widget:setMarginTop(y)
+  widget:setWidth(w)
+  widget:setHeight(h)
+end
+
+-- Night around a hole of `size` pixels centred on the hero: the picture with
+-- the hole and four plain widgets for the rest of the window.
+local function placeLight(cx, cy, size)
+  local w = charactersWindow
+  local W, H = w:getWidth(), w:getHeight()
+  size = math.floor(size / 2) * 2
+  if size < 8 then
+    w:getChildById('light'):hide()
+    place(w:getChildById('nightTop'), 0, 0, W, H)
+    for _, id in ipairs({ 'nightBottom', 'nightLeft', 'nightRight' }) do w:getChildById(id):hide() end
+    return
+  end
+  local x0, y0 = cx - size / 2, cy - size / 2
+  local top, bottom = clamp(y0, 0, H), clamp(y0 + size, 0, H)
+  place(w:getChildById('light'), x0, y0, size, size)
+  place(w:getChildById('nightTop'), 0, 0, W, top)
+  place(w:getChildById('nightBottom'), 0, bottom, W, H - bottom)
+  place(w:getChildById('nightLeft'), 0, top, clamp(x0, 0, W), bottom - top)
+  place(w:getChildById('nightRight'), clamp(x0 + size, 0, W), top, W - clamp(x0 + size, 0, W), bottom - top)
+end
+
+-- Places the scenery, the hero and the light.
 local function relayout()
   if not charactersWindow then return end
-  local tile = 32 * SCENE_ZOOM
-  local W, H = charactersWindow:getWidth(), charactersWindow:getHeight()
-  local px = math.floor(LIST_RIGHT + (W - LIST_RIGHT) / 2)
-  local py = math.floor(H * 0.46)
-  local hx, hy = 0, 0
-  if journey then hx, hy = journey.hx, journey.hy end
-  local sx = px - (SCENE_TILE_X + 0.5 + hx) * tile
-  local sy = py - (SCENE_TILE_Y + 0.5 + hy) * tile
-  if journey then
-    if 40 * tile >= W then sx = clamp(sx, W - 40 * tile, 0) end
-    if 22 * tile >= H then sy = clamp(sy, H - 22 * tile, 0) end
-  end
-  sx, sy = math.floor(sx), math.floor(sy)
-  local scene = charactersWindow:getChildById('scene')
-  scene:setMarginLeft(sx)
-  scene:setMarginTop(sy)
-  local cx = math.floor(sx + (SCENE_TILE_X + 0.5 + hx) * tile)
-  local cy = math.floor(sy + (SCENE_TILE_Y + 0.5 + hy) * tile)
-  local heroTile = charactersWindow:getChildById('heroTile')
+  local w = charactersWindow
+  local W, H = w:getWidth(), w:getHeight()
+  local zoom = sceneZoom(W, H)
+  local tile = 32 * zoom
+  local cx, cy = math.floor(W / 2), math.floor(H / 2)
+  local scene = w:getChildById('scene')
+  scene:setWidth(SCENE_W * tile)
+  scene:setHeight(SCENE_H * tile)
+  scene:setMarginLeft(math.floor(cx - (SCENE_TILE_X + 0.5) * tile))
+  scene:setMarginTop(math.floor(cy - (SCENE_TILE_Y + 0.5) * tile))
+  local heroTile = w:getChildById('heroTile')
+  heroTile:setWidth(tile)
+  heroTile:setHeight(tile)
   heroTile:setMarginLeft(cx - tile / 2)
   heroTile:setMarginTop(cy - tile / 2)
-
-  local plate = charactersWindow:getChildById('plate')
-  local plateTop = py + tile / 2 + 96
-  local drop = 0
-  if journey then
-    drop = math.max(0, math.min(146, H - 40 - plateTop - plate:getHeight()) * journey.plateK)
+  -- creatures are drawn 8 pixels up and left of their tile
+  for _, id in ipairs({ 'hero', 'teleportFx' }) do
+    local widget = w:getChildById(id)
+    widget:setWidth(tile)
+    widget:setHeight(tile)
   end
-  plate:setMarginTop(math.floor(plateTop + drop))
+  w:getChildById('hero'):setMarginRight(8 * zoom)
+  w:getChildById('hero'):setMarginBottom(8 * zoom)
+  -- smaller windows keep the card closer to the corner
+  local side = W < 1500 and 40 or 72
+  w:getChildById('clockTime'):setMarginLeft(side)
+  w:getChildById('clockTime'):setMarginTop(W < 1500 and 32 or 52)
+  w:getChildById('portrait'):setMarginLeft(side)
+  w:getChildById('portrait'):setMarginBottom(H < 900 and 56 or 86)
+  placeLight(cx, cy, entering and entering.light or lightSize)
+  if entering then entering.cx, entering.cy = cx, cy end
+end
 
-  -- night (twice the window) and torch glow stay centred on the hero
-  local night = charactersWindow:getChildById('night')
-  night:setWidth(2 * W)
-  night:setHeight(2 * H)
-  night:setMarginLeft(cx - W)
-  night:setMarginTop(cy - H)
-  local glow = charactersWindow:getChildById('torchGlow')
-  glow:setWidth(W)
-  glow:setHeight(H)
-  glow:setMarginLeft(cx - math.floor(W / 2))
-  glow:setMarginTop(cy - math.floor(H / 2))
-  if journey then journey.cx, journey.cy = cx, cy end
+-- Light of the hour: night closes around the hero, dawn and dusk tint the town.
+local function updateAmbient()
+  if not charactersWindow then return end
+  local w = charactersWindow
+  local minute = worldMinute()
+  local light = daylight(minute)
+  local night, dusk = (1 - light), math.sin(math.pi * light) * 0.34
+  if entering then
+    night = night + (1 - night) * entering.close
+    dusk = dusk * (1 - entering.close)
+  end
+  for _, id in ipairs(NIGHT_PARTS) do w:getChildById(id):setOpacity(night) end
+  w:getChildById('dusk'):setOpacity(dusk)
+  if w.clockMinute ~= minute or w.clockTown ~= w.town then
+    w.clockMinute, w.clockTown = minute, w.town
+    w:getChildById('clockTime'):setText(string.format('%02d:%02d', math.floor(minute / 60), minute % 60))
+    w:getChildById('clockText'):setText(phaseName(minute) .. ' in ' .. (w.town or 'Thais'))
+  end
+end
+
+local function setHeroDirection(direction)
+  heroDirection = direction
+  if not charactersWindow then return end
+  charactersWindow:getChildById('hero'):setDirection(direction)
+  charactersWindow:getChildById('portraitHero'):setDirection(direction)
 end
 
 local function updateHero()
   if not charactersWindow or not characterList then return end
+  local w = charactersWindow
   local selected = characterList:getFocusedChild()
-  local hero = charactersWindow:getChildById('hero')
   local details = selected and selected.details
   local hasHero = details ~= nil
 
-  hero:setVisible(hasHero)
-  charactersWindow:getChildById('heroName'):setVisible(hasHero)
-  charactersWindow:getChildById('heroHealth'):setVisible(hasHero)
-  charactersWindow:getChildById('rotateLeft'):setVisible(hasHero)
-  charactersWindow:getChildById('rotateRight'):setVisible(hasHero)
-  charactersWindow:getChildById('scene'):setImageSource(sceneFor(details and details.town))
-
-  local plate = charactersWindow:getChildById('plate')
-  plate:setVisible(selected ~= nil)
+  for _, id in ipairs({ 'hero', 'heroName', 'heroHealth', 'portraitHero' }) do
+    w:getChildById(id):setVisible(hasHero)
+  end
+  w:getChildById('scene'):setImageSource(sceneFor(details and details.town))
+  w.town = townName(details)
+  for _, id in ipairs({ 'portrait', 'cardName', 'cardInfo', 'buttonOk' }) do
+    w:getChildById(id):setVisible(selected ~= nil)
+  end
   if not selected then return end
 
-  plate:getChildById('plateName'):setText(selected.characterName)
-  plate:getChildById('plateInfo'):setText(hasHero and characterInfoText(details, true) or selected.worldName)
+  w:getChildById('cardName'):setText(selected.characterName)
+  w:getChildById('cardInfo'):setText(hasHero and characterInfoText(details, true) or selected.worldName)
   if hasHero then
-    charactersWindow:getChildById('heroName'):setText(selected.characterName)
-    hero:setOutfit(details.outfit)
-    hero:setDirection(heroDirection)
+    w:getChildById('heroName'):setText(selected.characterName)
+    w:getChildById('hero'):setOutfit(details.outfit)
+    w:getChildById('portraitHero'):setOutfit(details.outfit)
+    lookIndex, lastLook = 1, g_clock.millis()
+    setHeroDirection(2)
   end
+  updateAmbient()
 end
 
 local function updateSwitch()
@@ -401,46 +499,39 @@ local function updateSwitch()
   local count = characterList:getChildCount()
   local selected = characterList:getFocusedChild()
   local index = selected and characterList:getChildIndex(selected) or 0
-  charactersWindow:getChildById('switchCharacter'):setVisible(count > 1)
-  local label = charactersWindow:getChildById('switchCount')
-  label:setVisible(count > 1)
-  label:setText(index .. '/' .. count)
+  for _, id in ipairs({ 'prevCharacter', 'nextCharacter', 'switchCount' }) do
+    charactersWindow:getChildById(id):setVisible(count > 1)
+  end
+  charactersWindow:getChildById('switchCount'):setText(index .. ' / ' .. count)
 end
 
--- Loading screen "Nightfall Passage": after Enter Game the character screen
--- does not cut away. Its buttons fade, the plate slides down and grows a
--- progress bar, the hero walks out of the temple while night falls around a
--- torch glow, and when the game is ready he teleports: an iris closes on him
--- and opens on the player in the game.
--- WALK_PATHS comes from tools/generate-loading-images.py --paths (map walkable
--- tiles; run it again if the map around a temple changes).
-local WALK_PATHS = {
-  abdendriel = 'SSSSSEE',
-  ankrahmun = 'EESSSEE',
-  carlin = 'ESSSSS',
-  darashia = 'NNEEEEN',
-  edron = 'EESSSSS',
-  isleofsolitude = 'NNNWWWW',
-  kazordoon = 'EESSSSE',
-  porthope = 'ESSSSES',
-  rookgaard = 'EEESESS',
-  thais = 'EEESEES',
-  venore = 'EEESSSS',
-}
-local STEP_DIRS = { N = {0, -1, 0}, E = {1, 0, 1}, S = {0, 1, 2}, W = {-1, 0, 3} } -- x, y, direction
-local STEP_MS = 520        -- one tile of walk
-local MIN_LOADING = 1500   -- the walk and the dusk need a moment even on a fast login
+-- Runs while the character screen exists: the torch flickers, the hero looks
+-- around and the clock follows the game.
+local function idleTick()
+  if not charactersWindow or not charactersWindow:isVisible() or entering then return end
+  local now = g_clock.millis()
+  if now - lastLook >= LOOK_MS then
+    lastLook = now
+    lookIndex = lookIndex % #LOOK + 1
+    setHeroDirection(LOOK[lookIndex])
+  end
+  updateAmbient()
+  if daylight(worldMinute()) < 1 then
+    lightSize = LIGHT_SIZE + math.random(0, 13) * 2
+    placeLight(math.floor(charactersWindow:getWidth() / 2), math.floor(charactersWindow:getHeight() / 2), lightSize)
+  end
+end
+
+-- Entering the game: the character screen does not cut away and nobody
+-- walks. The buttons fade, the light closes around the hero while the server
+-- answers, and when the game is ready the hero teleports: an iris closes on
+-- the temple and opens on the player in the game.
+local MIN_LOADING = 900    -- the light needs a moment to close even on a fast login
+local CLOSE_MS = 700
 local FX_FRAME = 70        -- teleport effect frame
-local CHROME = { 'rotateLeft', 'rotateRight', 'buttonOk', 'autoReconnect', 'buttonCancel',
-                 'switchCharacter', 'switchCount' }
-local LOAD_PARTS = { 'loadTrack', 'loadFill', 'loadShine', 'loadSpark', 'loadStatus', 'loadPercent' }
+local CHROME = { 'buttonOk', 'prevCharacter', 'nextCharacter', 'switchCount', 'autoReconnect', 'buttonCancel' }
 
-local function townName(details)
-  local town = details and details.town or ''
-  return town ~= '' and town or 'Thais'
-end
-
-canJourney = function(charInfo)
+canEnterHere = function(charInfo)
   if not charactersWindow or not charactersWindow:isVisible() or not characterList then return false end
   local selected = characterList:getFocusedChild()
   return selected ~= nil and selected.details ~= nil and selected.characterName == charInfo.characterName
@@ -453,7 +544,7 @@ local function setOpacities(ids, value)
   end
 end
 
-local function journeyArrival(e)
+local function enteringArrival(e)
   local w = charactersWindow
   local fx = w:getChildById('teleportFx')
   local frame = math.floor(e / FX_FRAME)
@@ -464,179 +555,133 @@ local function journeyArrival(e)
     w:getChildById('heroName'):hide()
     w:getChildById('heroHealth'):hide()
   end
+  -- the light goes out with the hero
+  entering.light = LIGHT_CLOSED * (1 - clamp((e - 3 * FX_FRAME) / 240))
   if not Transition then
-    if e >= 300 then journey.done = true end
+    if e >= 500 then entering.done = true end
     return
   end
-  local CLOSE0, CLOSE1, OPEN0, OPEN1 = 90, 390, 460, 900
+  local CLOSE0, CLOSE1, OPEN0, OPEN1 = 200, 480, 540, 980
   if e >= CLOSE0 and e < CLOSE1 then
     local q = clamp((e - CLOSE0) / (CLOSE1 - CLOSE0))
-    local full = Transition.irisFullSize(journey.cx, journey.cy)
-    Transition.iris(journey.cx, journey.cy, full * (1 - q * q))
+    local full = Transition.irisFullSize(entering.cx, entering.cy)
+    Transition.iris(entering.cx, entering.cy, full * (1 - q * q))
   elseif e >= CLOSE1 then
-    if not journey.inGame then
+    if not entering.inGame then
       -- black: the game is already drawn underneath
-      journey.inGame = true
-      Transition.iris(journey.cx, journey.cy, 0)
+      entering.inGame = true
+      Transition.iris(entering.cx, entering.cy, 0)
       w:hide()
       local map = modules.game_interface and modules.game_interface.getMapPanel and modules.game_interface.getMapPanel()
       local rect = map and map:getRect()
       if rect and rect.width > 0 then
-        journey.gx, journey.gy = rect.x + rect.width / 2, rect.y + rect.height / 2
+        entering.gx, entering.gy = rect.x + rect.width / 2, rect.y + rect.height / 2
       else
-        journey.gx, journey.gy = rootWidget:getWidth() / 2, rootWidget:getHeight() / 2
+        entering.gx, entering.gy = rootWidget:getWidth() / 2, rootWidget:getHeight() / 2
       end
     end
     local q = clamp((e - OPEN0) / (OPEN1 - OPEN0))
-    Transition.iris(journey.gx, journey.gy, Transition.irisFullSize(journey.gx, journey.gy) * (1 - (1 - q) * (1 - q)))
-    if e >= OPEN1 then journey.done = true end
+    Transition.iris(entering.gx, entering.gy, Transition.irisFullSize(entering.gx, entering.gy) * (1 - (1 - q) * (1 - q)))
+    if e >= OPEN1 then entering.done = true end
   end
 end
 
-local function journeyTick()
-  if not journey or not charactersWindow then return end
+local function enteringTick()
+  if not entering or not charactersWindow then return end
   local now = g_clock.millis()
-  local u = now - journey.start
+  local u = now - entering.start
   local w = charactersWindow
 
-  -- the buttons of the character screen fade away
-  local chrome = 1 - clamp(u / 220)
-  setOpacities(CHROME, chrome * 1)
-
-  -- walk: stops where the path ends or when the teleport starts
-  local walked = journey.arrive and (journey.arrive - journey.start) or u
-  local path = journey.path
-  local steps = math.floor(walked / STEP_MS)
-  local part = (walked % STEP_MS) / STEP_MS
-  local hx, hy, dir, moving = 0, 0, journey.dir, false
-  for i = 1, math.min(steps, #path) do
-    local d = STEP_DIRS[path:sub(i, i)]
-    hx, hy, dir = hx + d[1], hy + d[2], d[3]
-  end
-  if steps < #path then
-    local d = STEP_DIRS[path:sub(steps + 1, steps + 1)]
-    dir = d[3]
-    if not journey.arrive then
-      hx, hy, moving = hx + d[1] * part, hy + d[2] * part, true
-    end
-  end
-  journey.hx, journey.hy = hx, hy
-  local hero = w:getChildById('hero')
-  if journey.lastDir ~= dir then hero:setDirection(dir) journey.lastDir = dir end
-  if journey.moving ~= moving then hero:setAnimate(moving) journey.moving = moving end
-
-  -- the plate slides down and grows the progress bar
-  journey.plateK = ease(u / 460)
-  w:getChildById('plate'):setHeight(math.floor(56 + 40 * journey.plateK))
+  -- the buttons give way to one line of status
+  setOpacities(CHROME, 1 - clamp(u / 220))
   local shown = clamp((u - 220) / 260)
-  setOpacities(LOAD_PARTS, shown)
-  w:getChildById('loadEsc'):setOpacity(journey.arrive and 0 or shown * 0.9)
-
-  local progress = journey.ready and 1 or 0.94 * (1 - math.exp(-u / 900))
-  local track = w:recursiveGetChildById('loadTrack')
-  local fill = math.floor((track:getWidth() - 2) * progress)
-  w:recursiveGetChildById('loadFill'):setWidth(fill)
-  local spark = w:recursiveGetChildById('loadSpark')
-  spark:setMarginLeft(math.max(0, fill - 1))
-  spark:setOpacity(progress > 0 and progress < 1 and shown * (0.55 + 0.45 * math.sin(now / 90)) or 0)
-  w:recursiveGetChildById('loadPercent'):setText(math.floor(progress * 100 + 0.5) .. '%')
   local status
-  if progress >= 1 then status = tr('Entering %s', journey.town)
-  elseif progress < 0.38 then status = tr('Connecting to Antigas 7.4')
-  elseif progress < 0.8 then status = tr('Receiving the world map')
-  else status = tr('Stepping into %s', journey.town) end
-  w:recursiveGetChildById('loadStatus'):setText(status)
+  if entering.ready then status = tr('Entering %s', entering.town)
+  elseif u < 700 then status = tr('Connecting to Antigas 7.4')
+  else status = tr('Receiving the world map') end
+  local label = w:getChildById('loadStatus')
+  label:setText(status)
+  label:setOpacity(shown)
+  w:getChildById('loadEsc'):setOpacity(entering.arrive and 0 or shown * 0.85)
 
-  -- dusk, then night closing in around the torch glow
-  local nightK = ease(u / 1300)
-  w:getChildById('dusk'):setOpacity(math.sin(math.pi * clamp(u / 1000)) * 0.13)
-  w:getChildById('night'):setOpacity(nightK)
-  w:getChildById('torchGlow'):setOpacity(nightK * (0.8 + 0.2 * math.sin(math.floor(now / 110) * 1.9)))
-
-  relayout()
-
-  if not journey.arrive and journey.ready and u >= MIN_LOADING then
-    journey.arrive = now
+  -- the light closes around the hero, at any hour
+  entering.close = ease(u / CLOSE_MS)
+  if not entering.arrive then
+    local flicker = math.floor(now / 110) % 3 * 4
+    entering.light = entering.from + (LIGHT_CLOSED + flicker - entering.from) * entering.close
   end
-  if journey.arrive then
-    journeyArrival(now - journey.arrive)
-    if journey.done then
-      stopJourney()
-    end
+
+  if not entering.arrive and entering.ready and u >= MIN_LOADING then
+    entering.arrive = now
+  end
+  if entering.arrive then
+    enteringArrival(now - entering.arrive)
+  end
+  if entering and w:isVisible() then
+    updateAmbient()
+    relayout()
+  end
+  if entering and entering.done then
+    stopEntering()
   end
 end
 
 -- a broken frame must not leave the player stuck on the loading screen
-local function safeJourneyTick()
-  local ok, err = pcall(journeyTick)
+local function safeEnteringTick()
+  local ok, err = pcall(enteringTick)
   if not ok then
     g_logger.error('[CharacterList] loading screen: ' .. tostring(err))
-    stopJourney()
+    stopEntering()
     if g_game.isOnline() and charactersWindow then charactersWindow:hide() end
   end
 end
 
-startJourney = function(charInfo, cancel)
-  stopJourney()
+startEntering = function(charInfo, cancel)
+  stopEntering()
   local selected = characterList:getFocusedChild()
-  local details = selected.details
-  local slug = tostring(details.town or ''):lower():gsub('[^a-z]', '')
-  journey = {
-    start = g_clock.millis(), hx = 0, hy = 0, plateK = 0,
-    path = WALK_PATHS[slug] or '', town = townName(details),
-    dir = heroDirection, cancel = cancel,
+  entering = {
+    start = g_clock.millis(), close = 0, from = lightSize, light = lightSize,
+    town = townName(selected.details), cancel = cancel,
   }
+  setHeroDirection(2)
   charactersWindow:getChildById('teleportFx'):hide()
   charactersWindow:focus()
-  journey.event = cycleEvent(safeJourneyTick, 16)
-  safeJourneyTick()
+  entering.event = cycleEvent(safeEnteringTick, 16)
+  safeEnteringTick()
 end
 
 -- Back to the plain character screen (login error, cancel, end of the teleport).
-stopJourney = function()
-  if not journey then return end
-  removeEvent(journey.event)
-  journey = nil
+stopEntering = function()
+  if not entering then return end
+  removeEvent(entering.event)
+  entering = nil
   if Transition then Transition.irisOff() end
   if not charactersWindow then return end
   setOpacities(CHROME, 1)
-  charactersWindow:getChildById('switchCharacter'):setOpacity(0.75)
-  setOpacities(LOAD_PARTS, 0)
+  charactersWindow:getChildById('loadStatus'):setOpacity(0)
   charactersWindow:getChildById('loadEsc'):setOpacity(0)
-  charactersWindow:getChildById('plate'):setHeight(56)
-  charactersWindow:getChildById('dusk'):setOpacity(0)
-  charactersWindow:getChildById('night'):setOpacity(0)
-  charactersWindow:getChildById('torchGlow'):setOpacity(0)
   charactersWindow:getChildById('teleportFx'):hide()
-  charactersWindow:getChildById('hero'):setAnimate(false)
   updateHero()
   relayout()
 end
 
 -- game_interface calls this when the game is on screen
 function CharacterList.onGameShown()
-  if journey then journey.ready = true end
+  if entering then entering.ready = true end
 end
 
 function CharacterList.isLoading()
-  return journey ~= nil
+  return entering ~= nil
 end
 
-function CharacterList.nextCharacter()
-  if journey then return end
+function CharacterList.switchCharacter(step)
+  if entering then return end
   if not characterList or characterList:getChildCount() < 2 then return end
+  local count = characterList:getChildCount()
   local selected = characterList:getFocusedChild()
-  local index = selected and characterList:getChildIndex(selected) or 0
-  local nextIndex = index % characterList:getChildCount() + 1
+  local index = selected and characterList:getChildIndex(selected) or 1
+  local nextIndex = (index - 1 + step) % count + 1
   characterList:focusChild(characterList:getChildByIndex(nextIndex), KeyboardFocusReason)
-end
-
-function CharacterList.rotateHero(step)
-  if journey then return end
-  heroDirection = (heroDirection + step) % 4
-  if charactersWindow then
-    charactersWindow:getChildById('hero'):setDirection(heroDirection)
-  end
 end
 
 function CharacterList.create(characters, account, otui)
@@ -650,6 +695,8 @@ function CharacterList.create(characters, account, otui)
   autoReconnectButton = charactersWindow:recursiveGetChildById('autoReconnect')
   charactersWindow.onGeometryChange = relayout
   heroDirection = 2
+  removeEvent(idleEvent)
+  idleEvent = cycleEvent(idleTick, 140)
 
   -- characters
   G.characters = characters
@@ -698,7 +745,6 @@ function CharacterList.create(characters, account, otui)
     if focusedChild then
       characterList:ensureChildVisible(focusedChild)
     end
-    heroDirection = 2
     updateHero()
     updateSwitch()
   end
@@ -749,6 +795,8 @@ end
 
 function CharacterList.destroy()
   CharacterList.hide(true)
+  removeEvent(idleEvent)
+  idleEvent = nil
 
   if charactersWindow then
     characterList = nil
@@ -781,11 +829,11 @@ end
 
 -- Logout button and Escape: fade back to the login window.
 function CharacterList.logout()
-  if journey then
+  if entering then
     -- Esc while loading cancels the login, unless the game is already in
-    if not g_game.isOnline() and not journey.arrive and journey.cancel then
-      local cancel = journey.cancel
-      stopJourney()
+    if not g_game.isOnline() and not entering.arrive and entering.cancel then
+      local cancel = entering.cancel
+      stopEntering()
       cancel()
     end
     return
@@ -811,7 +859,7 @@ function CharacterList.isVisible()
 end
 
 function CharacterList.doLogin()
-  if journey then return end
+  if entering then return end
   removeEvent(autoReconnectEvent)
   autoReconnectEvent = nil
 

@@ -1,0 +1,39 @@
+MainWindow
+  id: humanCheckWindow
+  text: Anti-bot check
+  size: 220 132
+  @onEnter: modules.game_humancheck.submit()
+
+  Label
+    id: question
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 20
+    text-align: center
+    font: verdana-11px-rounded
+    color: #F0C860
+
+  TextEdit
+    id: answer
+    anchors.top: question.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 6
+    width: 60
+    max-length: 4
+
+  Label
+    id: timer
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
+    text-auto-resize: true
+    color: #9A9A9A
+
+  Button
+    id: okButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 60
+    text: Ok
+    @onClick: modules.game_humancheck.submit()

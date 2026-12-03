@@ -176,6 +176,9 @@
 	<monster name="wailing widow" file="wailingwidow.xml" />
 	<monster name="wild warrior" file="wildwarrior.xml" />
 	<monster name="winter wolf" file="winterwolf.xml" />
+	<monster name="target dummy" file="targetdummy.xml" />
+	<monster name="sparring dummy" file="sparringdummy.xml" />
+	<monster name="archery target" file="archerytarget.xml" />
 	<monster name="witch" file="witch.xml" />
 	<monster name="wolf" file="wolf.xml" />
 	<monster name="yeti" file="yeti.xml" />

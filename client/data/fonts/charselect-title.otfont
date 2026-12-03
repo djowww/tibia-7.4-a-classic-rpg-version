@@ -1,0 +1,7 @@
+Font
+  name: charselect-title
+  texture: charselect-title_cp1252
+  height: 40
+  glyph-size: 48 48
+  spacing: -3 0
+  space-width: 10

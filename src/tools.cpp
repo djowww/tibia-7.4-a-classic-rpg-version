@@ -228,26 +228,6 @@ uint8_t getLiquidColor(uint8_t type)
 	return result;
 }
 
-void extractArticleAndName(std::string& data, std::string& article, std::string& name)
-{
-	std::string xarticle = data.substr(0, 3);
-	if (xarticle == "an ")
-	{
-		name = data.substr(3, data.size());
-		article = "an";
-	} else {
-		xarticle = data.substr(0, 2);
-		if (xarticle == "a ")
-		{
-			name = data.substr(2, data.size());
-			article = "a";
-		} else {
-			name = data;
-			article = "";
-		}
-	}
-}
-
 std::string pluralizeString(std::string str)
 {
 	if (str == "meat") return "meat";

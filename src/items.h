@@ -206,7 +206,6 @@ class ItemType
 		std::unique_ptr<ConditionDamage> conditionDamage;
 
 		uint32_t weight = 0;
-		uint32_t levelDoor = 0;
 		uint32_t decayTime = 0;
 		uint32_t wieldInfo = 0;
 		uint32_t minReqLevel = 0;
@@ -216,7 +215,6 @@ class ItemType
 		int32_t decayTo = -1;
 		int32_t attack = 0;
 		int32_t defense = 0;
-		int32_t extraDefense = 0;
 		int32_t armor = 0;
 		int32_t rotateTo = 0;
 		int32_t runeMagLevel = 0;
@@ -230,7 +228,6 @@ class ItemType
 		uint16_t transformToOnUse = 0;
 		uint16_t transformToFree = 0;
 		uint16_t disguiseId = 0;
-		uint16_t destroyTo = 0;
 		uint16_t maxTextLen = 0;
 		uint16_t writeOnceItemId = 0;
 		uint16_t transformEquipTo = 0;
@@ -245,7 +242,6 @@ class ItemType
 		WeaponType_t weaponType = WEAPON_NONE;
 		Ammo_t ammoType = AMMO_NONE;
 		ShootType_t shootType = CONST_ANI_NONE;
-		RaceType_t corpseType = RACE_NONE;
 		FluidTypes_t fluidSource = FLUID_NONE;
 
 		uint8_t alwaysOnTopOrder = 0;
@@ -267,13 +263,10 @@ class ItemType
 		bool hasHeight = false;
 		bool walkStack = true;
 		bool blockSolid = false;
-		bool blockPickupable = false;
 		bool blockProjectile = false;
 		bool blockPathFind = false;
 		bool allowPickupable = true;
 		bool showDuration = false;
-		bool showCharges = false;
-		bool showAttributes = false;
 		bool replaceable = true;
 		bool pickupable = false;
 		bool rotatable = false;

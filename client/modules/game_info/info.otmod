@@ -1,0 +1,11 @@
+Module
+  name: game_info
+  description: Info window (world time, rates, frags, bounties, fatigue) and the PZ countdown
+  author: Antigas
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1006
+  dependencies: [ game_interface ]
+  scripts: [ info ]
+  @onLoad: init()
+  @onUnload: terminate()

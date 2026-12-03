@@ -1,0 +1,59 @@
+CampDamageRow < UIWidget
+  height: 16
+  phantom: true
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #AFAFAF
+
+  Label
+    id: value
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    text-auto-resize: true
+    font: verdana-11px-antialised
+    color: #FFFFFF
+    text: 0
+
+MiniWindow
+  id: campDamageWindow
+  text: Damage test
+  color: #8F8F8F
+  height: 134
+  &save: true
+  &autoOpen: false
+
+  MiniWindowContents
+    padding-left: 10
+    padding-right: 10
+    margin-top: 18
+    layout: verticalBox
+
+    CampDamageRow
+      id: last
+      margin-top: 2
+
+    CampDamageRow
+      id: average
+
+    CampDamageRow
+      id: highest
+
+    CampDamageRow
+      id: perMinute
+
+    HorizontalSeparator
+      margin-top: 3
+      margin-bottom: 3
+
+    CampDamageRow
+      id: reserve
+
+    ProgressBar
+      id: reserveBar
+      height: 4
+      background-color: #00FF00

@@ -1,0 +1,166 @@
+CampSkillOption < UIWidget
+  height: 38
+  background-color: #2e2e2e
+  border: 1 #1c1c1c
+  focusable: false
+
+  $hover:
+    border: 1 #8a857b
+
+  $on:
+    background-color: #4a4334
+    border: 1 #c9a03c
+
+  Item
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    size: 34 34
+    virtual: true
+    phantom: true
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: icon.right
+    anchors.right: level.left
+    margin-left: 8
+    margin-top: 5
+    height: 14
+    font: verdana-11px-rounded
+    color: #C0C0C0
+    phantom: true
+
+  Label
+    id: detail
+    anchors.top: title.bottom
+    anchors.left: title.left
+    anchors.right: level.left
+    margin-top: 1
+    height: 14
+    color: #8A8A84
+    phantom: true
+
+  Label
+    id: level
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 8
+    width: 40
+    text-align: right
+    font: verdana-11px-rounded
+    color: #FFFFFF
+    phantom: true
+
+MainWindow
+  id: campTrainingWindow
+  text: Camp Training
+  size: 300 336
+  @onEscape: modules.game_camptraining.close()
+
+  Label
+    id: intro
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 14
+    color: #C0C0C0
+    text: Train while you are offline
+
+  CampSkillOption
+    id: sword
+    anchors.top: intro.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    @onClick: modules.game_camptraining.pick('sword')
+
+  CampSkillOption
+    id: axe
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    @onClick: modules.game_camptraining.pick('axe')
+
+  CampSkillOption
+    id: club
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    @onClick: modules.game_camptraining.pick('club')
+
+  CampSkillOption
+    id: distance
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    @onClick: modules.game_camptraining.pick('distance')
+
+  CampSkillOption
+    id: magic
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    @onClick: modules.game_camptraining.pick('magic')
+
+  HorizontalSeparator
+    id: separator
+    anchors.top: prev.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+
+  Label
+    id: reserveLabel
+    anchors.top: separator.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    text: Rest reserve
+    text-auto-resize: true
+    color: #C0C0C0
+
+  Label
+    id: reserveValue
+    anchors.top: reserveLabel.top
+    anchors.right: parent.right
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #5FDC5F
+
+  Label
+    id: gainLabel
+    anchors.top: reserveLabel.bottom
+    anchors.left: parent.left
+    margin-top: 2
+    text: Offline gain
+    text-auto-resize: true
+    color: #C0C0C0
+
+  Label
+    id: gainValue
+    anchors.top: gainLabel.top
+    anchors.right: parent.right
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #FFFFFF
+
+  Button
+    id: cancelButton
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    width: 64
+    text: Cancel
+    @onClick: modules.game_camptraining.close()
+
+  Button
+    id: trainButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 130
+    text: Log out and train
+    @onClick: modules.game_camptraining.train()

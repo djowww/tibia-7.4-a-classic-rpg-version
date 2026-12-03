@@ -1,34 +1,40 @@
 #!/usr/bin/env python3
-"""Build the images of the loading screen (client_entergame, "Nightfall Passage").
+"""Build the pictures of the character screen (client_entergame, "Night Watch").
 
 Writes to client/data/images/charselect/fx/:
-  night.png     dark blue night with a stepped round hole (shown at 2x the window, centred on the hero)
-  glow.png      warm stepped torch glow around the hero (shown at the window size)
-  iris.png      black square with a stepped round hole (the iris that closes and opens)
-  teleport.png  the teleport magic effect of the client, 8 frames of 32x32 side by side
+  light.png        night colour with a soft round hole, warm in the middle (the light around the hero)
+  portrait.png     dark round plate behind the portrait of the character
+  button-enter.png Enter Game button: normal, hover and pressed, one under the other
+  button-nav.png   previous / next character button, same three states
+  iris.png         black square with a stepped round hole (the iris that opens on the game)
+  teleport.png     the teleport magic effect of the client, 8 frames of 32x32 side by side
 
-Needs the client's Tibia.dat and Tibia.spr (7.72) for the teleport effect:
+and to client/data/fonts/ the font of the character name and of the clock
+(charselect-title: white letters with a black outline, so the text reads on
+any scenery without a box behind it).
+
+Needs the client's Tibia.dat and Tibia.spr (7.72) for the teleport effect and
+a bold TrueType font for the title font:
 
     python3 tools/generate-loading-images.py --things path/to/client/data/things/772
-
-With --paths it also prints the walk of each town for characterlist.lua
-(WALK_PATHS): up to 7 steps out of the temple on walkable tiles, preferring
-to walk towards the bottom of the screen.
 
 Requires Pillow. Uses the readers of tools/generate-charselect-scenes.py.
 """
 import argparse
-import collections
 import importlib.util
 import math
-import re
 import struct
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 TELEPORT_EFFECT = 11
+NIGHT = (6, 9, 30)        # same colour and alpha as the night widgets of characterlist.otui
+NIGHT_ALPHA = 219
+WARM = (255, 170, 80)
+BONE = (235, 229, 214)
+SCALE = 4                 # shapes are drawn bigger and reduced, for smooth edges
 
 
 def scenes_module():
@@ -38,23 +44,75 @@ def scenes_module():
     return module
 
 
-def radial(w, h, rgb, r0, r1, amax, steps, invert=False, canvas=None):
-    """Stepped radial alpha, like the light of the game. Drawn small and shown
-    pixelated. With canvas=(cw, ch) the picture is centred on a bigger canvas
-    and the outside keeps the edge value."""
-    cw, ch = canvas or (w, h)
-    image = Image.new('RGBA', (cw, ch))
+def light(n=256):
+    """Night with a hole. The edge has exactly the night colour, so the plain
+    widgets around the picture continue it."""
+    image = Image.new('RGBA', (n, n))
     pixels = image.load()
-    for y in range(ch):
-        for x in range(cw):
-            r = math.hypot(x + .5 - cw / 2, y + .5 - ch / 2)
-            k = min(1, max(0, (r - r0) / (r1 - r0)))
-            k = k * k * (3 - 2 * k)
-            if invert:
-                k = 1 - k
-            k = round(k * steps) / steps
-            pixels[x, y] = rgb + (int(255 * amax * k),)
+    for y in range(n):
+        for x in range(n):
+            r = min(1, math.hypot(x + .5 - n / 2, y + .5 - n / 2) / (n / 2))
+            if r < .45:
+                k = r / .45
+                rgb = tuple(round(WARM[i] + (NIGHT[i] - WARM[i]) * k) for i in range(3))
+                alpha = 22 + (40 - 22) * k
+            else:
+                k = (r - .45) / .55
+                k = k * k * (3 - 2 * k)
+                rgb = NIGHT
+                alpha = 40 + (NIGHT_ALPHA - 40) * k
+            pixels[x, y] = rgb + (round(alpha),)
     return image
+
+
+def rounded(size, radius, fill, outline=None):
+    w, h = size
+    image = Image.new('RGBA', (w * SCALE, h * SCALE))
+    draw = ImageDraw.Draw(image)
+    box = (0, 0, w * SCALE - 1, h * SCALE - 1)
+    if outline:
+        draw.rounded_rectangle(box, radius * SCALE, fill=outline)
+        box = (SCALE, SCALE, (w - 1) * SCALE - 1, (h - 1) * SCALE - 1)
+        radius -= 1
+    draw.rounded_rectangle(box, radius * SCALE, fill=fill)
+    return image.resize(size, Image.LANCZOS)
+
+
+def states(size, radius, fills, outline=None):
+    sheet = Image.new('RGBA', (size[0], size[1] * len(fills)))
+    for index, fill in enumerate(fills):
+        sheet.alpha_composite(rounded(size, radius, fill, outline), (0, index * size[1]))
+    return sheet
+
+
+def portrait(n=112):
+    return rounded((n, n), n // 2, (20, 22, 26, 190), BONE + (110,))
+
+
+def title_font(ttf, out, size=30, cell=48, stroke=2):
+    """OTClient font: 16 columns of cp1252 glyphs from 32, widths measured by
+    the client from the pixels of each cell."""
+    font = ImageFont.truetype(str(ttf), size)
+    ascent, _descent = font.getmetrics()
+    sheet = Image.new('RGBA', (16 * cell, 14 * cell))
+    draw = ImageDraw.Draw(sheet)
+    for code in range(32, 256):
+        try:
+            char = bytes([code]).decode('cp1252')
+        except UnicodeDecodeError:
+            continue
+        if char.isspace():
+            continue
+        left = font.getbbox(char, stroke_width=stroke)[0]
+        x, y = (code - 32) % 16 * cell, (code - 32) // 16 * cell
+        draw.text((x - left, y + 4), char, font=font, fill=(255, 255, 255, 255),
+                  stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
+    out.mkdir(parents=True, exist_ok=True)
+    sheet.save(out / 'charselect-title_cp1252.png', optimize=True)
+    (out / 'charselect-title.otfont').write_text(
+        'Font\n  name: charselect-title\n  texture: charselect-title_cp1252\n'
+        '  height: %d\n  glyph-size: %d %d\n  spacing: -3 0\n  space-width: %d\n'
+        % (ascent + 12, cell, cell, size // 3))
 
 
 def iris(n=320):
@@ -99,70 +157,25 @@ def teleport(things):
     return strip
 
 
-STEPS = {'N': (0, -1), 'E': (1, 0), 'S': (0, 1), 'W': (-1, 0)}
-ATTR_NOT_WALKABLE, ATTR_FLOOR_CHANGE = 12, 23
-
-
-def walk_paths(things, map_path, max_steps=7):
-    scenes = scenes_module()
-    items = scenes.load_items(things / 'Tibia.dat')
-    tiles, towns = scenes.load_map(map_path)
-
-    def walkable(pos):
-        found = [items[i] for i in tiles.get(pos, ()) if i in items]
-        return any(scenes.ATTR_GROUND in t.attrs for t in found) and \
-            not any(ATTR_NOT_WALKABLE in t.attrs or ATTR_FLOOR_CHANGE in t.attrs for t in found)
-
-    def distances(start, x, y, limit):
-        dist, queue = {start: 0}, collections.deque([start])
-        while queue:
-            pos = queue.popleft()
-            if dist[pos] >= limit:
-                continue
-            for dx, dy in STEPS.values():
-                nxt = (pos[0] + dx, pos[1] + dy, pos[2])
-                # stay where the 40x22 scenery has room for the camera
-                if nxt not in dist and abs(nxt[0] - x) <= 12 and abs(nxt[1] - y) <= 5 and walkable(nxt):
-                    dist[nxt] = dist[pos] + 1
-                    queue.append(nxt)
-        return dist
-
-    paths = {}
-    for _town_id, name, x, y, z in towns:
-        slug = re.sub('[^a-z]', '', name.lower())
-        dist = distances((x, y, z), x, y, max_steps)
-        goal = max(dist, key=lambda p: (dist[p], math.hypot(p[0] - x, p[1] - y) + 1.2 * (p[1] - y)))
-        back = distances(goal, x, y, 99)
-        pos, path, last = (x, y, z), '', None
-        while pos != goal:
-            options = [(key, (pos[0] + dx, pos[1] + dy, z)) for key, (dx, dy) in STEPS.items()]
-            options = [o for o in options if back.get(o[1]) == back[pos] - 1]
-            options.sort(key=lambda o: o[0] != last)  # keep going straight when possible
-            last, pos = options[0]
-            path += last
-        paths[slug] = path
-    return paths
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     parser.add_argument('--things', required=True, type=Path, help='folder with Tibia.dat and Tibia.spr (7.72)')
     parser.add_argument('--out', type=Path, default=ROOT / 'client/data/images/charselect/fx')
-    parser.add_argument('--map', type=Path, default=ROOT / 'data/world/map.otbm')
-    parser.add_argument('--paths', action='store_true', help='also print WALK_PATHS for characterlist.lua')
+    parser.add_argument('--fonts', type=Path, default=ROOT / 'client/data/fonts')
+    parser.add_argument('--ttf', type=Path, default=Path('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'),
+                        help='bold TrueType font for the character name (default: DejaVu Sans Bold)')
     args = parser.parse_args()
-    if args.paths:
-        paths = walk_paths(args.things, args.map)
-        print('local WALK_PATHS = {')
-        for slug in sorted(paths):
-            print("  %s = '%s'," % (slug, paths[slug]))
-        print('}')
     args.out.mkdir(parents=True, exist_ok=True)
-    radial(320, 200, (6, 8, 26), 24, 112, 0.80, 9, canvas=(640, 400)).save(args.out / 'night.png', optimize=True)
-    radial(320, 200, (255, 168, 72), 6, 58, 0.17, 5, invert=True).save(args.out / 'glow.png', optimize=True)
+    light().save(args.out / 'light.png', optimize=True)
+    portrait().save(args.out / 'portrait.png', optimize=True)
+    states((48, 44), 12, [(224, 147, 74, 255), (238, 166, 96, 255), (198, 124, 56, 255)]).save(
+        args.out / 'button-enter.png', optimize=True)
+    states((44, 44), 12, [(20, 22, 26, 185), (44, 48, 54, 225), (12, 13, 16, 235)], BONE + (70,)).save(
+        args.out / 'button-nav.png', optimize=True)
     iris().save(args.out / 'iris.png', optimize=True)
     teleport(args.things).save(args.out / 'teleport.png', optimize=True)
-    print('written to', args.out)
+    title_font(args.ttf, args.fonts)
+    print('written to', args.out, 'and', args.fonts)
 
 
 if __name__ == '__main__':

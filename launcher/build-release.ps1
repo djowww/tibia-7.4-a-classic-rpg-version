@@ -29,6 +29,8 @@ foreach ($name in @('Antigas_dx.exe', 'libEGL.dll', 'libGLESv2.dll')) {
     Remove-Item -LiteralPath (Join-Path $stage $name) -Force -ErrorAction SilentlyContinue
 }
 Get-ChildItem -LiteralPath $stage -Filter 'd3dcompiler_*.dll' -File | Remove-Item -Force
+# Borderless fullscreen helper (minimize button, Alt+Tab): built from launcher/AntigasWindow.
+& (Join-Path $PSScriptRoot 'AntigasWindow\build.ps1') -OutputExe (Join-Path $stage 'Antigas_window.exe')
 # Base-client files nothing loads here: modules without autoload that no load-later
 # list names (updater stays off because Services.updater is empty), unreferenced
 # images and sounds, and Windows thumbnail caches.

@@ -258,7 +258,7 @@ void mainLoader(int, char*[], ServiceManager* services)
 	// load item data
 	std::cout << ">> Loading items" << std::endl;
 	if (!Item::items.loadItems()) {
-		startupErrorMessage("Unable to load items (SRV)!");
+		startupErrorMessage("Unable to load items (items.otb/items.xml)!");
 		return;
 	}
 

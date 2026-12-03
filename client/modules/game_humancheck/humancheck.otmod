@@ -1,0 +1,11 @@
+Module
+  name: game_humancheck
+  description: Anti-bot check window (a small sum to answer)
+  author: Antigas
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1006
+  dependencies: [ game_interface ]
+  scripts: [ humancheck ]
+  @onLoad: init()
+  @onUnload: terminate()

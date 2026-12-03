@@ -1,0 +1,11 @@
+Module
+  name: game_camptraining
+  description: Tournament Camp (offline training on the straw mats, training report and damage test)
+  author: Antigas
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1008
+  dependencies: [ game_interface ]
+  scripts: [ camptraining ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -46,7 +46,9 @@ def package(source, output):
     # Character screen sceneries built by tools/generate-charselect-scenes.py.
     for p in sorted((root / 'client/data/images/charselect').glob('*.png')):
         files['data/images/charselect/' + p.name] = p
-    # Loading screen pictures built by tools/generate-loading-images.py.
+    # Character screen light, buttons and title font built by tools/generate-loading-images.py.
+    for p in sorted((root / 'client/data/fonts').glob('*')):
+        files['data/fonts/' + p.name] = p
     for p in sorted((root / 'client/data/images/charselect/fx').glob('*.png')):
         files['data/images/charselect/fx/' + p.name] = p
     # Achievements trophy hall built by tools/generate-achievement-hall.py.
@@ -55,6 +57,15 @@ def package(source, output):
     # Shop counter of the NPC trade window built by tools/generate-npcshop-counter.py.
     for p in sorted((root / 'client/data/images/npcshop').glob('*.png')):
         files['data/images/npcshop/' + p.name] = p
+    # Houses window pictures built by tools/generate-house-images.py.
+    for p in sorted((root / 'client/data/images/houses').glob('*.png')):
+        files['data/images/houses/' + p.name] = p
+    # Task board pictures built by tools/generate-taskboard-images.py.
+    for p in sorted((root / 'client/data/images/taskboard').glob('*.png')):
+        files['data/images/taskboard/' + p.name] = p
+    # Medals of the reward board built by tools/generate-wall-boards.py.
+    for p in sorted((root / 'client/data/images/dailyrewards').glob('*.png')):
+        files['data/images/dailyrewards/' + p.name] = p
     files['NOTICE.md'] = root / 'NOTICE.md'
     # Root config.otml, remembered passwords, logs, updater and production launcher
     # are deliberately absent. The starter installs a fresh local public key.

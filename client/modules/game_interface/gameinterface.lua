@@ -46,6 +46,7 @@ function init()
   gameRootPanel:hide()
   gameRootPanel:lower()
   gameRootPanel.onGeometryChange = updateStretchShrink
+  createNetPlaque()
 
   mouseGrabberWidget = gameRootPanel:getChildById('mouseGrabber')
   mouseGrabberWidget.onMouseRelease = onMouseGrabberRelease
@@ -108,6 +109,7 @@ function terminate()
 
   -- logoutButton:destroy()
   gameRootPanel:destroy()
+  netPlaque = nil
 end
 
 function onGameStart()
@@ -125,11 +127,9 @@ function onGameStart()
   end
   
    addEvent(function()
-    if modules.client_options.getOption('showPing') and (g_game.getFeature(GameClientPing) or g_game.getFeature(GameExtendedClientPing)) then
-      gameRootPanel:getChildById('pingLabel'):show()
-    else
-      gameRootPanel:getChildById('pingLabel'):hide()      
-    end
+    netPingAvailable = g_game.getFeature(GameClientPing) or g_game.getFeature(GameExtendedClientPing)
+    netPingVisible = modules.client_options.getOption('showPing')
+    refreshNetPlaque()
   end)
   
 end
@@ -190,7 +190,9 @@ function onGameEnd()
   viewportAcknowledged = {width = 16, height = 12}
   hide()
   modules.client_topmenu.getTopMenu():setImageColor('white')
-  gameRootPanel:getChildById('pingLabel'):hide()
+  netPingAvailable = false
+  netLastPing = -1
+  refreshNetPlaque()
 end
 
 function toggleBlueNpcColor(value)
@@ -271,11 +273,110 @@ function load()
   end
 end
 
+-- Signal plaque: 4 signal bars + ping + fps (replaces the old FPS/Ping text)
+local NET_COLORS = {'#5fdc5f', '#f0c040', '#ef5a4a'}
+local NET_BARS = {4, 3, 1}
+netPlaque, netBars, netPingText, netSep, netFpsText = nil, {}, nil, nil, nil
+netPingVisible, netFpsVisible, netPingAvailable, netLastPing = true, true, false, -1
+
+local function netLevel(ping)
+  if ping < 100 then return 1 elseif ping < 200 then return 2 end
+  return 3
+end
+
+local function netLabel(parent)
+  local label = g_ui.createWidget('UILabel', parent)
+  label:setFont('verdana-11px-rounded')
+  label:setTextAutoResize(true)
+  label:setPhantom(true)
+  label:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+  return label
+end
+
+function createNetPlaque()
+  for _, id in ipairs({'fpsLabel', 'pingLabel'}) do
+    local old = gameRootPanel:getChildById(id)
+    if old then old:hide() end
+  end
+  netPlaque = g_ui.createWidget('UIWidget', gameRootPanel)
+  netPlaque:setId('netPlaque')
+  netPlaque:setPhantom(true)
+  netPlaque:addAnchor(AnchorTop, 'parent', AnchorTop)
+  netPlaque:addAnchor(AnchorLeft, 'gameLeftPanels', AnchorRight)
+  netPlaque:setMarginTop(4)
+  netPlaque:setMarginLeft(4)
+  netPlaque:setHeight(18)
+  netPlaque:setBackgroundColor('#16130fe0')
+  netPlaque:setBorderWidth(1)
+  netPlaque:setBorderColor('#8a7030')
+  netBars = {}
+  for i = 1, 4 do
+    local bar = g_ui.createWidget('UIWidget', netPlaque)
+    bar:setPhantom(true)
+    bar:setSize({width = 3, height = 3 * i})
+    bar:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    bar:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    bar:setMarginLeft(5 + (i - 1) * 4)
+    bar:setMarginBottom(3)
+    netBars[i] = bar
+  end
+  netPingText = netLabel(netPlaque)
+  netPingText:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+  netPingText:setMarginLeft(25)
+  netSep = g_ui.createWidget('UIWidget', netPlaque)
+  netSep:setPhantom(true)
+  netSep:setSize({width = 1, height = 10})
+  netSep:setBackgroundColor('#5c4e2c')
+  netSep:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+  netSep:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+  netFpsText = netLabel(netPlaque)
+  netFpsText:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+  refreshNetPlaque()
+end
+
+function refreshNetPlaque()
+  if not netPlaque then return end
+  local showPing = netPingVisible and netPingAvailable
+  local showFps = netFpsVisible
+  netPlaque:setVisible(showPing or showFps)
+  if not showPing and not showFps then return end
+
+  local x = 5
+  for i = 1, 4 do netBars[i]:setVisible(showPing) end
+  netPingText:setVisible(showPing)
+  netSep:setVisible(showPing and showFps)
+  if showPing then
+    local color, lit = '#a0977f', 0
+    if netLastPing >= 0 then
+      local level = netLevel(netLastPing)
+      color, lit = NET_COLORS[level], NET_BARS[level]
+      netPingText:setText(netLastPing .. ' ms')
+    else
+      netPingText:setText('-- ms')
+    end
+    for i = 1, 4 do netBars[i]:setBackgroundColor(i <= lit and color or '#3a352b') end
+    netPingText:setColor(color)
+    x = 25 + netPingText:getTextSize().width
+    if showFps then
+      netSep:setMarginLeft(x + 4)
+      x = x + 9
+    end
+  end
+  netFpsText:setVisible(showFps)
+  if showFps then
+    local fps = g_app.getFps()
+    netFpsText:setText(fps .. ' fps')
+    netFpsText:setColor(fps < 30 and '#ef5a4a' or '#b4b4b4')
+    netFpsText:setMarginLeft(x)
+    x = x + netFpsText:getTextSize().width
+  end
+  netPlaque:setWidth(x + 6)
+end
+
 function updateFps()
   if not gameRootPanel then return end
   fpsUpdateEvent = scheduleEvent(updateFps, 500)
-  text = 'FPS: ' .. g_app.getFps()
-  gameRootPanel:getChildById('fpsLabel'):setText(text)
+  refreshNetPlaque()
 end
 
 function updatePing(ping)
@@ -283,32 +384,18 @@ function updatePing(ping)
   if g_proxy and g_proxy.getPing() > 0 then
     ping = g_proxy.getPing()
   end
-  
-  local text = 'Ping: '
-  local color
-  if ping < 0 then
-    text = text .. "??"
-    color = 'yellow'
-  else
-    text = text .. ping .. ' ms'
-    if ping >= 500 then
-      color = 'red'
-    elseif ping >= 250 then
-      color = 'yellow'
-    else
-      color = 'green'
-    end
-  end
-  gameRootPanel:getChildById('pingLabel'):setColor(color)
-  gameRootPanel:getChildById('pingLabel'):setText(text)
+  netLastPing = ping or -1
+  refreshNetPlaque()
 end
 
 function setPingVisible(enable)
-  gameRootPanel:getChildById('pingLabel'):setVisible(enable)
+  netPingVisible = enable
+  refreshNetPlaque()
 end
 
 function setFpsVisible(enable)
-  gameRootPanel:getChildById('fpsLabel'):setVisible(enable)
+  netFpsVisible = enable
+  refreshNetPlaque()
 end
 
 function onLoginAdvice(message)
@@ -683,14 +770,17 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
   end
 
   -- hooked menu options
+  -- A separator only when the category has an option to show.
   for _,category in pairs(hookedMenuOptions) do
-    if not isMenuHookCategoryEmpty(category) then
-      menu:addSeparator()
-      for name,opt in pairs(category) do
-        if opt and opt.condition(menuPosition, lookThing, useThing, creatureThing) then
-          menu:addOption(name, function() opt.callback(menuPosition, 
-            lookThing, useThing, creatureThing) end, opt.shortcut)
+    local separated = false
+    for name,opt in pairs(category) do
+      if opt and opt.condition(menuPosition, lookThing, useThing, creatureThing) then
+        if not separated then
+          menu:addSeparator()
+          separated = true
         end
+        menu:addOption(name, function() opt.callback(menuPosition, 
+          lookThing, useThing, creatureThing) end, opt.shortcut)
       end
     end
   end

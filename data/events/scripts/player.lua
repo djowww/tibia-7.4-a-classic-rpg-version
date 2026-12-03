@@ -103,6 +103,12 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 		end
 	end
 	
+	-- Straw mats and props of the Tournament Camp stay in place.
+	if fromPosition.x ~= CONTAINER_POSITION and CampTraining.isFixed(item) then
+		self:sendCancelMessage(RETURNVALUE_NOTMOVEABLE)
+		return false
+	end
+
 	-- No move parcel very heavy
 	if DISABLE_CONTAINER_WEIGHT == 0 and ItemType(item:getId()):isContainer() and item:getWeight() > CONTAINER_WEIGHT then
 		self:sendCancelMessage("Your cannot move this item too heavy.")
@@ -193,6 +199,7 @@ function Player:onGainExperience(source, exp, rawExp)
  if source and not source:isPlayer() then
   exp = self:applyHuntRules(exp, source)
   exp = exp + self:applyOnlineStayBonus(exp, ONLINE_STAY_BONUS_XP_REMAINDER_STORAGE) + self:applyBestiaryExperienceBonus(exp)
+  if DailyRewards then DailyRewards.onGainExperience(self, exp) end
  end
  self:addAnalyzerExp(exp, math.max(0, getExpForLevel(self:getLevel() + 1) - self:getExperience() - exp))
  return exp
@@ -203,6 +210,10 @@ function Player:onLoseExperience(exp)
 end
 
 function Player:onGainSkillTries(skill, tries)
+ -- The dummies of the Tournament Camp only measure damage.
+ if CampTraining and CampTraining.blocksSkillGain(self, skill) then
+  return 0
+ end
  -- The online bonus also applies to skill and magic level training.
  return tries + self:applyOnlineStayBonus(tries, ONLINE_STAY_BONUS_SKILL_REMAINDER_BASE + skill)
 end

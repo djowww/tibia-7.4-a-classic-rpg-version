@@ -1,0 +1,222 @@
+InfoTitle < Label
+  font: verdana-11px-rounded
+  color: #C9A03C
+  text-auto-resize: true
+
+InfoStat < UIWidget
+  height: 30
+  focusable: false
+
+  Label
+    id: value
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #E8E8E8
+    phantom: true
+
+  Label
+    id: label
+    anchors.top: value.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 1
+    text-auto-resize: true
+    color: #8A8A8A
+    phantom: true
+
+InfoLine < UIWidget
+  height: 15
+  focusable: false
+
+  Label
+    id: left
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    anchors.right: right.left
+    margin-left: 4
+    phantom: true
+
+  Label
+    id: right
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    text-auto-resize: true
+    phantom: true
+
+MainWindow
+  id: infoWindow
+  !text: tr('Info')
+  size: 300 470
+  @onEscape: modules.game_info.close()
+
+  Label
+    id: clock
+    anchors.top: parent.top
+    anchors.left: parent.left
+    font: sans-bold-16px
+    text-auto-resize: true
+    color: #F0C860
+
+  Label
+    id: period
+    anchors.left: clock.right
+    anchors.bottom: clock.bottom
+    margin-left: 6
+    text-auto-resize: true
+    color: #9A9A9A
+
+  Label
+    id: hunt
+    anchors.right: parent.right
+    anchors.bottom: clock.bottom
+    text-auto-resize: true
+
+  Label
+    id: uptime
+    anchors.top: clock.bottom
+    anchors.left: parent.left
+    margin-top: 2
+    text-auto-resize: true
+    color: #8A8A8A
+
+  HorizontalSeparator
+    id: sep1
+    anchors.top: uptime.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  Panel
+    id: rates
+    anchors.top: sep1.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    height: 30
+    layout:
+      type: grid
+      cell-size: 68 30
+      cell-spacing: 2
+      num-columns: 4
+
+  HorizontalSeparator
+    id: sep2
+    anchors.top: rates.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  UIWidget
+    id: skull
+    anchors.top: sep2.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    size: 11 11
+    image-source: /images/game/skulls/skull_red
+    !tooltip: tr('Unjustified kills: today / this week / this month.\nRed skull at the first number after the slash.')
+
+  InfoTitle
+    id: fragsTitle
+    anchors.verticalCenter: skull.verticalCenter
+    anchors.left: skull.right
+    margin-left: 5
+    !text: tr('Frags')
+
+  Panel
+    id: frags
+    anchors.top: skull.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 30
+    layout:
+      type: grid
+      cell-size: 90 30
+      cell-spacing: 2
+      num-columns: 3
+
+  HorizontalSeparator
+    id: sep3
+    anchors.top: frags.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  Item
+    id: bountyIcon
+    anchors.top: sep3.bottom
+    anchors.left: parent.left
+    margin-top: 4
+    size: 32 32
+    virtual: true
+    phantom: true
+
+  InfoTitle
+    id: bountyTitle
+    anchors.verticalCenter: bountyIcon.verticalCenter
+    anchors.left: bountyIcon.right
+    margin-left: 4
+    !text: tr('Bounties')
+    !tooltip: tr('An unjust kill puts 100 gold per level of the killer on their head.\nKill them to collect it.')
+
+  Label
+    id: myBounty
+    anchors.verticalCenter: bountyIcon.verticalCenter
+    anchors.right: parent.right
+    text-auto-resize: true
+    color: #E07060
+
+  FlatPanel
+    id: bounties
+    anchors.top: bountyIcon.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 96
+    padding: 2
+    layout: verticalBox
+
+  HorizontalSeparator
+    id: sep4
+    anchors.top: bounties.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  InfoTitle
+    id: fatigueTitle
+    anchors.top: sep4.bottom
+    anchors.left: parent.left
+    margin-top: 6
+    !text: tr('Fatigue')
+    tooltip: Every 20 kills of the same creature: -1% experience from it, down to -40%. Recovers 100 kills per hour.
+
+  FlatPanel
+    id: fatigue
+    anchors.top: fatigueTitle.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 66
+    padding: 2
+    layout: verticalBox
+
+  CheckBox
+    id: emote
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-bottom: 4
+    width: 150
+    !text: tr('Emoted spells')
+    !tooltip: tr('Your spells show as an orange emote instead of the spell words.')
+    @onCheckChange: modules.game_info.setEmote(self:isChecked())
+
+  Button
+    id: closeButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 60
+    !text: tr('Close')
+    @onClick: modules.game_info.close()

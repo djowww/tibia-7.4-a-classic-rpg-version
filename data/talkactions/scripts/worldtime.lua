@@ -1,4 +1,5 @@
--- !time mostra a hora do jogo; /worldtime HH:MM (GM) muda a hora para testar o dia e a noite.
+-- /worldtime (GM) mostra a hora do jogo; /worldtime HH:MM muda a hora para testar o dia e a noite.
+-- Os jogadores veem a hora na janela Info do cliente (data/lib/custom/infoPanel.lua).
 -- Um dia do jogo dura 4 horas reais: 2 h de dia (06:00-18:00) e 2 h de noite.
 local function describe(minutes)
 	if minutes >= 300 and minutes < 420 then

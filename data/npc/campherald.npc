@@ -1,0 +1,37 @@
+# GIMUD - Graphical Interface Multi User Dungeon
+# campherald.npc: herald of the Tournament Camp north of Thais (Antigas 7.4).
+# Explains the dummies and the offline training (data/lib/custom/campTraining.lua).
+
+Name = "Herald"
+Outfit = (130,79-105-105-95)
+Radius = 1
+
+Behaviour = {
+ADDRESS,"hello$",! -> "Welcome to the tournament camp, %N! Ask me about the dummies or about training."
+ADDRESS,"hi$",!    -> *
+ADDRESS,!          -> Idle
+BUSY,"hello$",!    -> "One moment, %N.", Queue
+BUSY,"hi$",!       -> *
+BUSY,!             -> NOP
+VANISH,!           -> "May your blade stay sharp."
+
+"bye"       -> "May your blade stay sharp, %N.", Idle
+"farewell"  -> *
+"name"      -> "I am the herald of this camp."
+"job"       -> "I keep the camp in order and explain its rules. Ask me about the dummies or about training."
+"camp"      -> "Knights, paladins and mages come here to test their weapons on the dummies and to rest on the straw mats, where the real training happens."
+"dummies"   -> "Hit them as hard as you like. They show every hit, your average and your best blow, but they teach you nothing. Skill comes from training."
+"dummy"     -> *
+"target"    -> *
+"damage"    -> *
+"training"  -> "Use one of the straw mats by the fire, choose a skill and log out. While you are away you train that skill and your shielding at half the usual pace, for as long as your reserve lasts."
+"train"     -> *
+"offline"   -> *
+"mat"       -> *
+"skill"     -> *
+"reserve"   -> "Your rest reserve holds up to twelve hours. It fills while you play: one hour of rest for every two hours in the world."
+"rest"      -> *
+"magic"     -> "Mages can rest too. Choose magic level on the mat and your mind keeps working while you are away."
+"time"      -> "Time to train, I would say."
+"king"      -> "HAIL TO THE KING!"
+}

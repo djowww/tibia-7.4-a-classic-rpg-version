@@ -2,7 +2,7 @@ local defaultOptions = {
 	vsync = true,
 	showFps = true,
 	showPing = true,
-	fullscreen = false,
+	fullscreen = true,
 	classicView = true,
 	gameView = 2,
 	cacheMap = false,
@@ -97,6 +97,12 @@ function init()
 	for k,v in pairs(defaultOptions) do
 		g_settings.setDefault(k, v)
 		options[k] = v
+	end
+
+	-- Tela cheia sem borda (sem a barra de titulo do Windows) vira o padrao para todos.
+	if g_settings.getNumber('borderlessVersion') < 1 then
+		g_settings.set('fullscreen', true)
+		g_settings.set('borderlessVersion', 1)
 	end
 
 	-- Anda 2 passos a frente do servidor para o ping nao travar a movimentacao.
@@ -203,7 +209,7 @@ function terminate()
   disconnect(g_game, { onGameStart = online,
                      onGameEnd = offline })  
 
-  g_keyboard.unbindKeyDown('Ctrl+Shift+F')
+  g_keyboard.unbindKeyDown('Ctrl+F')
   g_keyboard.unbindKeyDown('Ctrl+N')
   optionsWindow:destroy()
   optionsButton:destroy()

@@ -334,8 +334,8 @@ end
 -- In-game check: a simple sum the player answers in the chat.
 local function answerText(question)
 	return string.format(
-		"Anti-bot check: how much is %s? Answer by saying !human <number> within %d minutes.\n\n" ..
-		"Verificação anti-bot: quanto é %s? Responda dizendo !humano <número> em até %d minutos.",
+		"Anti-bot check: how much is %s? Answer in the window within %d minutes.\n\n" ..
+		"Verificação anti-bot: quanto é %s? Responda na janela em até %d minutos.",
 		question, math.ceil(BotDetector.config.checkTimeout / 60), question, math.ceil(BotDetector.config.checkTimeout / 60))
 end
 
@@ -345,7 +345,8 @@ function BotDetector.sendCheck(player, staffName)
 	local token = math.random(1, 2^30)
 	state.pendingCheck = { answer = a + b, token = token, sentAt = now(), by = staffName or "auto" }
 	local question = string.format("%d + %d", a, b)
-	player:popupFYI(latin1(answerText(question)))
+	-- The client opens a small window with the sum and a number field (opcode 138).
+	player:sendExtendedOpcode(BotDetector.CHECK_OPCODE, "ask|" .. question .. "|" .. BotDetector.config.checkTimeout)
 	player:sendTextMessage(MESSAGE_STATUS_WARNING, latin1((answerText(question):gsub("\n\n", " "))))
 	BotDetector.log(string.format("check sent to %s by %s", player:getName(), staffName or "auto"))
 
@@ -363,6 +364,7 @@ function BotDetector.sendCheck(player, staffName)
 			BotDetector.log(string.format("%s logged out before answering the check", st.name))
 			return
 		end
+		online:sendExtendedOpcode(BotDetector.CHECK_OPCODE, "done")
 		st.checkFailed = st.checkFailed + 1
 		st.lastCheck = "timeout"
 		local text = string.format("%s NÃO respondeu a verificação anti-bot em %d s.", st.name, BotDetector.config.checkTimeout)
@@ -370,6 +372,23 @@ function BotDetector.sendCheck(player, staffName)
 		BotDetector.notifyStaff(text)
 		BotDetector.notifyChecker(online, by, text)
 	end, BotDetector.config.checkTimeout * 1000)
+end
+
+BotDetector.CHECK_OPCODE = 138
+
+-- Answer typed in the client window: "answer|<number>". The reply closes the
+-- window ("done") or asks again ("wrong").
+function BotDetector.onCheckOpcode(player, opcode, buffer)
+	if opcode ~= BotDetector.CHECK_OPCODE or type(buffer) ~= "string" or #buffer > 32 then
+		return
+	end
+	local value = buffer:match("^answer|(%-?%d+)$")
+	if not value then
+		return
+	end
+	BotDetector.answer(player, value)
+	local pending = BotDetector.getState(player).pendingCheck
+	player:sendExtendedOpcode(BotDetector.CHECK_OPCODE, pending and "wrong" or "done")
 end
 
 function BotDetector.answer(player, param)

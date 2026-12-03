@@ -2240,6 +2240,11 @@ void Game::playerUseItem(uint32_t playerId, const Position& pos, uint8_t stackPo
 	}
 
 	ReturnValue ret = g_actions->canUse(player, pos);
+	if (ret == RETURNVALUE_TOOFARAWAY && g_actions->allowsFarUse(item)) {
+		// wall boards behind a counter: the action sets its own reach
+		ret = g_actions->canUse(player, pos, item);
+	}
+
 	if (ret != RETURNVALUE_NOERROR) {
 		if (ret == RETURNVALUE_TOOFARAWAY) {
 			std::list<Direction> listDir;
@@ -4659,7 +4664,13 @@ void Game::playerEnableSharedPartyExperience(uint32_t playerId, bool sharedExpAc
 	}
 
 	Party* party = player->getParty();
-	if (!party || player->hasCondition(CONDITION_INFIGHT)) {
+	if (!party) {
+		return;
+	}
+
+	// The !share command said why; the menu option has to say it too.
+	if (player->hasCondition(CONDITION_INFIGHT)) {
+		player->sendCancelMessage("You are in fight. Experience sharing not changed.");
 		return;
 	}
 

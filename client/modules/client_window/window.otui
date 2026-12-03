@@ -1,0 +1,55 @@
+WindowCornerButton < UIButton
+  size: 18 18
+  icon-size: 12 12
+  icon-align: center
+  background-color: #474747
+  border-width: 1
+  border-color: #1e1e1e
+  opacity: 0.65
+  focusable: false
+  $hover:
+    background-color: #5d5d5d
+    opacity: 1.0
+  $pressed:
+    background-color: #3a3a3a
+    opacity: 1.0
+
+WindowCloseButton < WindowCornerButton
+  $hover:
+    background-color: #8a3a2c
+    opacity: 1.0
+  $pressed:
+    background-color: #5e2219
+    opacity: 1.0
+
+Panel
+  id: windowControls
+  size: 60 18
+  phantom: true
+  focusable: false
+
+  WindowCornerButton
+    id: minimize
+    anchors.top: parent.top
+    anchors.left: parent.left
+    icon: /images/ui/window/minimize
+    !tooltip: tr('Minimize')
+    @onClick: WindowControls.minimize()
+
+  WindowCornerButton
+    id: windowed
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-left: 3
+    icon: /images/ui/window/windowed
+    !tooltip: tr('Windowed mode (Ctrl+F)')
+    @onClick: WindowControls.toggleWindowed()
+
+  WindowCloseButton
+    id: close
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-left: 3
+    icon: /images/ui/window/close
+    !tooltip: tr('Exit')
+    @onClick: WindowControls.close()

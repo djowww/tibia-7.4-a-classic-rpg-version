@@ -34,8 +34,8 @@ class PublicReadmeTests(unittest.TestCase):
             "docs/building.md",
             "CONTRIBUTING.md",
             "SECURITY.md",
-            "cliente completo",
-            "serviços privados",
+            "full client",
+            "private services",
             "local/README.md",
             "Tibia74-Local.exe",
             "SHA-256",
@@ -43,13 +43,13 @@ class PublicReadmeTests(unittest.TestCase):
         for link_or_phrase in required:
             with self.subTest(link_or_phrase=link_or_phrase):
                 self.assertIn(link_or_phrase, readme)
-        self.assertNotIn("cliente oficial assinado", readme)
+        self.assertNotIn("signed official client", readme)
 
     def test_readme_launcher_version_matches_release_manifest(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         manifest = json.loads((ROOT / "site/client-release.json").read_text(encoding="utf-8"))
-        match = re.search(r"versão atual: \*\*v(\d+)\*\*", readme)
-        self.assertIsNotNone(match, "README precisa citar a versão atual do launcher")
+        match = re.search(r"current version: \*\*v(\d+)\*\*", readme)
+        self.assertIsNotNone(match, "README must name the current launcher version")
         self.assertEqual(int(match.group(1)), int(manifest["version"]))
 
     def test_repository_has_license_and_changelog(self):

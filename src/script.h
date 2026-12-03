@@ -147,17 +147,6 @@ public:
 
 	void nextToken();
 
-	std::string readIdentifier()
-	{
-		nextToken();
-		if (this->Token != IDENTIFIER)
-			error("identifier expected");
-		if (this->Token != IDENTIFIER)
-			error("identifier expected");
-		String = asLowerCaseString(String);
-		return std::string(this->String);
-	}
-
 	int readNumber()
 	{
 		TOKEN v1; // edx@1

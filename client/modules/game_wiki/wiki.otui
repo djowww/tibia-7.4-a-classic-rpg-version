@@ -103,6 +103,48 @@ WikiItemRow < UIWidget
     color: #CFCFCF
     phantom: true
 
+WikiHouseRow < UIWidget
+  height: 22
+  background-color: alpha
+  focusable: false
+
+  $hover:
+    background-color: #FFFFFF14
+
+  $on:
+    background-color: #606060
+
+  UIWidget
+    id: marker
+    size: 11 11
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    phantom: true
+
+  Label
+    id: info
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    width: 80
+    text-align: right
+    color: #929292
+    phantom: true
+
+  Label
+    id: name
+    anchors.left: marker.right
+    anchors.right: info.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 8
+    color: #CFCFCF
+    phantom: true
+
+WikiHouseMarker < UIWidget
+  size: 11 11
+  focusable: false
+
 WikiLine < UIWidget
   height: 16
 
@@ -407,6 +449,14 @@ MainWindow
     margin-left: 4
     text: Hunting Guide
     @onClick: modules.game_wiki.setTab('hunting')
+
+  WikiTab
+    id: tab_houses
+    anchors.top: parent.top
+    anchors.left: prev.right
+    margin-left: 4
+    text: Houses
+    @onClick: modules.game_wiki.setTab('houses')
 
   Label
     id: xpBonus
@@ -1055,3 +1105,181 @@ MainWindow
         color: #929292
         visible: false
         phantom: true
+
+  Panel
+    id: housesPanel
+    anchors.fill: bestiaryPanel
+    visible: false
+
+    TextEdit
+      id: houseSearch
+      anchors.top: parent.top
+      anchors.left: parent.left
+      width: 250
+      height: 20
+      placeholder: Search house...
+
+    ComboBox
+      id: houseTown
+      anchors.top: houseSearch.bottom
+      anchors.left: parent.left
+      margin-top: 4
+      width: 250
+
+    WikiChoice
+      id: houseFilter_all
+      anchors.top: houseTown.bottom
+      anchors.left: parent.left
+      margin-top: 4
+      width: 60
+      text: All
+      on: true
+      @onClick: modules.game_wiki.setHouseFilter('all')
+
+    WikiChoice
+      id: houseFilter_free
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 4
+      width: 60
+      text: Free
+      tooltip: Houses you can buy now.
+      @onClick: modules.game_wiki.setHouseFilter('free')
+
+    WikiChoice
+      id: houseFilter_owned
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 4
+      width: 60
+      text: Owned
+      @onClick: modules.game_wiki.setHouseFilter('owned')
+
+    WikiChoice
+      id: houseFilter_guildhall
+      anchors.top: prev.top
+      anchors.left: prev.right
+      margin-left: 4
+      width: 58
+      text: Guild
+      tooltip: Guildhalls only.
+      @onClick: modules.game_wiki.setHouseFilter('guildhall')
+
+    WikiInset
+      id: houseListFrame
+      anchors.top: houseFilter_all.bottom
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      margin-top: 4
+      width: 250
+
+      ScrollablePanel
+        id: houseList
+        anchors.fill: parent
+        margin: 1 14 1 1
+        vertical-scrollbar: houseScroll
+        layout:
+          type: verticalBox
+
+      VerticalScrollBar
+        id: houseScroll
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+        margin: 1
+        pixels-scroll: true
+        step: 22
+
+      Label
+        id: houseEmpty
+        anchors.fill: houseList
+        text-wrap: true
+        text-align: center
+        color: #929292
+        visible: false
+        phantom: true
+
+    FlatPanel
+      id: houseDetail
+      anchors.top: parent.top
+      anchors.left: houseListFrame.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-left: 8
+      padding: 10
+
+      WikiInset
+        id: houseMapFrame
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 152
+
+        UIMinimap
+          id: houseSpotMap
+          anchors.fill: parent
+          margin: 1
+          draggable: true
+          focusable: false
+          autowalk: false
+          color: black
+
+      Label
+        id: houseName
+        anchors.top: houseMapFrame.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 8
+        height: 16
+        text-align: center
+        color: #FFFFFF
+
+      Label
+        id: housePlace
+        anchors.top: houseName.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 2
+        height: 14
+        text-align: center
+        color: #929292
+
+      Panel
+        id: houseLines
+        anchors.top: housePlace.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 10
+        height: 16
+        layout:
+          type: verticalBox
+
+      Label
+        id: houseHint
+        anchors.top: houseLines.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        margin-top: 10
+        height: 44
+        text-wrap: true
+        text-align: topLeft
+        color: #8FE08F
+
+      Button
+        id: houseMap
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        width: 110
+        text: Show on map
+        tooltip: Mark the entrance on your minimap.
+        @onClick: modules.game_wiki.showHouseOnMap()
+
+      Button
+        id: houseOpen
+        anchors.bottom: parent.bottom
+        anchors.left: houseMap.right
+        margin-left: 6
+        width: 140
+        text: Open Houses window
+        tooltip: The houses of this city on a map.
+        @onClick: modules.game_wiki.openHouseWindow()

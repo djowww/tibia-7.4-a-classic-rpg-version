@@ -1,0 +1,151 @@
+CampReportBar < ProgressBar
+  height: 8
+  background-color: #00C000
+
+MainWindow
+  id: campReportWindow
+  text: Training Report
+  size: 280 228
+  @onEscape: modules.game_camptraining.closeReport()
+  @onEnter: modules.game_camptraining.closeReport()
+
+  Item
+    id: clock
+    anchors.top: parent.top
+    anchors.left: parent.left
+    size: 34 34
+    virtual: true
+    phantom: true
+
+  Label
+    id: trainedLabel
+    anchors.top: parent.top
+    anchors.left: clock.right
+    margin-left: 8
+    margin-top: 2
+    text: Time trained
+    text-auto-resize: true
+    color: #C0C0C0
+
+  Label
+    id: trainedValue
+    anchors.top: trainedLabel.top
+    anchors.right: parent.right
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #FFFFFF
+
+  Label
+    id: reserveLabel
+    anchors.top: trainedLabel.bottom
+    anchors.left: trainedLabel.left
+    margin-top: 2
+    text: Reserve left
+    text-auto-resize: true
+    color: #C0C0C0
+
+  Label
+    id: reserveValue
+    anchors.top: reserveLabel.top
+    anchors.right: parent.right
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #FF9A3C
+
+  HorizontalSeparator
+    id: separator
+    anchors.top: clock.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+
+  Item
+    id: skillIcon
+    anchors.top: separator.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    size: 34 34
+    virtual: true
+    phantom: true
+
+  Label
+    id: skillName
+    anchors.top: skillIcon.top
+    anchors.left: skillIcon.right
+    margin-left: 8
+    text-auto-resize: true
+    color: #C0C0C0
+
+  Label
+    id: skillLevels
+    anchors.top: skillIcon.top
+    anchors.right: parent.right
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #5FDC5F
+
+  CampReportBar
+    id: skillBar
+    anchors.top: skillName.bottom
+    anchors.left: skillName.left
+    anchors.right: parent.right
+    margin-top: 4
+
+  Label
+    id: skillGain
+    anchors.top: skillBar.bottom
+    anchors.left: skillName.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 14
+    color: #5FDC5F
+
+  Item
+    id: shieldIcon
+    anchors.top: skillIcon.bottom
+    anchors.left: parent.left
+    margin-top: 18
+    size: 34 34
+    virtual: true
+    phantom: true
+
+  Label
+    id: shieldName
+    anchors.top: shieldIcon.top
+    anchors.left: shieldIcon.right
+    margin-left: 8
+    text: Shielding
+    text-auto-resize: true
+    color: #C0C0C0
+
+  Label
+    id: shieldLevels
+    anchors.top: shieldIcon.top
+    anchors.right: parent.right
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #5FDC5F
+
+  CampReportBar
+    id: shieldBar
+    anchors.top: shieldName.bottom
+    anchors.left: shieldName.left
+    anchors.right: parent.right
+    margin-top: 4
+
+  Label
+    id: shieldGain
+    anchors.top: shieldBar.bottom
+    anchors.left: shieldName.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 14
+    color: #5FDC5F
+
+  Button
+    id: okButton
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    width: 60
+    text: Ok
+    @onClick: modules.game_camptraining.closeReport()

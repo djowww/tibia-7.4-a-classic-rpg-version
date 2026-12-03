@@ -1,0 +1,10 @@
+Module
+  name: client_window
+  description: Borderless fullscreen controls (minimize, windowed mode, exit) and the Antigas_window.exe helper
+  author: Antigas
+  sandboxed: false
+  autoload: true
+  autoload-priority: 1000
+  scripts: [ window ]
+  @onLoad: WindowControls.init()
+  @onUnload: WindowControls.terminate()

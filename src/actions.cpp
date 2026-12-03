@@ -187,6 +187,17 @@ ReturnValue Actions::canUse(const Player* player, const Position& pos, const Ite
 	return RETURNVALUE_NOERROR;
 }
 
+bool Actions::allowsFarUse(const Item* item)
+{
+	// only placed objects with an action id, never runes or carried items
+	if (!item->hasAttribute(ITEM_ATTRIBUTE_ACTIONID)) {
+		return false;
+	}
+
+	Action* action = getAction(item);
+	return action && action->getAllowFarUse();
+}
+
 ReturnValue Actions::canUseFar(const Creature* creature, const Position& toPos, bool checkLineOfSight, bool checkFloor)
 {
 	if (toPos.x == 0xFFFF) {

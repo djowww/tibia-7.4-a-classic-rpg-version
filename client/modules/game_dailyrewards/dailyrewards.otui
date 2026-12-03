@@ -1,0 +1,179 @@
+DailySealItem < UIItem
+  size: 34 34
+  padding: 1
+  image-source: /images/ui/item
+  virtual: true
+
+  Label
+    id: amount
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    margin-right: 2
+    font: verdana-11px-rounded
+    color: #C0C0C0
+    text-auto-resize: true
+    phantom: true
+
+DailySealRow < FlatPanel
+  size: 544 64
+
+  UIWidget
+    id: medal
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 10
+    size: 26 36
+    image-source: /images/dailyrewards/medals
+    image-clip: 0 0 26 36
+    image-smooth: false
+    phantom: true
+
+  Label
+    id: name
+    anchors.top: parent.top
+    anchors.left: medal.right
+    margin-top: 7
+    margin-left: 14
+    text-auto-resize: true
+    color: #FFFFFF
+
+  Label
+    id: task
+    anchors.top: name.bottom
+    anchors.left: name.left
+    margin-top: 2
+    text-auto-resize: true
+    color: #8A8A84
+
+  UIProgressBar
+    id: bar
+    anchors.top: task.bottom
+    anchors.left: name.left
+    margin-top: 5
+    size: 190 8
+    background-color: #B08A30
+    border: 1 #1c1d1b
+    background-border: 1
+
+  Label
+    id: value
+    anchors.verticalCenter: bar.verticalCenter
+    anchors.left: bar.right
+    margin-left: 8
+    text-auto-resize: true
+    color: #C0C0C0
+
+  DailySealItem
+    id: item1
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 350
+
+  DailySealItem
+    id: item2
+    anchors.left: item1.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+
+  Button
+    id: action
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 10
+    size: 86 22
+    text: Claim
+
+DailyWeekPip < UIWidget
+  size: 10 10
+  border: 1 #4A4A4A
+  background-color: #0D0D0D
+
+MainWindow
+  id: dailyRewardsWindow
+  text: Daily rewards
+  size: 576 338
+  @onEscape: modules.game_dailyrewards.hide()
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    text: Seals of today
+    text-auto-resize: true
+    color: #FFFFFF
+
+  Label
+    id: range
+    anchors.top: parent.top
+    anchors.right: parent.right
+    text-auto-resize: true
+    color: #DDD8C6
+
+  DailySealRow
+    id: seal1
+    anchors.top: title.bottom
+    anchors.left: parent.left
+    margin-top: 8
+
+  DailySealRow
+    id: seal2
+    anchors.top: seal1.bottom
+    anchors.left: parent.left
+    margin-top: 6
+
+  DailySealRow
+    id: seal3
+    anchors.top: seal2.bottom
+    anchors.left: parent.left
+    margin-top: 6
+
+  Label
+    id: weekLabel
+    anchors.top: seal3.bottom
+    anchors.left: parent.left
+    margin-top: 12
+    text: Weekly chest
+    text-auto-resize: true
+    color: #FFFFFF
+
+  Panel
+    id: pips
+    anchors.verticalCenter: weekLabel.verticalCenter
+    anchors.left: weekLabel.right
+    margin-left: 10
+    size: 98 10
+    layout:
+      type: horizontalBox
+      spacing: 4
+
+  UIItem
+    id: chest
+    anchors.verticalCenter: weekLabel.verticalCenter
+    anchors.left: pips.right
+    margin-left: 4
+    size: 32 32
+    virtual: true
+
+  Label
+    id: weekText
+    anchors.verticalCenter: weekLabel.verticalCenter
+    anchors.left: chest.right
+    margin-left: 6
+    text-auto-resize: true
+    color: #8A8A84
+
+  Label
+    id: timer
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+    margin-bottom: 4
+    text-auto-resize: true
+    color: #DDD8C6
+
+  Button
+    id: closeButton
+    anchors.bottom: parent.bottom
+    anchors.right: parent.right
+    size: 70 22
+    text: Close
+    @onClick: modules.game_dailyrewards.hide()
