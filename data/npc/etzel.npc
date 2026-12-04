@@ -30,7 +30,6 @@ VANISH,!                    -> "Take care out there, young one. <cough>"
 "responsibility" -> *
 "vocation"       -> "Being sorcerer is belonging to a vocation of great arcane power and responsibility."
 
-
 "rune"                 -> "Sorry, I don't sell these anymore. <cough> I'm old and have to focus on more important things. Please ask my brother Sigurd next door. <cough>"
 "life","fluid"         -> *
 "mana","fluid"         -> *
@@ -93,7 +92,6 @@ Sorcerer,"energy","wall"         -> String="Energy Wall", Price=2500, "Do you wa
 Sorcerer,"energy","wave"         -> String="Energy Wave", Price=2500, "Do you want to buy the spell 'Energy Wave' for %P gold?", Topic=3
 Sorcerer,"sudden","death"        -> String="Sudden Death", Price=3000, "Do you want to buy the spell 'Sudden Death' for %P gold?", Topic=3
 
-
 Topic=2,"8$"  -> "For level 8 I have 'Find Person' and 'Light'.", Topic=2
 Topic=2,"9$"  -> "For level 9 I have 'Light Healing'.", Topic=2
 Topic=2,"10$" -> "For level 10 I have 'Antidote'.", Topic=2
@@ -117,32 +115,18 @@ Topic=2,"45$" -> "For level 45 I have 'Sudden Death'.", Topic=2
 
 Topic=2       -> "Hmm, I have no spells for this level, but for many levels from 8 to 45.", Topic=2
 
-
 Topic=3,"yes",SpellKnown(String)=1        -> "<cough> Come on, young one, you already know this spell."
 Topic=3,"yes",Level<SpellLevel(String)    -> Amount=SpellLevel(String), "You have to be level %A to learn this spell."
 Topic=3,"yes",CountMoney<Price            -> "You need some more money."
 Topic=3,"yes"                             -> "IT BE! <cough> <cough> Now look into your spellbook for the words of this spell.", DeleteMoney, EffectOpp(13), TeachSpell(String)
 Topic=3                                   -> "As you wish."
 
-Topic=4,"yes",CountMoney>=Price -> "Here, young one.", DeleteMoney, Create(Type)
-Topic=4,"yes"                   -> "Not enough money."
-Topic=4                         -> "As you wish."
-
 "deposit" -> "I will pay you 5 gold for every empty vial. Ok?", Data=0, Topic=7
 "vial"    -> *
 "flask"   -> *
 
-Topic=6,"yes",CountMoney>=Price -> "Here you are.", DeleteMoney, Create(Type)
-Topic=6,"yes"                   -> "Come back, when you have enough money."
-Topic=6                         -> "Hmm, but next time."
-
-Topic=5,"yes",CountMoney>=Price -> "Here you are. There is a deposit of 5 gold on the vial.", DeleteMoney, Create(Type)
-Topic=5,"yes"                   -> "Come back, when you have enough money."
-Topic=5                         -> "Hmm, but next time."
-
 Topic=7,"yes",Count(2874)>0 -> Amount=Count(2874), Price=Amount*5, "Here you are ... %P gold.", Delete(2874), CreateMoney
 Topic=7,"yes"               -> "You don't have any empty vials."
 Topic=7                     -> "Hmm, but please keep Tibia litter free."
-
 
 }

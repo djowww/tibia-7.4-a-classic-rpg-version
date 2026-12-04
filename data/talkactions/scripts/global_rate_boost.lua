@@ -1,9 +1,5 @@
-local config = {
-    ['exp'] = {skillKey = 17585, timeKey = 17589},
-    ['skill'] = {skillKey = 17586, timeKey = 17590},
-    ['magic'] = {skillKey = 17587, timeKey = 17591}
-}
-
+-- /globalboost exp|skill|magic, percent, hours (GOD). The boost itself is applied
+-- in data/events/scripts/player.lua through data/lib/custom/globalBoost.lua.
 function onSay(player, words, param)
     if not player:getGroup():getAccess() then
         return true
@@ -18,30 +14,31 @@ function onSay(player, words, param)
         player:sendCancelMessage("Insufficient parameters [(exp,skill,magic),percentage,hours].")
         return false
     end
-    
-    local skillName = split[1]
+
+    local skillName = split[1]:trim():lower()
     local percentage = tonumber(split[2])
     local hours = tonumber(split[3])
-    
-    local globalStorage = config[skillName]
-    if not globalStorage then
+
+    if not GlobalBoost.KINDS[skillName] then
         player:sendCancelMessage("Skill name value must be one of the following: exp, skill, magic.")
         return false
     end
 
-    if percentage <= 0 then
-        player:sendCancelMessage("Percentage value must be higher than 0. For example, 50% means 1.5x higher rate.")
+    if not percentage or percentage <= 0 or percentage > GlobalBoost.MAX_PERCENT or percentage % 1 ~= 0 then
+        player:sendCancelMessage("Percentage must be a whole number from 1 to " .. GlobalBoost.MAX_PERCENT .. ". For example, 50 means 1.5x the normal rate.")
         return false
     end
-    
-    if hours <= 0 then
-        player:sendCancelMessage("Hours value must be higher than 0.")
+
+    if not hours or hours <= 0 or hours > GlobalBoost.MAX_HOURS then
+        player:sendCancelMessage("Hours must be higher than 0 and at most " .. GlobalBoost.MAX_HOURS .. ".")
         return false
     end
-    
-    setGlobalStorageValue(globalStorage.skillKey, percentage)
-    setGlobalStorageValue(globalStorage.timeKey, os.time() + hours * 60 * 60)
-    broadcastMessage(player:getName() .. " have activated the global " .. percentage .. "% " .. skillName .. " rate boost for next " .. hours .. " " .. (hours == 1 and "hour" or "hours") .. ".", MESSAGE_STATUS_WARNING)
-    
+
+    if not GlobalBoost.set(skillName, percentage, os.time() + math.floor(hours * 60 * 60)) then
+        player:sendCancelMessage("Could not store the boost. Please try again later.")
+        return false
+    end
+    broadcastMessage(player:getName() .. " has activated a global +" .. percentage .. "% " .. skillName .. " rate boost for the next " .. hours .. " " .. (hours == 1 and "hour" or "hours") .. ".", MESSAGE_STATUS_WARNING)
+
     return false
 end

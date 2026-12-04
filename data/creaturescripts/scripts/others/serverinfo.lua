@@ -6,7 +6,7 @@ function onLogin(cid)
 
 	if player:getStorageValue(7895412) ~= 1 then
 		player:setStorageValue(7895412, 1)
-		player:popupFYI("Seja bem-vindo ao Das Antigas...")
+		player:popupFYI("Welcome to Antigas 7.4!")
 	end
 	return true
 end

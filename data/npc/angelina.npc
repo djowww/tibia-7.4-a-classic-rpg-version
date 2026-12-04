@@ -62,6 +62,7 @@ VANISH,!           -> "May the gods bless you."
 "escape"      -> *
 "out"         -> *
 "door"        -> *
+Topic=1,"yes",PZBlock,! -> "First get rid of those blood stains! The teleport would not carry you like this.", Idle
 Topic=1,"yes" -> "So be it!", Idle, EffectOpp(11), Teleport(32626,32402,10), EffectOpp(11)
 Topic=1       -> "As you wish."
 

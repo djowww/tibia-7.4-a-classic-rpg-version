@@ -42,7 +42,15 @@ function onUse(player, item, fromPosition, target, toPosition)
         end
 
         if thing:isCreature() then
-            thing:teleportTo(target:getPosition():moveRel(0, 1, 0), false)
+            -- teleportTo ignores walls, other creatures, houses and protection
+            -- zones, so the tile in front of the hole must accept the creature.
+            local destination = target:getPosition():moveRel(0, 1, 0)
+            local destinationTile = Tile(destination)
+            if not destinationTile or destinationTile:queryAdd(thing) ~= RETURNVALUE_NOERROR then
+                player:sendCancelMessage(RETURNVALUE_NOTENOUGHROOM)
+                return true
+            end
+            thing:teleportTo(destination, false)
             return true
         end
         if thing:isItem() and thing:getType():isMovable() then

@@ -1,7 +1,7 @@
 local denied = 0
 local player = {
   sendCancelMessage = function(_, text)
-    assert(text == 'O canal Loot e somente para leitura.')
+    assert(text == 'The Loot channel is read-only.')
     denied = denied + 1
   end
 }

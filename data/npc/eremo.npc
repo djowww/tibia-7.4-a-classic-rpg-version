@@ -71,6 +71,7 @@ Topic=1,"yes",CountMoney<Price            -> "Oh. You do not have enough money."
 Topic=1,"yes"                             -> "Here you are. Look in your spellbook for the pronounciation of this spell.", DeleteMoney, EffectOpp(13), TeachSpell(String)
 Topic=1                                   -> "Fine. Do as you please."
 
+Topic=2,"yes",PZBlock,! -> "First get rid of those blood stains!", Idle
 Topic=2,"yes" -> "Here you go!", Idle, EffectOpp(11), Teleport(33288,31956,7), EffectOpp(11)
 Topic=2       -> "Maybe later."
 

@@ -311,26 +311,45 @@ bool IOMapSerialize::saveHouseInfo()
 		return false;
 	}
 
+	// One INSERT ... ON DUPLICATE KEY UPDATE per batch of houses instead of a
+	// SELECT plus an UPDATE/INSERT per house: the periodic autosave calls this
+	// on the dispatcher, and ~1,700 single queries froze the game for ~0.3 s.
+	// Columns not listed (bids) keep their value on update, as before.
+	static const std::string houseInsert = "INSERT INTO `houses` (`id`, `owner`, `paid`, `warnings`, `name`, `town_id`, `rent`, `size`, `beds`) VALUES ";
+	static const std::string houseUpdate = " ON DUPLICATE KEY UPDATE `owner` = VALUES(`owner`), `paid` = VALUES(`paid`), `warnings` = VALUES(`warnings`), `name` = VALUES(`name`), `town_id` = VALUES(`town_id`), `rent` = VALUES(`rent`), `size` = VALUES(`size`), `beds` = VALUES(`beds`)";
+	constexpr size_t HOUSES_PER_QUERY = 200;
+
 	std::ostringstream query;
+	std::string rows;
+	size_t rowCount = 0;
+	const auto flushHouses = [&]() {
+		if (rowCount == 0) {
+			return true;
+		}
+		const bool ok = db->executeQuery(houseInsert + rows + houseUpdate);
+		rows.clear();
+		rowCount = 0;
+		return ok;
+	};
+
 	for (const auto& it : g_game.map.houses.getHouses()) {
 		House* house = it.second;
-		query << "SELECT `id` FROM `houses` WHERE `id` = " << house->getId();
-		DBResult_ptr result = db->storeQuery(query.str());
-		if (result) {
-			std::string escapedHouseName;
-			if (!db->escapeString(house->getName(), escapedHouseName)) return false;
-			query.str(std::string());
-			query << "UPDATE `houses` SET `owner` = " << house->getOwner() << ", `paid` = " << house->getPaidUntil() << ", `warnings` = " << house->getPayRentWarnings() << ", `name` = " << escapedHouseName << ", `town_id` = " << house->getTownId() << ", `rent` = " << house->getRent() << ", `size` = " << house->getTiles().size() << ", `beds` = " << house->getBedCount() << " WHERE `id` = " << house->getId();
-		} else {
-			std::string escapedHouseName;
-			if (!db->escapeString(house->getName(), escapedHouseName)) return false;
-			query.str(std::string());
-			query << "INSERT INTO `houses` (`id`, `owner`, `paid`, `warnings`, `name`, `town_id`, `rent`, `size`, `beds`) VALUES (" << house->getId() << ',' << house->getOwner() << ',' << house->getPaidUntil() << ',' << house->getPayRentWarnings() << ',' << escapedHouseName << ',' << house->getTownId() << ',' << house->getRent() << ',' << house->getTiles().size() << ',' << house->getBedCount() << ')';
-		}
-
-		db->executeQuery(query.str());
+		std::string escapedHouseName;
+		if (!db->escapeString(house->getName(), escapedHouseName)) return false;
 		query.str(std::string());
+		query << '(' << house->getId() << ',' << house->getOwner() << ',' << house->getPaidUntil() << ',' << house->getPayRentWarnings() << ',' << escapedHouseName << ',' << house->getTownId() << ',' << house->getRent() << ',' << house->getTiles().size() << ',' << house->getBedCount() << ')';
+		if (rowCount > 0) {
+			rows.push_back(',');
+		}
+		rows += query.str();
+		if (++rowCount >= HOUSES_PER_QUERY && !flushHouses()) {
+			return false;
+		}
 	}
+	if (!flushHouses()) {
+		return false;
+	}
+	query.str(std::string());
 
 	DBInsert stmt("INSERT INTO `house_lists` (`house_id` , `listid` , `list`) VALUES ");
 

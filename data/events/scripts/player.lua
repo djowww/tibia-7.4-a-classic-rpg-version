@@ -118,9 +118,6 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 	return true
 end
 
-function Player:onItemMoved(item, count, fromPosition, toPosition, fromCylinder, toCylinder)
-end
-
 function Player:onMoveCreature(creature, fromPosition, toPosition)
 	if creature and creature:getId() == self:getId() then
 		local position = self:getPosition()
@@ -175,10 +172,6 @@ function Player:onTurn(direction)
     return true
 end
 
-function Player:onTradeAccept(target, item, targetItem)
-	return true
-end
-
 local soulCondition = Condition(CONDITION_SOUL, CONDITIONID_DEFAULT)
 soulCondition:setTicks(4 * 60 * 1000)
 soulCondition:setParameter(CONDITION_PARAM_SOULGAIN, 1)
@@ -199,14 +192,11 @@ function Player:onGainExperience(source, exp, rawExp)
  if source and not source:isPlayer() then
   exp = self:applyHuntRules(exp, source)
   exp = exp + self:applyOnlineStayBonus(exp, ONLINE_STAY_BONUS_XP_REMAINDER_STORAGE) + self:applyBestiaryExperienceBonus(exp)
+   + (GlobalBoost and GlobalBoost.extra("exp", exp) or 0)
   if DailyRewards then DailyRewards.onGainExperience(self, exp) end
  end
  self:addAnalyzerExp(exp, math.max(0, getExpForLevel(self:getLevel() + 1) - self:getExperience() - exp))
  return exp
-end
-
-function Player:onLoseExperience(exp)
-	return exp
 end
 
 function Player:onGainSkillTries(skill, tries)
@@ -214,13 +204,8 @@ function Player:onGainSkillTries(skill, tries)
  if CampTraining and CampTraining.blocksSkillGain(self, skill) then
   return 0
  end
- -- The online bonus also applies to skill and magic level training.
- return tries + self:applyOnlineStayBonus(tries, ONLINE_STAY_BONUS_SKILL_REMAINDER_BASE + skill)
-end
-
-function Player:onUseItem(item, target)
-    -- Disabled in events.xml (it only returned true); enable it there before
-    -- adding permission checks here. Never use it to count clicks.
-    return true
+ -- The online bonus and a /globalboost also apply to skill and magic level training.
+ local boost = GlobalBoost and GlobalBoost.extra(skill == SKILL_MAGLEVEL and "magic" or "skill", tries) or 0
+ return tries + self:applyOnlineStayBonus(tries, ONLINE_STAY_BONUS_SKILL_REMAINDER_BASE + skill) + boost
 end
 

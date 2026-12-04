@@ -50,6 +50,10 @@ function onSay(player, words, param)
 	local count = 1
 	if split[3] ~= nil then
 		count = tonumber(split[3])
+		if not count or count < 1 or count > 100 then
+			player:sendCancelMessage("The count must be a number from 1 to 100.")
+			return false
+		end
 	end
 
 	local ch = split[2]:sub(1, 1)

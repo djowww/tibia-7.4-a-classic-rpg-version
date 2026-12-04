@@ -63,7 +63,6 @@ VANISH,!                   -> "Good bye."
 "water","hose" -> Type=2901, Data=1,   Amount=1, Price=10, "Do you wanna buy a water hose for %P gold?", Topic=1
 "oil"          -> Type=2874, Data=7,   Amount=1, Price=20, "Do you wanna buy oil for %P gold?", Topic=2
 
-
 %1,1<%1,"torch"        -> Type=2920, Amount=%1,  Price=2*%1,    "Do you wanna buy %A torches for %P gold?", Topic=1
 %1,1<%1,"candelabr"    -> Type=2911, Amount=%1,  Price=8*%1,    "Do you wanna buy %A candelabra for %P gold?", Topic=1
 %1,1<%1,"candlestick"  -> Type=2917, Amount=%1,  Price=2*%1,    "Do you want to buy %A candlesticks for %P gold?", Topic=1
@@ -90,7 +89,6 @@ VANISH,!                   -> "Good bye."
 %1,"worms" -> "This item or service is no longer available.", Topic=0
 %1,"six","pack" -> *
 
-
 "deposit" -> "I will give you 5 gold for every empty vial. Ok?", Data=0, Topic=4
 "vial"    -> *
 "flask"   -> *
@@ -102,10 +100,6 @@ Topic=1                         -> "Then not."
 Topic=2,"yes",CountMoney>=Price -> "Ok, take it. There is a deposit of 5 gold on the vial.", DeleteMoney, Create(Type)
 Topic=2,"yes"                   -> "Nice joke, pauper!"
 Topic=2                         -> "Then not."
-
-Topic=3,"yes",Count(Type)>=Amount -> "Ok. Here's your money.", Delete(Type), CreateMoney
-Topic=3,"yes"                             -> "Sorry, you are not having one."
-Topic=3                                   -> "Maybe next time."
 
 Topic=4,"yes",Count(2874)>0 -> Amount=Count(2874), Price=Amount*5, "Here you are ... %P gold.", Delete(2874), CreateMoney
 Topic=4,"yes"               -> "You don't have any empty vials."

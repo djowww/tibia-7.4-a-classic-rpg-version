@@ -26,7 +26,6 @@
 	<monster name="blue butterfly" file="butterflyblue.xml" />
 	<monster name="purple butterfly" file="butterflypurple.xml" />
 	<monster name="red butterfly" file="butterflyred.xml" />
-	<monster name="yellow butterfly" file="butterflyyellow.xml" />
 	<monster name="carniphila" file="carniphila.xml" />
 	<monster name="cave rat" file="caverat.xml" />
 	<monster name="centipede" file="centipede.xml" />
@@ -34,7 +33,6 @@
 	<monster name="cobra" file="cobra.xml" />
 	<monster name="crab" file="crab.xml" />
 	<monster name="crocodile" file="crocodile.xml" />
-	<monster name="crystal spider" file="crystal_spider.xml" />
 	<monster name="crypt shambler" file="cryptshambler.xml" />
 	<monster name="cyclops" file="cyclops.xml" />
 	<monster name="cyclops smith" file="cyclops_smith.xml" />
@@ -49,7 +47,6 @@
 	<monster name="dog" file="dog.xml" />
 	<monster name="dragon" file="dragon.xml" />
 	<monster name="dragon lord" file="dragonlord.xml" />
-	<monster name="dromedary" file="dromedary.xml" />
 	<monster name="dwarf" file="dwarf.xml" />
 	<monster name="dwarf geomancer" file="dwarfgeomancer.xml" />
 	<monster name="dwarf guard" file="dwarfguard.xml" />
@@ -64,7 +61,6 @@
 	<monster name="elf arcanist" file="elfarcanist.xml" />
 	<monster name="elf scout" file="elfscout.xml" />
 	<monster name="the evil eye" file="evileye.xml" />
-	<monster name="frost dragon" file="frost_dragon.xml" />
 	<monster name="fernfang" file="fernfang.xml" />
 	<monster name="ferumbras" file="ferumbras.xml" />
 	<monster name="fire devil" file="firedevil.xml" />
@@ -156,7 +152,6 @@
 	<monster name="slime2" file="slime2.xml" />
 	<monster name="larva2" file="larva2.xml" />
 	<monster name="skeleton2" file="skeleton2.xml" />
-	<monster name="poisonspider2" file="poisonspider2.xml" />
 	<monster name="smuggler" file="smuggler.xml" />
 	<monster name="snake" file="snake.xml" />
 	<monster name="spider" file="spider.xml" />
@@ -173,7 +168,6 @@
 	<monster name="warlock" file="warlock.xml" />
 	<monster name="war wolf" file="warwolf.xml" />
 	<monster name="wasp" file="wasp.xml" />
-	<monster name="wailing widow" file="wailingwidow.xml" />
 	<monster name="wild warrior" file="wildwarrior.xml" />
 	<monster name="winter wolf" file="winterwolf.xml" />
 	<monster name="target dummy" file="targetdummy.xml" />

@@ -286,7 +286,6 @@
 	<movevent event="AddItem" movementid="169" tileitem="1" script="main/169.lua" />
 	<movevent event="StepIn" movementid="170" script="custom/teleport.lua" />
 	<movevent event="AddItem" movementid="170" tileitem="1" script="custom/teleport.lua" />
-	<movevent event="StepIn" movementid="171" script="main/171.lua" />
 	<movevent event="StepIn" movementid="173" script="custom/teleport.lua" />
 	<movevent event="StepIn" movementid="174" script="custom/teleport.lua" />
 	<movevent event="StepIn" movementid="175" script="custom/teleport.lua" />

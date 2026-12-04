@@ -17,7 +17,7 @@ local function player(guid)
     storage = {}, sent = {}, messages = {},
     isPlayer = function() return true end,
     getGuid = function() return guid end,
-    getStorageValue = function(self, key) return self.storage[key] or -1 end,
+    getStorageValue = function(self, key) return self.storage[key] or 0 end, -- engine default (src/luascript.cpp)
     setStorageValue = function(self, key, value) self.storage[key] = value end,
     sendTextMessage = function(self, messageType, value)
       assert(messageType == MESSAGE_EVENT_ADVANCE)
@@ -40,9 +40,11 @@ local first, second = player(1), player(2)
 local key = AntigasBestiary.storageKey('Rat')
 assert(key == AntigasBestiary.storageKey('  RAT  '))
 onKill(first, monster('Rat'))
-assert(first.storage[key] == 1 and second:getStorageValue(key) == -1)
+assert(first.storage[key] == 1 and second:getStorageValue(key) == 0)
 onKill(first, monster('Rat', second))
 assert(first.storage[key] == 1, 'Player summons must not grant progress')
+onKill(first, monster('Rat', monster('Demon')))
+assert(first.storage[key] == 1, 'Summons of monsters must not grant progress')
 for i = 1, 1100 do onKill(first, monster('Rat')) end
 assert(first.storage[key] == 1000 and #first.sent == 1000, 'Counter must stop at the cap')
 assert(first:getStorageValue(AntigasBestiary.COMPLETION_STORAGE) == 1, 'Completing a bestiary must award one bonus stack')
@@ -95,6 +97,11 @@ assert(executedQuery:find('player_storage', 1, true) and executedQuery:find('150
 db.storeQuery = function() error('already migrated character must not query again') end
 local existingCount, migratedAgain = AntigasBestiary.migrateCompletedCount(dbMigrated)
 assert(not migratedAgain and existingCount == 3)
+-- Nothing completed yet: the storage stays 0 and the next login looks again.
+local fresh = player(5)
+db.storeQuery = function() return {completed = 0} end
+local freshCount, freshMigrated = AntigasBestiary.migrateCompletedCount(fresh)
+assert(freshCount == 0 and not freshMigrated and fresh.storage[AntigasBestiary.COMPLETION_STORAGE] == nil)
 
 request.monsters = {}
 for i = 1, 201 do request.monsters[i] = 'rat' end

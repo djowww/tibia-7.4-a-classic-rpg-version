@@ -6,7 +6,7 @@ function onUse(player, item, fromPosition, target, toPosition)
 	elseif item:getId() == 2773 then 
 		item:transform(2772, 1)
 		item:decay()
-		doRelocate({x = 32824, y = 32228, z = 12},{x = 32824, y = 32228, z = 12})
+		doRelocateAside({x = 32824, y = 32228, z = 12})
 		Game.createItem(1791, 1, {x = 32824, y = 32228, z = 12})
 	end
 	return true

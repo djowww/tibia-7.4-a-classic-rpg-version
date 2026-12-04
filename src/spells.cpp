@@ -1592,21 +1592,15 @@ bool ConjureSpell::conjureItem(Creature* creature) const
             return false;
         }
 
-        Item* newItem = Item::CreateItem(conjureId, conjureCount);
-        if (!newItem) {
-            return false;
-        }
-
         HuntSupplyUse reagent(player, item, false, true);
         Item* ret = g_game.transformItem(item, conjureId, conjureCount);
         if (!ret) {
             player->sendCancelMessage(RETURNVALUE_NOERROR);
             g_game.addMagicEffect(player->getPosition(), CONST_ME_POFF);
-            delete newItem;
             return false;
         }
-        
-        g_game.startDecay(newItem);
+
+        g_game.startDecay(ret);
     }
     else {
         Item* newItem = Item::CreateItem(conjureId, conjureCount);

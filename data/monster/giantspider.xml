@@ -37,7 +37,7 @@
 		<immunity ice="1" />
 	</immunities>
 	<summons maxSummons="2">
-		<summon name="poison spider2" interval="1000" chance="10" max="2" />
+		<summon name="poison spider" interval="1000" chance="10" max="2" />
 	</summons>
 	<loot>
 		<!-- spider silk -->

@@ -40,10 +40,6 @@ VANISH,!                 -> "Leave me, I am used to it anyways..."
 "ancient","amulet"             -> Type=3025, Amount=1, Price=200, "Do you want to sell an ancient amulet for %P gold?", Topic=1
 "scarab","amulet"              -> Type=3018, Amount=1, Price=200, "Do you want to sell an scarab amulet for %P gold?", Topic=1
 "scarab","shield"              -> Type=3440, Amount=1, Price=2000, "Do you want to sell an scarab shield for %P gold?", Topic=1
-"frozen","shield"              -> Type=5394, Amount=1, Price=29000, "Do you want to sell a frozen shield for %P gold?", Topic=1
-"enhanced","crossbow"          -> Type=5379, Amount=1, Price=24000, "Do you want to sell a enhanced crossbow for %P gold?", Topic=1
-"onyx","flail"          	   -> Type=6407, Amount=1, Price=22000, "Do you want to sell an onyx flail for %P gold?", Topic=1
-"spiked","squelcher"           -> Type=6408, Amount=1, Price=5000, "Do you want to sell an spiked squelcher for %P gold?", Topic=1
 "crystal","ring"               -> Type=3007, Amount=1, Price=250, "Do you want to sell an crystal ring for %P gold?", Topic=1
 "ruby","necklace"              -> Type=3016, Amount=1, Price=2000, "Do you want to sell an ruby necklace for %P gold?", Topic=1
 "behemoth","trophy" -> "This item or service is no longer available.", Topic=0
@@ -65,27 +61,16 @@ VANISH,!                 -> "Leave me, I am used to it anyways..."
 "white","boots" -> "This item or service is no longer available.", Topic=0
 "spartan","legs" -> "This item or service is no longer available.", Topic=0
 "dragon","slayer" -> "This item or service is no longer available.", Topic=0
-"sulphira","mail"           -> Type=5377, Amount=1, Price=35000, "Do you want to sell a selphira scale mail for %P gold?", Topic=1
 "light","sword" -> "This item or service is no longer available.", Topic=0
 "thaian","armor" -> "This item or service is no longer available.", Topic=0
 "thaian","shield" -> "This item or service is no longer available.", Topic=0
 "thaian","legs" -> "This item or service is no longer available.", Topic=0
 "shield","heroes" -> "This item or service is no longer available.", Topic=0
-"swinging","demolisher"        -> Type=5397, Amount=1, Price=16000, "Do you want to sell a swinging demolisher for %P gold?", Topic=1
 "silver","mace"                -> Type=3312, Amount=1, Price=6000, "Do you want to sell a silver mace for %P gold?", Topic=1
-"demonbone","armor"            -> Type=5383, Amount=1, Price=40000, "Do you want to sell a demonbone armor for %P gold?", Topic=1
-"demonbone","helmet"           -> Type=5384, Amount=1, Price=9000, "Do you want to sell a demonbone helmet for %P gold?", Topic=1
-"demonbone","legs"             -> Type=5385, Amount=1, Price=20000, "Do you want to sell a demonbone legs for %P gold?", Topic=1
-"demonbone","boots"            -> Type=5386, Amount=1, Price=8000, "Do you want to sell a demonbone boots for %P gold?", Topic=1
-"flaming","bow"                -> Type=5374, Amount=1, Price=9000, "Do you want to sell a flaming bow for %P gold?", Topic=1
 "daraman","bow" -> "This item or service is no longer available.", Topic=0
-"elven","crossbow"             -> Type=5375, Amount=1, Price=15000, "Do you want to sell a elven crossbow for %P gold?", Topic=1
 "blazing","crossbow" -> "This item or service is no longer available.", Topic=0
-"envenomed","crossbow"         -> Type=5381, Amount=1, Price=35000, "Do you want to sell a envenomed crossbow for %P gold?", Topic=1
 "emerald","bangle"             -> Type=3010, Amount=1, Price=800, "Do you want to sell an emerald bangle for %P gold?", Topic=1
 "daramanian","waraxe"          -> Type=3328, Amount=1, Price=1000, "Do you want to sell a daramanian waraxe for %P gold?", Topic=1
-"skullcracker","armor"         -> Type=6113, Amount=1, Price=18000, "Do you want to sell a skullcracker armor for %P gold?", Topic=1
-"flaming","crossbow"           -> Type=6406, Amount=1, Price=70000, "Do you want to sell a flaming crossbow for %P gold?", Topic=1
 "sunfire","robe" -> "This item or service is no longer available.", Topic=0
 
 "sell",%1,1<%1,"war","axe"             			-> Type=3342, Amount=%1, Price=12000*%1, "Do you want to sell %A war axes for %P gold?", Topic=1
@@ -109,10 +94,6 @@ VANISH,!                 -> "Leave me, I am used to it anyways..."
 "sell",%1,1<%1,"ancient","amulet"               -> Type=3025, Amount=%1, Price=200*%1, "Do you want to sell %A ancient amulets for %P gold?", Topic=1
 "sell",%1,1<%1,"scarab","amulet"                -> Type=3018, Amount=%1, Price=200*%1, "Do you want to sell %A scarab amulets for %P gold?", Topic=1
 "sell",%1,1<%1,"scarab","shield"                -> Type=3440, Amount=%1, Price=2000*%1, "Do you want to sell %A scarab shields for %P gold?", Topic=1
-"sell",%1,1<%1,"frozen","shield"             	-> Type=5394, Amount=%1, Price=29000*%1, "Do you want to sell %A frozen shields for %P gold?", Topic=1
-"sell",%1,1<%1,"enhanced","crossbow"            -> Type=5379, Amount=%1, Price=24000*%1, "Do you want to sell %A enhanced crossbows for %P gold?", Topic=1
-"sell",%1,1<%1,"onyx","flail"            		-> Type=6407, Amount=%1, Price=22000*%1, "Do you want to sell %A onyx flail for %P gold?", Topic=1
-"sell",%1,1<%1,"spiked","squelcher"            	-> Type=6408, Amount=%1, Price=5000*%1, "Do you want to sell %A spiked squelcher for %P gold?", Topic=1
 "sell",%1,1<%1,"crystal","ring"            	    -> Type=3007, Amount=%1, Price=250*%1, "Do you want to sell %A crystal ring for %P gold?", Topic=1
 "sell",%1,1<%1,"ruby","necklace"            	-> Type=3016, Amount=%1, Price=2000*%1, "Do you want to sell %A ruby necklace for %P gold?", Topic=1
 
@@ -133,27 +114,16 @@ VANISH,!                 -> "Leave me, I am used to it anyways..."
 "sell",%1,1<%1,"white","boots" -> "This item or service is no longer available.", Topic=0
 "sell",%1,1<%1,"spartan","legs" -> "This item or service is no longer available.", Topic=0
 "sell",%1,1<%1,"dragon","slayer" -> "This item or service is no longer available.", Topic=0
-"sell",%1,1<%1,"selphira","scale"          -> Type=5377, Amount=%1, Price=35000*%1, "Do you want to sell %A sulphira scale mail for %P gold?", Topic=1
 "sell",%1,1<%1,"light","sword" -> "This item or service is no longer available.", Topic=0
 "sell",%1,1<%1,"thaian","armor" -> "This item or service is no longer available.", Topic=0
 "sell",%1,1<%1,"thaian","legs" -> "This item or service is no longer available.", Topic=0
 "sell",%1,1<%1,"thaian","shield" -> "This item or service is no longer available.", Topic=0
 "sell",%1,1<%1,"shield","heroes" -> "This item or service is no longer available.", Topic=0
-"sell",%1,1<%1,"swinging","demolisher"   -> Type=5397, Amount=%1, Price=16000*%1, "Do you want to sell %A swinging demolisher for %P gold?", Topic=1
 "sell",%1,1<%1,"silver","mace"           -> Type=3312, Amount=%1, Price=6000*%1, "Do you want to sell %A silver mace for %P gold?", Topic=1
-"sell",%1,1<%1,"demonbone","armor"              -> Type=5383, Amount=%1, Price=40000*%1, "Do you want to sell %A demonbone armor for %P gold?", Topic=1
-"sell",%1,1<%1,"demonbone","helmet"             -> Type=5384, Amount=%1, Price=9000*%1, "Do you want to sell %A demonbone helmet for %P gold?", Topic=1
-"sell",%1,1<%1,"demonbone","legs"               -> Type=5385, Amount=%1, Price=20000*%1, "Do you want to sell %A demonbone legs for %P gold?", Topic=1
-"sell",%1,1<%1,"demonbone","boots"              -> Type=5386, Amount=%1, Price=8000*%1, "Do you want to sell %A demonbone boots for %P gold?", Topic=1
-"sell",%1,1<%1,"flaming","bow"           		-> Type=5374, Amount=%1, Price=9000*%1, "Do you want to sell %A flaming bow for %P gold?", Topic=1
 "sell",%1,1<%1,"daraman","bow" -> "This item or service is no longer available.", Topic=0
-"sell",%1,1<%1,"elven","crossbow"          		-> Type=5375, Amount=%1, Price=15000*%1, "Do you want to sell %A elven crossbow for %P gold?", Topic=1
 "sell",%1,1<%1,"blazing","crossbow" -> "This item or service is no longer available.", Topic=0
-"sell",%1,1<%1,"envenomed","crossbow"           -> Type=5381, Amount=%1, Price=35000*%1, "Do you want to sell %A envenomed crossbow for %P gold?", Topic=1
 "sell",%1,1<%1,"emerald","bangle"           	-> Type=3010, Amount=%1, Price=800*%1, "Do you want to sell %A emerald bangle for %P gold?", Topic=1
 "sell",%1,1<%1,"daramanian","waraxe"           	-> Type=3328, Amount=%1, Price=1000*%1, "Do you want to sell %A daramanian waraxe for %P gold?", Topic=1
-"sell",%1,1<%1,"skullcracker","armor"           -> Type=6113, Amount=%1, Price=18000*%1, "Do you want to sell %A skullcracker armor for %P gold?", Topic=1
-"sell",%1,1<%1,"flaming","crossbow"             -> Type=6406, Amount=%1, Price=70000*%1, "Do you want to sell %A flaming crossbow for %P gold?", Topic=1
 "sell",%1,1<%1,"sunfire","robe" -> "This item or service is no longer available.", Topic=0
 
 Topic=1,"yes",Count(Type)>=Amount -> "Here is your money.", Delete(Type), CreateMoney

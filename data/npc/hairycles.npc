@@ -46,7 +46,6 @@ VANISH,!                 -> "Bye, bye."
 "heal$",QuestValue(293)>11,Poison>0  -> "You are poisoned. Me will help you.", Poison(0,0), EffectOpp(14)
 "heal$",QuestValue(293)>11,HP<50     -> "You are looking really bad. Let Hairycles heal wounds.", HP=50, EffectOpp(13)
 
-
 "offers",QuestValue(293)<11          -> "Me nothing have to offer you now. Perhaps ask later, when we know better."
 
 "banana"          -> "Banana is good. Is magic fruit. Banana makes happy. Banana means life. Banana is everything."
@@ -67,19 +66,9 @@ topic=2       -> "Uh?"
 
 "mission",QuestValue(293)=1, QuestValue(294)=1 -> "This item or service is no longer available.", Topic=0
 
-"no", topic=3                                  -> "Strange being you are! Our people need help!", idle
-"yes", topic=3,Count(Type)<Amount     -> "Stupid, you no have the moss me need. Go get it. It's somewhere in dworc lair. If you lost it, they might restocked it meanwhile. If you need to hear background of all again, ask Hairycles for background.",SetQuestValue(294,0)
-
-"yes",Count(Type)>=Amount, topic=3     -> "Ah yes! That's it. Thank you for bringing mighty whisper moss to Hairycles. It will help but still much is to be done. Just ask for other mission if you ready.",Delete(Type) ,SetQuestValue(293,2)
-
 "mission",QuestValue(293)=2                    -> "Whisper moss strong is, but me need liquid that humans have to make it work ...", "Our raiders brought it from human settlement, it's called cough syrup. Go ask healer there for it.",SetQuestValue(293,3)
 
-
 "mission",QuestValue(293)=3 -> "This item or service is no longer available.", Topic=0
-
-"no", topic=4 -> "Please hurry, urgent it is!"
-"yes", topic=4,Count(Type)<Amount -> "No no, not right syrup you have. Go get other, get right health syrup."
-"yes", topic=4,Count(Type)>=Amount -> "You so good! Brought syrup to me! Thank you, will prepare cure now. Just ask for mission if you want help again.",Delete(Type),SetQuestValue(293,4)
 
 "mission",QuestValue(293)=4 -> "Little ape should be healthy soon. Me so happy is. Thank you again! But me suspect we in more trouble than we thought. Will you help us again?", topic=5
 
@@ -89,14 +78,8 @@ topic=2       -> "Uh?"
 "yes", topic=6               -> "Good thing that is! Report about your mission when have scroll.",SetQuestValue(293,5)
 "mission",QuestValue(293)=5 -> "This item or service is no longer available.", Topic=0
 
-"no", topic= 7               -> "That's bad news. If you lost it, only way to get other is to kill holy serpents. But you can't go there so you must ask adventurers who can."
-
 #### Einschub, notwendige Erklärung
 "holy", "serpent"            -> "Ugly beasts that are holy to lizard people. Only found in ancient temple under Banuta. But me can not allow you to go there."
-
-"yes", topic= 7,QuestValue(295)=0,Count(Type)<Amount -> "No! That not scroll me looking for. Silly hairless ape you are. Go to village of lizards and get it there on your own!"
-"yes", topic= 7,QuestValue(295)=1,Count(Type)<Amount -> "Oh, you seem to have lost scroll? That's bad news. If you lost it, only way to get other is to kill holy serpents. But you can't go there so you must ask adventurers who can."
-"yes", topic= 7,QuestValue(295)=1,Count(Type)>=Amount ->"You brought scroll with lizard text? Good! I will see what text tells me! Come back when ready for other mission.",Delete(Type),SetQuestValue(293,6), Idle
 
 "mission",QuestValue(293)=6 -> "Ah yes that scroll. Sadly me not could read it yet. But the holy banana me insight gave! In dreams Hairycles saw where to find solution ...", "Me saw a stone with lizard signs and other signs at once. If you read signs and tell Hairycles, me will know how to read signs ...", "You go east to big desert. In desert there city. East of city under sand hidden tomb is. You will have to dig until you find it, so take shovel ...", "Go down in tomb until come to big level and then go down another. There you find a stone with signs between two huge red stones ...", "Read it and return to me. Are you up to that challenge?", topic=8
 
@@ -109,16 +92,12 @@ topic=2       -> "Uh?"
 "no", topic=9  -> "Me need to see it in your mind, other there is no way to proceed."
 "yes", topic=9 -> EffectOpp(13),"Oh, so clear is all now! Easy it will be to read the signs now! Soon we will know what to do! Thank you again! Ask for mission if you feel ready.",SetQuestValue(293,8), idle
 
-
 "mission",QuestValue(293)=8 -> "So much there is to do for Hairycles to prepare charm that will protect all ape people ...", "You can help more. To create charm of life me need mighty token of life! Best is egg of a regenerating beast as a hydra is ...", "Bring me egg of hydra please. You may fight it in lair of Hydra at little lake south east of our lovely city Banuta! You think you can do?", topic=10
 
 "no", topic=10                -> "Me sad. Me expected better from you!", idle
 "yes", topic=10               -> "You brave hairless ape! Get me hydra egg. If you lose egg, you probably have to fight many, many hydras to get another.",SetQuestValue(293,9)
 
 "mission",QuestValue(293)=9 -> "This item or service is no longer available.", Topic=0
-"no", topic=11 -> "Please hurry. Hairycles not knows when evil lizards strike again."
-"yes", topic=11,Count(Type)<Amount  -> "You not have egg of hydra. Please get one!"
-"yes", topic=11,Count(Type)>=Amount  -> "Ah, the egg! Mighty warrior you be! Thank you. Hairycles will put it at safe place immediately.",Delete(Type),SetQuestValue(293,10), idle
 
 "mission",QuestValue(293)=10 -> "Last ingredient for charm of life is thing to lure magic. Only thing me know like that is mushroom called witches' cap. Me was told it be found in isle called Fibula, where humans live ...", "Hidden under Fibula is a secret dungeon. There you will find witches' cap. Are you willing to go there for good ape people?", topic=12
 
@@ -126,11 +105,7 @@ topic=2       -> "Uh?"
 "yes", topic=12               -> "Long journey it will take, good luck to you.",SetQuestValue(293,11)
 
 "mission",QuestValue(293)=11 -> "This item or service is no longer available.", Topic=0
-"no", topic=18 -> "Please try to find me a witches' cap on Fibula."
-"yes", topic=18,Count(Type)<Amount   -> "Not right mushroom you have. Find me a witches' cap on Fibula!"
-"Yes", topic=18,Count(Type)>=Amount  -> "Incredible, you brought a witches' cap! Now me can prepare mighty charm of life. Yet still other missions will await you, friend.",SetQuestValue(293,12),Delete(Type)
 ####(begrüßung ändert sich nun)
-
 
 "mission",QuestValue(293)=12 -> "Mighty life charm is protecting us now! But my people are still in danger. Danger from within ...", "Some of my people try to mimic lizards to become strong. Like lizards did before, this cult drinks strange fluid that lizards left when fled ...", "Under the city still the underground temple of lizards is. There you find casks with red fluid. Take crowbar and destroy three of them to stop this madness. Are you willing to do that?", topic=13
 
@@ -147,10 +122,6 @@ topic=2       -> "Uh?"
 
 "mission",QuestValue(293)=15,QuestValue(298)=0 -> "Get a hair of holy ape from forbidden land in east. Speak with blind prophet in cave."
 "mission",QuestValue(293)=15,QuestValue(298)=1 -> "This item or service is no longer available.", Topic=0
-
-"no", topic=15                ->  "Go to forbidden land in east to find hair."
-"yes", topic=15,Count(Type)<Amount   -> "You no have hair. You lost it? Go and look again.", SetQuestValue(298,0)
-"yes", topic=15,Count(Type)>=Amount  -> "Incredible! You got a hair of holy Bong! This will raise the spirit of my people. You are truly a friend. But one last mission awaits you.",SetQuestValue(293,16),Delete(Type)
 
 "mission",QuestValue(293)=16 -> "You have proven yourself a friend, me will grant you permission to enter the deepest catacombs under Banuta which we have sealed in the past ...", "Me still can sense the evil presence there. We did not dare to go deeper and fight creatures of evil there ...", "You may go there, fight the evil and find the monument of the serpent god and destroy it with hammer me give to you ...", "Only then my people will be safe. Please tell Hairycles, will you go there?", topic=16
 
@@ -176,10 +147,8 @@ topic=2       -> "Uh?"
 "banana",QuestValue(293)>11    -> Type=3587, Amount=1, Price=2, "You want buy this banana for %P gold?", Topic=81
 %1,1<%1,"banana",QuestValue(293)>11   -> Type=3587, Amount=%1, Price=%1*2, "You want buy %A bananas for %P gold?", Topic=81
 
-
 Topic=81,"yes",CountMoney>=Price -> "Here is what you want.", DeleteMoney, Create(Type)
 Topic=81,"yes"                           -> "Me sorry, you no money."
 Topic=81                                 -> "As you whish, but no better in whole jungle you will find."
-
 
 }

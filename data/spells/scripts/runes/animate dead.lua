@@ -2,7 +2,16 @@ local humanBodies = {
 	4240, 4241, 4247, 4248
 }
 
+-- Same limit as utevo res (Spells summonMonster): at most 2 summons.
+local MAX_SUMMONS = 2
+
 function onCastSpell(creature, variant)
+	if #creature:getSummons() >= MAX_SUMMONS then
+		creature:sendCancelMessage("You cannot summon more creatures.")
+		creature:getPosition():sendMagicEffect(CONST_ME_POFF)
+		return false
+	end
+
 	local position = Variant.getPosition(variant)
 	local tile = Tile(position)
 	if tile then

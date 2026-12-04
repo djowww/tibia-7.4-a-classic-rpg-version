@@ -33,8 +33,9 @@ function onKill(killer, target)
 	if not killer or not killer:isPlayer() or not target or not target:isMonster() then
 		return true
 	end
-	local targetMaster = target:getMaster()
-	if targetMaster and targetMaster:isPlayer() then
+	-- Summons never count, like the task board: not the player's own, nor the
+	-- ones a monster calls (a demon is an endless source of fire elementals).
+	if target:getMaster() then
 		return true
 	end
 

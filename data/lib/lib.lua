@@ -5,10 +5,11 @@ dofile('data/lib/lamp_states.lua')
 -- Compatibility library for our old Lua API
 dofile('data/lib/compat/compat.lua')
 
-dofile('data/lib/modalwindow.lua')
-
 -- Crash-safe inventory/SQL changes for purchases and currency exchange.
 dofile('data/lib/custom/economy.lua')
+
+-- Global experience/skill/magic boost started with /globalboost.
+dofile('data/lib/custom/globalBoost.lua')
 
 -- Persistent online bonus and fixed-point fractional gain accounting.
 dofile('data/lib/custom/onlineBonus.lua')

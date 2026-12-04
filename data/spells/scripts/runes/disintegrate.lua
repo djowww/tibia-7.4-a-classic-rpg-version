@@ -11,6 +11,13 @@ local removalLimit = 50
 function onCastSpell(creature, variant)
     local position = variant:getPosition()
     local tile = Tile(position)
+    -- Nothing inside a house is destroyed: an outsider next to a house tile
+    -- would wipe the owner's items.
+    if tile and tile:getHouse() then
+        creature:sendCancelMessage(RETURNVALUE_NOTPOSSIBLE)
+        position:sendMagicEffect(CONST_ME_POFF)
+        return false
+    end
     if tile then
         local items = tile:getItems()
         if items then

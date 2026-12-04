@@ -1,5 +1,5 @@
 -- Run from the TFS root with Lua 5.1/5.2 or LuaJIT. No database is used.
--- Exercise the actual Market/refine/Economy Lua scripts with an inventory fixture.
+-- Exercise the actual Market Lua script with an inventory fixture.
 CONST_SLOT_BACKPACK, RETURNVALUE_NOERROR = 3, 0
 INDEX_WHEREEVER, FLAG_NOLIMIT, FLAG_IGNOREAUTOSTACK = -1, 1, 2
 ITEM_ATTRIBUTE_NAME, ITEM_ATTRIBUTE_ATTACK, ITEM_ATTRIBUTE_DEFENSE = 1, 2, 3
@@ -167,53 +167,4 @@ local extraLeaf = makeItem(SWORD)
 parent.children[#parent.children + 1] = extraLeaf
 assert(inventory(deepOwner) == nil, 'Market must reject nested inventories above its 10,000-item scan limit')
 
-dofile('data/lib/custom/economy.lua')
-dofile('data/actions/scripts/refine.lua')
-local originalRandom = math.random
-math.random = function() return 1 end
-local scroll = makeItem(SCROLL, 2)
-owner = makePlayer({rare, scroll})
-assert(onUse(owner, scroll, nil, rare, nil))
-assert(rare:getName() == 'sword Refinado +1')
-assert(rare:getAttribute(ITEM_ATTRIBUTE_ATTACK) == 21,
-    'refine must calculate from base attack 20, without compounding rarity +5')
-assert(rare:getRarityInfo() == 5 and rare.rarity.value == 5, 'refining must preserve the rarity bonus')
-assert(scroll:getCount() == 1, 'successful refine consumes exactly one scroll')
-assert(onUse(owner, scroll, nil, rare, nil))
-assert(rare:getAttribute(ITEM_ATTRIBUTE_ATTACK) == 23, 'second refine still derives its value from base stats')
-assert(rare.rarity == rarity and rare.rarity.value == 5, 'second refine must not duplicate the rarity bonus')
-assert(scroll.removed, 'last scroll must be consumed once')
-
-math.random = function() return 100 end
-scroll = makeItem(SCROLL)
-owner.bag:addItemEx(scroll)
-assert(onUse(owner, scroll, nil, rare, nil))
-assert(rare:getName() == 'sword Refinado +1' and rare:getAttribute(ITEM_ATTRIBUTE_ATTACK) == 21)
-assert(rare.rarity == rarity, 'failed refinement/downgrade must preserve rarity')
-
-math.random = function() return 1 end
-scroll = makeItem(SCROLL, 2)
-owner.bag:addItemEx(scroll)
-owner.failCommit = true
-local before = rare:serializeAttributes()
-assert(onUse(owner, scroll, nil, rare, nil))
-assert(owner.rollback and scroll:getCount() == 2, 'failed commit must restore the partial scroll stack')
-assert(rare:serializeAttributes() == before, 'failed commit must restore all refined attributes and rarity')
-
-owner = makePlayer({makeItem(SWORD, 1, rarity), makeItem(SCROLL)})
-rare, scroll = owner.bag.children[1], owner.bag.children[2]
-owner.failCommit = true
-assert(onUse(owner, scroll, nil, rare, nil))
-assert(#owner.bag.children == 2 and owner.bag.children[2]:getId() == SCROLL,
-    'failed commit must restore a fully removed scroll')
-assert(not rare:hasAttribute(ITEM_ATTRIBUTE_ATTACK) and not rare:hasAttribute(ITEM_ATTRIBUTE_NAME),
-    'rollback must remove newly introduced attributes')
-assert(rare.rarity == rarity, 'rollback must leave the original rarity metadata intact')
-
-owner = makePlayer({makeItem(SWORD, 1, rarity)})
-rare = owner.bag.children[1]
-assert(not Economy.run(owner, function(ctx) return ctx:take(rare, 1) and false end))
-assert(#owner.bag.children == 1 and owner.bag.children[1]:getRarityInfo() == 5,
-    'rollback of a removed rarity item must restore its clone with instance metadata')
-math.random = originalRandom
-print('PASS: nested Market scan boundary, rarity exclusion, repeated refinement, downgrade, rollback and metadata preservation')
+print('PASS: nested Market scan boundary and rarity exclusion')

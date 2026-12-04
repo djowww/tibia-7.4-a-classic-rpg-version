@@ -40,8 +40,10 @@ function AntigasBestiary.reconcileCompletedCount(player, count)
 end
 
 function AntigasBestiary.migrateCompletedCount(player)
-	local stored = tonumber(player:getStorageValue(AntigasBestiary.COMPLETION_STORAGE)) or -1
-	if stored >= 0 then
+	-- A missing storage reads as 0 in this engine (never -1), so only a positive
+	-- count proves the migration already ran.
+	local stored = tonumber(player:getStorageValue(AntigasBestiary.COMPLETION_STORAGE)) or 0
+	if stored > 0 then
 		return AntigasBestiary.getCompletedCount(player), false
 	end
 
@@ -59,6 +61,9 @@ function AntigasBestiary.migrateCompletedCount(player)
 
 	local completed = result.getNumber(resultId, "completed")
 	result.free(resultId)
+	if completed <= 0 then
+		return 0, false
+	end
 	return AntigasBestiary.setCompletedCount(player, completed), true
 end
 

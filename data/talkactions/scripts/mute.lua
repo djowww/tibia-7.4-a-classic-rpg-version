@@ -65,7 +65,8 @@ function onSay(cid, words, param)
 			return false
 		end
 
-		if remove:getStorageValue(storage) == 1 then
+		-- Also covers a mute given with !mute inside the Help channel (no storage).
+		if remove:getStorageValue(storage) == 1 or remove:getCondition(CONDITION_CHANNELMUTEDTICKS, CONDITIONID_DEFAULT, CHANNEL_HELP) then
 			remove:removeCondition(CONDITION_CHANNELMUTEDTICKS, CONDITIONID_DEFAULT, CHANNEL_HELP)
 			sendChannelMessage(CHANNEL_HELP, TALKTYPE_CHANNEL_R1, remove:getName() .. " has been unmuted by " .. player:getName() .. ".")
 			remove:setStorageValue(storage, -1)

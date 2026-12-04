@@ -228,8 +228,8 @@ function A.onKill(killer, target)
 		local kills = storage(killer, A.STORAGE.PVP_KILLS)
 		changed = addCounterReward(killer, 'pvpKills', kills + 1, kills)
 	elseif target:isMonster() then
-		local master = target:getMaster()
-		if not (master and master:isPlayer()) then
+		-- Summons never count (a monster that calls them is an endless source).
+		if not target:getMaster() then
 			local kills = storage(killer, A.STORAGE.MONSTER_KILLS)
 			changed = addCounterReward(killer, 'monsterKills', kills + 1, kills)
 		end

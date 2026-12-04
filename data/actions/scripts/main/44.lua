@@ -5,6 +5,7 @@ function onUse(player, item, fromPosition, target, toPosition)
 		Game.transformItemOnMap({x = 32652, y = 32922, z = 08}, 2772, 2773)
 	elseif item:getId() == 2773 then 
 		Game.transformItemOnMap({x = 32649, y = 32923, z = 08}, 385, 351)
+		doRelocateAside({x = 32649, y = 32923, z = 08})
 		Game.createItem(1822, 1, {x = 32649, y = 32923, z = 08})
 		Game.transformItemOnMap({x = 32652, y = 32922, z = 08}, 2773, 2772)
 	end

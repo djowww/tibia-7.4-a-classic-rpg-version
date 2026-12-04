@@ -119,7 +119,6 @@ Topic=2,"41$" -> "For level 41 I have 'Energy Wall'.", Topic=2
 
 Topic=2       -> "Sorry, I have only spells for level 8 to 11, 13 to 18, 20, 23 to 25 as well as for the levels 27, 29, 31, 33, 35 and 41.", Topic=2
 
-
 Topic=3,"yes",SpellKnown(String)=1        -> "You already know how to cast this spell."
 Topic=3,"yes",Level<SpellLevel(String) -> Amount=SpellLevel(String), "You have to be level %A to learn this spell."
 Topic=3,"yes",CountMoney<Price            -> "Sorry, you do not have enough gold."
@@ -127,9 +126,5 @@ Topic=3,"yes"                             -> "Here you are. Look in your spellbo
 Topic=3                                   -> "Maybe next time."
 
 "cough", "syrup" -> "This item or service is no longer available.", Topic=0
-Topic=10,"yes",CountMoney>=Price -> "Thank you. Here it is.", DeleteMoney, Create(Type)
-Topic=10,"yes"                   -> "Sorry, you do not have enough gold."
-Topic=10                         -> "Maybe you will need it another time."
-
 
 }

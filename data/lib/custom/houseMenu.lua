@@ -123,17 +123,31 @@ function H.line(house)
 		clean(H.ownerName(house))}, "|")
 end
 
+-- Towns no ship or road reaches in 7.4 (Port Hope routes are commented out in
+-- the captains): their houses cannot be reached, so they are not offered.
+H.HIDDEN_TOWNS = {[13] = true}
+
+local function hidden(house)
+	local town = house:getTown()
+	return town and H.HIDDEN_TOWNS[town:getId()] or false
+end
+
 function H.sync(player)
 	loadOwnerNames()
 	H.send(player, "R|" .. H.mine(player))
 	local towns = {}
 	for _, town in ipairs(Game.getTowns()) do
-		towns[#towns + 1] = "T|" .. town:getId() .. "|" .. clean(town:getName())
+		if not H.HIDDEN_TOWNS[town:getId()] then
+			towns[#towns + 1] = "T|" .. town:getId() .. "|" .. clean(town:getName())
+		end
 	end
 	H.send(player, table.concat(towns, "\n"))
 
 	local chunk, size = {}, 0
 	for _, house in ipairs(Game.getHouses()) do
+		if hidden(house) then
+			goto continue
+		end
 		local line = H.line(house)
 		if size + #line + 1 > H.CHUNK and #chunk > 0 then
 			H.send(player, table.concat(chunk, "\n"))
@@ -141,6 +155,7 @@ function H.sync(player)
 		end
 		chunk[#chunk + 1] = line
 		size = size + #line + 1
+		::continue::
 	end
 	if #chunk > 0 then
 		H.send(player, table.concat(chunk, "\n"))

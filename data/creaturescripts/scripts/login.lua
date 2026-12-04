@@ -19,12 +19,6 @@ function onLogin(player)
 		))
 	end
 	
-	-- Maintenance mode
-    --if (player:getGroup():getId() < 2) then
-      --  return false
-    --else
-    --end
-
 	-- Promotion
 	if player:isPremium() then
 		if player:getVocation():getId() ~= 0 and player:getVocation():getId() < 5 and player:getStorageValue(30018) == 1 then

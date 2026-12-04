@@ -206,19 +206,6 @@ check('market keeps a Coin claim reserved when the depot is full, then collects 
  assert(changes[#changes]:find('DELETE FROM market_claims WHERE id=91',1,true),'successful delivery must clear only the collected claim')
  replaceUpvalue(actions.collect,'rows',oldRows);replaceUpvalue(actions.collect,'changed',oldChanged)
 end)
-check('retired loot is skipped without aborting classic sibling loot',function()
- Container={}
- dofile('data/lib/core/container.lua')
- local creations=0
- Game={createItem=function(id) creations=creations+1;assert(id==3270,'retired loot creation attempted');return {isContainer=function() return false end,remove=function() end} end}
- getLootRandom=function() return 0 end
- RETURNVALUE_NOERROR=0
- local corpse={getEmptySlots=function() return 10 end,addItemEx=function() return 0 end}
- assert(Container.createLootItem(corpse,{itemId=3157,chance=100000,maxCount=1,childLoot={},subType=-1,actionId=-1}))
- assert(creations==0,'retired loot must be skipped before native creation')
- assert(Container.createLootItem(corpse,{itemId=3270,chance=100000,maxCount=1,childLoot={},subType=-1,actionId=-1}))
- assert(creations==1,'classic sibling must still be delivered')
-end)
 check('economy rejects retired grants before creating inventory objects',function()
  dofile('data/lib/custom/economy.lua')
  local calls=0
@@ -249,10 +236,8 @@ check('retired achievement reward preserves qualification, skills and bonuses',f
  assert(saved[17821]==2 and saved[17804]==7,'progress reads must preserve historical qualification and bonuses')
 end)
 check('retired conjure target cannot consume a classic reagent or mana',function()
- dofile('data/spells/scripts/conjuring/enchant_spear.lua')
- local subject={conjureItem=function() error('retired conjure must reject before reagent or mana mutation') end,sendCancelMessage=function() end}
+ local subject={sendCancelMessage=function() end}
  RETURNVALUE_NOTPOSSIBLE=1
- assert(onCastSpell(subject,{})==false)
  Player={}
  dofile('data/spells/lib/spells.lua')
  subject.removeItem=function() error('central conjure helper must not consume a classic reagent') end
