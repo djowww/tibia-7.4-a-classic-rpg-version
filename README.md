@@ -16,7 +16,7 @@ The server is called **Antigas**, the name you see in the launcher, in the clien
 
 The official server is online. Create an account on the [site](https://tibia74.tech/index.php?jogar=1#criar-conta), download the [launcher](https://tibia74.tech/index.php?jogar=1#download) and log in. The [player guide](https://tibia74.tech/wiki.php#guia) covers the first steps.
 
-The launcher (current version: **v78**) downloads the client, checks the signatures and keeps everything up to date. It needs Windows and an OpenGL graphics card.
+The launcher (current version: **v117**) downloads the client, checks the signatures and keeps everything up to date. It needs Windows and an OpenGL graphics card.
 
 ## What is different
 
@@ -84,7 +84,7 @@ The full history is in the [CHANGELOG](CHANGELOG.md) (in Portuguese).
 
 ## Try it on your computer
 
-Download the [local package for Windows](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/releases/tag/local-test-v2), extract it and open **Tibia74-Local.exe**, with Docker Desktop installed. The package includes the client; when you use the repository instead, the starter downloads the client and checks it by SHA-256. The starter's code is in [`local/launcher/Tibia74Local.cs`](local/launcher/Tibia74Local.cs).
+Download the [local package for Windows](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/releases/tag/local-test-v3), extract it and open **Tibia74-Local.exe**, with Docker Desktop installed. The package includes the client; when you use the repository instead, the starter downloads the client and checks it by SHA-256. The starter's code is in [`local/launcher/Tibia74Local.cs`](local/launcher/Tibia74Local.cs).
 
 | Account | Password | Character |
 | --- | --- | --- |

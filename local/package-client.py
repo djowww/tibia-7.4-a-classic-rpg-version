@@ -27,7 +27,7 @@ def package(source, output):
                 continue
             if p.is_file() and p.suffix.lower() not in ('.log', '.key', '.pem', '.bak'):
                 files[p.relative_to(source).as_posix()] = p
-    for name in ('Antigas_gl.exe',):
+    for name in ('Antigas_gl.exe', 'Antigas_window.exe'):
         p = source / name
         if not p.is_file():
             raise ValueError('Missing required client runtime: ' + name)
@@ -79,7 +79,7 @@ def package(source, output):
         # executable mistaken for a completed bundled installation.
         z.writestr('.local-client-complete', 'local-v1\n')
     digest = hashlib.sha256(output.read_bytes()).hexdigest()
-    return {'url': 'https://github.com/djowww/tibia-7.4-a-classic-rpg-version/releases/download/local-test-v2/' + output.name,
+    return {'url': 'https://github.com/djowww/tibia-7.4-a-classic-rpg-version/releases/download/local-test-v3/' + output.name,
             'sha256': digest, 'size': output.stat().st_size}
 
 if __name__ == '__main__':

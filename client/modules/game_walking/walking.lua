@@ -407,7 +407,10 @@ function walk(dir, ticks)
   -- em /ghost o GOD atravessa paredes, agua e itens bloqueantes (servidor confere)
   local ghostTile = ghostWalk and toTile and toTile:getGround() ~= nil
   if toTile and (toTile:isWalkable() or ghostTile) then
-    if not player:isServerWalking() and not ignoredCanWalk then
+    -- Atravessando parede em /ghost o cliente nao anda antes do servidor: se o servidor
+    -- recusar o passo, o mapa do cliente desalinha e aparecem faixas de chao preto.
+    local ghostThrough = ghostTile and not toTile:isWalkable()
+    if not player:isServerWalking() and not ignoredCanWalk and not ghostThrough then
       player:preWalk(dir)
       preWalked = true
     end

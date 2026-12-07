@@ -2,7 +2,18 @@
 
 As mudanças de cada dia de trabalho, da mais recente para a mais antiga. As notícias para jogadores também aparecem no [site](https://tibia74.tech/).
 
-## Em desenvolvimento (na `main`, ainda não no servidor oficial)
+## Em desenvolvimento (ainda não no servidor oficial)
+
+### 2026-12-07 (release local-test-v3, cliente v117)
+
+- **Biblioteca da Edron Academy:** 13 livros originais da 7.7 (Puldrak's wisdom, livros do Muriel, Heresies of the new age e outros) voltaram às estantes.
+- **Invasões só com 10 jogadores online:** as invasões (raids) automáticas só começam com pelo menos 10 jogadores conectados. Com menos gente, a invasão marcada espera e tenta de novo dentro da janela dela. O comando `/raid` da equipe continua funcionando a qualquer hora.
+- **Correção: chão preto com /ghost:** atravessando parede em /ghost, o cliente andava antes da resposta do servidor; quando o servidor recusava o passo, o mapa do cliente desalinhava e apareciam faixas de chão preto (relato do Discord, no depot de Thais). Agora, ao atravessar um tile não andável em /ghost, o cliente espera o servidor.
+- **Pacote local atualiza o cliente:** o `Tibia74-Local.exe` guarda o SHA-256 do cliente instalado e baixa o cliente de novo quando sai uma release nova. Antes ele baixava uma vez só e quem tinha a local-test-v2 ficava com o cliente antigo para sempre (sem os bonecos do Tournament Camp e sem as sprites novas dos quadros, que apareciam invisíveis).
+- **Cliente do pacote local completo:** o pacote do cliente leva o `Antigas_window.exe` (ajudante da tela cheia sem borda) junto com o `Antigas_gl.exe`.
+- **Tela cheia ao abrir:** o cliente sempre abre em tela cheia sem borda. Ctrl+F ou o botão do meio passam para o modo janela só até fechar o jogo (antes a escolha ficava salva e o jogo voltava a abrir com a borda do Windows).
+
+## No servidor oficial
 
 ### 2026-12-04
 
@@ -31,7 +42,6 @@ As mudanças de cada dia de trabalho, da mais recente para a mais antiga. As not
 - **Janela Info no lugar dos comandos "!":** botão Info no topo com a hora do jogo e a noite de caça, uptime, rates, frags (hoje, semana, mês), bounties, cansaço por criatura e a opção de magias como emote. Saíram `!time`, `!uptime`, `!serverinfo`, `!frags`, `!bounty`, `!fatigue`, `!spells`, `!deathlist`, `!pz` e `!share`: as mortes de um jogador ficam em **Deaths** no clique direito dele, os segundos do PZ lock no ícone de PZ e o shared experience no menu do próprio personagem, que agora avisa quando você está em luta.
 - **Anti-bot em janela:** a pergunta anti-bot abre uma janelinha com a conta, um campo para a resposta e o tempo restante, em vez de pedir `!human` no chat.
 - **Correção: casas de Port Hope:** as 45 casas estavam ligadas a uma cidade que não existe (9 em vez de 13): o aluguel não era cobrado e os itens de quem saísse iriam para um depot inexistente.
-- **Limpeza do servidor:** funções e campos sem uso removidos do código C++.
 - **Correções de exploits dos sistemas novos:** monstro que levou golpe de um guarda da cidade não deixa loot nem conta para task, mesmo que o jogador tenha dado a maior parte do dano (antes bastava passar de 50% para usar os guardas de ajudantes). Summons de monstros (como os fire elementals de um demon) não contam para task. A esteira do Tournament Camp não serve mais para fugir de PK: com um jogador atacando ou dano de jogador no último minuto, o treino offline é recusado. As peças do camp (o cocho era empurrável) não se movem nem quebram. A lista de casas só é reenviada a cada 10 s por personagem.
 - **Correções da varredura com vários jogadores:** a janela **Damage test** do Tournament Camp parava de mostrar os golpes de quem se afastava do boneco e voltava (só voltava a mostrar depois de passar do dano antigo); agora mostra cada golpe. A mensagem do bônus diário do mural usa o artigo certo ("an axe ring"). A lista de PKs procurados da aba Bounty Hunter e da janela Info é lida do banco no máximo a cada 30 s e serve todos os jogadores, em vez de uma consulta a cada pedido.
 - **Correções da quarta varredura (quadros dos depots):** o anel ou amuleto do bônus da terceira task e do baú da semana ia direto para o dedo ou o pescoço de quem estava com o slot vazio e começava a gastar sem o jogador perceber; agora vai para dentro da mochila (ou de uma bag dentro dela) e, sem espaço, para o depot. Task terminada entre 06:00 e o server save das 06:05 contava para o dia anterior: avisava "Gold seal ready" sem liberar o selo de ouro e não entrava nas 3 tasks do dia novo; agora vale para o dia em que é paga. Clicar rápido nos três selos (ou pegar uma task e abrir a aba Bounty Hunter em seguida) fazia o servidor ignorar o segundo clique; agora ele responde alguns pedidos por segundo e só descarta enxurrada. A janela de recompensas aberta atualiza na hora em que o selo de prata ou de ouro fica pronto. A placa do quadro de recompensas de Ab'Dendriel mudou para o outro lado do mural de tasks, porque onde estava fechava uma das entradas do depot.
@@ -88,8 +98,6 @@ As mudanças de cada dia de trabalho, da mais recente para a mais antiga. As not
 - **Detecção de bots:** o servidor identifica comportamento automatizado e avisa a equipe.
 - **Estabilidade:** correções de travamentos e abusos conhecidos do TFS e do OTClient, como containers acima da capacidade, criaturas removidas durante o combate e texto anônimo nos canais públicos.
 - **Organização do repositório:** scripts próprios do projeto em pastas `custom/`; cliente, launcher e site na raiz (`client/`, `launcher/`, `site/`); infraestrutura em `infra/`; testes separados por linguagem em `tests/`.
-
-## No servidor oficial
 
 ### 2026-11-24
 

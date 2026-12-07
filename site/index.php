@@ -13,7 +13,7 @@ require __DIR__.'/visit-counter.php';
 $language=siteStartI18n();
 function e(string $v): string { return htmlspecialchars($v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'); }
 $message='';$messageType='info';$accountName='';$email='';$characterName='';$sex='1';
-$downloadUrl='https://tibia74.tech/Antigas-7.4-Launcher-v78.zip';
+$downloadUrl='https://tibia74.tech/Antigas-7.4-Launcher-v117.zip';
 if ($_SERVER['REQUEST_METHOD']==='POST') {
     $accountName=trim(webField('account_name',9));
     $email=trim(webField('email',255));
@@ -316,7 +316,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST') {
       <section class="content-section" id="primeiros-passos">
         <h4><?= siteT('Begin your journey') ?></h4>
         <p><?= siteT('From the streets of Thais to the tunnels of Rookgaard, rediscover a world of exploration. No shortcuts: a rope, a torch and curiosity are a good start.') ?></p>
-        <p><?= siteTHtml('Create your account and first character here. Then download launcher v78, extract the archive and open <strong>AntigasLauncher.exe</strong>: it installs the client and starts <strong>Antigas_gl.exe</strong>. The server address is already configured.') ?></p>
+        <p><?= siteTHtml('Create your account and first character here. Then download launcher v117, extract the archive and open <strong>AntigasLauncher.exe</strong>: it installs the client and starts <strong>Antigas_gl.exe</strong>. The server address is already configured.') ?></p>
       </section>
       </article>
 

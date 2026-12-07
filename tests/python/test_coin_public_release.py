@@ -5,7 +5,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RELEASE_VERSION = 78
+# Launcher package served by the site and client source version (they can differ).
+RELEASE_VERSION = 117
+CLIENT_VERSION = 117
 
 
 class CoinPublicReleaseTests(unittest.TestCase):
@@ -27,9 +29,10 @@ class CoinPublicReleaseTests(unittest.TestCase):
         readme = (ROOT / "client/LEIA-ME.txt").read_text(encoding="utf-8")
         match = re.search(r"(?m)^APP_VERSION\s*=\s*(\d+)\b", init)
         self.assertIsNotNone(match)
-        self.assertEqual(int(match.group(1)), RELEASE_VERSION)
-        self.assertEqual(marker, str(RELEASE_VERSION))
-        self.assertIn(f"CLIENTE v{RELEASE_VERSION}", readme)
+        self.assertEqual(int(match.group(1)), CLIENT_VERSION)
+        self.assertEqual(marker, str(CLIENT_VERSION))
+        self.assertIn(f"CLIENTE v{CLIENT_VERSION}", readme)
+        self.assertIn(f"Antigas-7.4-Update-v{RELEASE_VERSION}.zip", readme)
 
     def test_legacy_registration_preserves_coin_item_news_without_payment(self):
         home = (ROOT / "site/index.php").read_text(encoding="utf-8")

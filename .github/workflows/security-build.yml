@@ -154,6 +154,9 @@ jobs:
       - name: Test wiki project homepage without private services
         run: php tests/php/project-home-tests.php
 
+      - name: Run visit counter regression tests
+        run: php tests/php/visit-counter-tests.php
+
       - name: Parse tracked Lua scripts and persisted data
         shell: bash
         run: |
@@ -227,7 +230,7 @@ jobs:
 
       - name: Run gameplay system regression tests
         run: |
-          for suite in achievements bestiary city-lights killdeathcount loot-channel market-rate-limit online-bonus questlog; do
+          for suite in achievements bestiary camp-training city-lights daily-rewards global-boost killdeathcount loot-channel market-rate-limit online-bonus questlog task-board; do
             luajit "tests/lua/${suite}-tests.lua"
           done
 

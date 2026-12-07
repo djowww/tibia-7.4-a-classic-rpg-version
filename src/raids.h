@@ -42,6 +42,8 @@ struct MonsterSpawn {
 //How many times it will try to find a tile to add the monster to before giving up
 static constexpr int32_t MAXIMUM_TRIES_PER_MONSTER = 10;
 static constexpr int32_t CHECK_RAIDS_INTERVAL = 60;
+// Raids (invasions) only start on their own with at least this many players online.
+static constexpr size_t RAID_MIN_PLAYERS_ONLINE = 10;
 static constexpr int32_t RAID_MINTICKS = 1000;
 
 class Raid;

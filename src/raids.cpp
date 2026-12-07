@@ -165,7 +165,7 @@ void Raids::checkRaids(uint64_t generation)
 		return;
 	}
 	checkRaidsEvent = 0;
-	if (!getRunning()) {
+	if (!getRunning() && g_game.getPlayersOnline() >= RAID_MIN_PLAYERS_ONLINE) {
 		uint64_t now = OTSYS_TIME();
 
 		for (auto it = raidList.begin(), end = raidList.end(); it != end; ++it) {

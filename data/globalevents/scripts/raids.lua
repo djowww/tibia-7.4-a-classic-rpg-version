@@ -56,6 +56,9 @@ local raids = {
 -- A raid may start up to RETRY_MINUTES after its time. The globalevent can skip a
 -- minute, and Game.startRaid refuses while another raid is still running.
 local RETRY_MINUTES = 30
+-- Invasions only start with at least this many players online (same as RAID_MIN_PLAYERS_ONLINE
+-- in src/raids.h). Below that the raid waits inside the retry window.
+local MIN_PLAYERS_ONLINE = 10
 
 local schedule = {}
 for key, entries in pairs(raids) do
@@ -73,7 +76,7 @@ for key, entries in pairs(raids) do
 end
 
 local function startDue(list, today, minuteOfDay)
-	if not list then
+	if not list or Game.getPlayerCount() < MIN_PLAYERS_ONLINE then
 		return
 	end
 	for i = 1, #list do

@@ -12,8 +12,8 @@ siteStartI18n('pt');
 function wikiEscape(string $value): string { return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 $github = 'https://github.com/djowww/tibia-7.4-a-classic-rpg-version';
 $discord = 'https://discord.gg/CVneyh53mZ';
-$release = $github . '/releases/tag/local-test-v2';
-$download = $github . '/releases/download/local-test-v2/Tibia74-Local-Complete.zip';
+$release = $github . '/releases/tag/local-test-v3';
+$download = $github . '/releases/download/local-test-v3/Tibia74-Local-Complete.zip';
 $updates = json_decode(file_get_contents(__DIR__ . '/project-updates.json'), true, 512, JSON_THROW_ON_ERROR);
 function projectSourceUrl(string $url, string $repository): string {
     // Editorial links may only point to this project's HTTPS GitHub pages.
@@ -29,7 +29,7 @@ $sections = [
     'npcs-trade' => ['NPCs and trading', 'Greet an NPC by right-clicking it or clicking the balloon above its head; right-click never attacks an NPC. NPCs have a blue health bar. After hi, say trade to open the trade window, pick an item in the grid, choose the amount and confirm. Prices and rules are the same as in the conversation.'],
     'world-map' => ['World and minimap', 'The world follows the original 7.4 map, without trainers, horses, Yalahar or custom islands. The minimap shows markers for temples, banks, shops, quests and stairs.'],
     'market-coins' => ['Market and Coins', 'The Market supports player offers for items and coins. Review an offer before accepting, and collect completed trades through the Market. Website purchases are disabled.'],
-    'client-support' => ['Client and support', 'Download launcher v78 on the Create account page, extract it to a folder you can write to and open AntigasLauncher.exe: it installs the client and keeps it updated. The game runs on Antigas_gl.exe (OpenGL). Ask other players on the Help channel, and report bugs or ideas on our Discord.'],
+    'client-support' => ['Client and support', 'Download launcher v117 on the Create account page, extract it to a folder you can write to and open AntigasLauncher.exe: it installs the client and keeps it updated. The game runs on Antigas_gl.exe (OpenGL). Ask other players on the Help channel, and report bugs or ideas on our Discord.'],
     'faq' => ['Frequently asked questions', 'New characters start in Rookgaard. Download the client on the home page. Website purchases are disabled. Find spells in the client or in the Spells and runes section.'],
 ];
 ?>

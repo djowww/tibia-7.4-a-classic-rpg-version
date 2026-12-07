@@ -99,11 +99,10 @@ function init()
 		options[k] = v
 	end
 
-	-- Tela cheia sem borda (sem a barra de titulo do Windows) vira o padrao para todos.
-	if g_settings.getNumber('borderlessVersion') < 1 then
-		g_settings.set('fullscreen', true)
-		g_settings.set('borderlessVersion', 1)
-	end
+	-- O jogo sempre abre em tela cheia sem borda (sem a barra de titulo do Windows).
+	-- O modo janela (botao do meio ou Ctrl+F) vale so ate fechar o jogo.
+	g_settings.set('fullscreen', true)
+	g_settings.set('borderlessVersion', 2)
 
 	-- Anda 2 passos a frente do servidor para o ping nao travar a movimentacao.
 	if g_settings.getNumber('walkPrewalkVersion') < 1 then

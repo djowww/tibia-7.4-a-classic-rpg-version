@@ -69,8 +69,12 @@ try {
     Confirm-DevAccount
     if ($NoClient) { Write-Host 'Server ready. Account: 2 / local123 | Gamemaster on Antigas (GOD): 1 / 1'; exit 0 }
     $client = Join-Path $PSScriptRoot 'client'
-    if (-not (Test-Path -LiteralPath (Join-Path $client '.local-client-complete'))) {
-        $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'client-release.json') -Raw | ConvertFrom-Json
+    $manifest = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'client-release.json') -Raw | ConvertFrom-Json
+    # The marker holds the SHA-256 of the installed client, so a new release replaces an old client.
+    $marker = Join-Path $client '.local-client-complete'
+    $installed = if (Test-Path -LiteralPath $marker) { (Get-Content -LiteralPath $marker -Raw).Trim() } else { '' }
+    if ($installed -ne $manifest.sha256) {
+        if ($installed) { Write-Host 'A newer local test client is available.' }
         $archive = Join-Path $env:TEMP ('tibia74-local-' + [guid]::NewGuid().ToString('N') + '.zip')
         Write-Host 'Downloading the local test client...'
         Invoke-WebRequest -Uri $manifest.url -OutFile $archive -UseBasicParsing
@@ -80,7 +84,7 @@ try {
         foreach ($required in @('Antigas_gl.exe', 'init.lua', 'data/things/772/Tibia.dat', 'data/things/772/Tibia.spr', 'modules/client_entergame/entergame.lua')) {
             if (-not (Test-Path -LiteralPath (Join-Path $staging $required))) { throw ('Incomplete client: ' + $required) }
         }
-        Set-Content -LiteralPath (Join-Path $staging '.local-client-complete') -Value 'local-v1' -Encoding Ascii
+        Set-Content -LiteralPath (Join-Path $staging '.local-client-complete') -Value $manifest.sha256 -Encoding Ascii
         $localRoot = [IO.Path]::GetFullPath($PSScriptRoot) + [IO.Path]::DirectorySeparatorChar
         foreach ($target in @($client, $staging)) {
             if (-not [IO.Path]::GetFullPath($target).StartsWith($localRoot, [StringComparison]::OrdinalIgnoreCase)) { throw 'Client path is outside the local workspace.' }
