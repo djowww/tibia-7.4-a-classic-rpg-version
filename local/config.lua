@@ -64,7 +64,7 @@ mysqlPort = 3306
 mysqlSock = ""
 
 allowChangeOutfit = true
-freePremium = false
+freePremium = true
 kickIdlePlayerAfterMinutes = 15
 -- Use the core's existing message limiter default; its numerical threshold is
 -- an implementation setting, not a certified value from the 7.4 manual.

@@ -56,13 +56,12 @@ local rod={getId=function()return 3483 end}
 dofile('data/actions/scripts/others/fishing_rod.lua')
 local rolls={79,50};math.random=function(lo,hi)local v=table.remove(rolls,1);expect(v>=lo and v<=hi,'fishing residues');return v end
 onUse(p,rod,{},t,{})
-expect(credits==1 and fish==1 and removed==1 and water==4609,'inclusive fishing51/100 and depletion')
+expect(credits==1 and fish==1 and removed==0 and water==4609,'inclusive fishing51/100 and depletion, no bait used')
 onUse(p,rod,{},t,{})
 expect(credits==1,'depleted water no training')
 water=4597;pz=true;onUse(p,rod,{},t,{});expect(credits==1,'PZ no training')
-pz=false;bait=0;onUse(p,rod,{},t,{});expect(credits==1,'no bait no training')
-bait=1;rolls={79,51};onUse(p,rod,{},t,{})
-expect(credits==2 and fish==1 and removed==1,'failed fishing credits before roll, retains bait')
+pz=false;bait=0;rolls={79,51};onUse(p,rod,{},t,{})
+expect(credits==2 and fish==1 and removed==0,'no bait needed; failed fishing credits before roll')
 -- Real food action: stacks up to exactly 3600 seconds (60 minutes), inclusive.
 CONDITION_REGENERATION=20;CONDITIONID_DEFAULT=0;MESSAGE_STATUS_SMALL=1
 RegenStatus={send=function()end}

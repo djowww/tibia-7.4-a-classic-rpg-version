@@ -23,7 +23,7 @@ VANISH,!           -> "Good bye."
 "food"        -> "Sorry, I don't sell food."
 "ghostlands"  -> "Since the druids sealed that placed with their magic, rarely anyone was there. Perhaps whatever haunted that place is long gone, who knows."
 
-"equipment"       -> "I sell shovels, picks, scythes, fishing rods, sixpacks of worms, bags, ropes, backpacks, plates, cups, scrolls, documents, parchments, footballs, and watches. I also sell means of illumination."
+"equipment"       -> "I sell shovels, picks, scythes, fishing rods, bags, ropes, backpacks, plates, cups, scrolls, documents, parchments, footballs, and watches. I also sell means of illumination."
 "offer"           -> *
 "goods"           -> *
 "do","you","sell" -> *
@@ -70,7 +70,7 @@ VANISH,!           -> "Good bye."
 %1,1<%1,"candelab"    -> Type=2911, Amount=%1,  Price=8*%1,    "Do you want to buy %A candelabra for %P gold?", Topic=1
 %1,1<%1,"oil"         -> Type=2874, Data=7, Amount=%1, Price=20*%1, "Do you want to buy %A vials of oil for %P gold?", Topic=1
 
-"worm"          -> "I sell worms only in six-packs for 5 gold each, how many sixpacks of worms do you want to buy?"
+"worm"          -> "You don't need worms here. A fishing rod is all it takes to fish."
 "worms"         -> *
 %1,"worms" -> "This item or service is no longer available.", Topic=0
 %1,"six","pack" -> *

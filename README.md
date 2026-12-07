@@ -6,7 +6,7 @@
 [![Site](https://img.shields.io/badge/site-tibia74.tech-c8a040)](https://tibia74.tech/)
 [![License](https://img.shields.io/badge/license-GPL--2.0-blue)](LICENSE)
 
-An independent MMORPG server inspired by Tibia 7.4. This repository holds the C++ core, the Lua scripts, the project's client modules (OTClient, OpenGL only), the launcher, the website and a localhost environment for development and testing.
+An independent MMORPG server inspired by Tibia 7.4. This repository holds the C++ core, the Lua scripts, the project's client modules (OTClient, OpenGL only) and a localhost environment for development and testing.
 
 The server is called **Antigas**, the name you see in the launcher, in the client and on the in-game currency (Antigas Coins). *Tibia 7.4 - A classic rpg version* is the name of the project and of this repository.
 
@@ -16,7 +16,7 @@ The server is called **Antigas**, the name you see in the launcher, in the clien
 
 The official server is online. Create an account on the [site](https://tibia74.tech/index.php?jogar=1#criar-conta), download the [launcher](https://tibia74.tech/index.php?jogar=1#download) and log in. The [player guide](https://tibia74.tech/wiki.php#guia) covers the first steps.
 
-The launcher (current version: **v78**) downloads the client, checks the signatures and keeps everything up to date. It needs Windows and an OpenGL graphics card.
+The launcher downloads the client, checks the signatures and keeps everything up to date. It needs Windows and an OpenGL graphics card.
 
 ## What is different
 
@@ -84,7 +84,7 @@ The full history is in the [CHANGELOG](CHANGELOG.md) (in Portuguese).
 
 ## Try it on your computer
 
-Download the [local package for Windows](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/releases/tag/local-test-v2), extract it and open **Tibia74-Local.exe**, with Docker Desktop installed. The package includes the client; when you use the repository instead, the starter downloads the client and checks it by SHA-256. The starter's code is in [`local/launcher/Tibia74Local.cs`](local/launcher/Tibia74Local.cs).
+Download the [local package for Windows](https://github.com/djowww/tibia-7.4-a-classic-rpg-version/releases/tag/local-test-v3), extract it and open **Tibia74-Local.exe**, with Docker Desktop installed. The package includes the client; when you use the repository instead, the starter downloads the client and checks it by SHA-256. The starter's code is in [`local/launcher/Tibia74Local.cs`](local/launcher/Tibia74Local.cs).
 
 | Account | Password | Character |
 | --- | --- | --- |
@@ -104,16 +104,14 @@ See the [local environment guide](local/README.md) for requirements, persistence
 | `src/` | C++ core: world, combat, network, persistence and Lua APIs. |
 | `data/` | Lua scripts, NPCs, monsters, items, XML definitions and map. The project's own scripts live in the `custom/` subfolder of each type (for example `data/creaturescripts/scripts/custom/` and `data/lib/custom/`). |
 | `data/sql/` | Market schema and migrations. |
-| `client/` | Modules, layouts, images and styles of the project's client. Not a full OTClient distribution. |
-| `launcher/` | Windows launcher (`AntigasLauncher`), the borderless window helper (`AntigasWindow`) and the client packaging script. |
-| `site/` | Website PHP pages, translations and the public download manifest. |
+| `client/` | Modules, layouts, images and styles of the project's client, and the borderless window helper (`client/window`). Not a full OTClient distribution. |
 | `local/` and `compose.yaml` | Localhost environment: empty database, test accounts and client starter. |
-| `tests/` | Tests by language (`cpp/`, `lua/`, `python/`, `php/`, `launcher/`). |
-| `tools/` | Generators (Game Wiki, minimap, quest catalog, client sprites and pictures), lint and release signing. |
+| `tests/` | Tests by language (`cpp/`, `lua/`, `python/`). |
+| `tools/` | Generators (Game Wiki, minimap, quest catalog, client sprites and pictures), and lint. |
 | `docs/` | Build, systems and component guides, and the screenshots of this page. |
 | `config.example.lua` | Configuration template for your own installation. |
 
-The server uses MySQL/MariaDB. The local environment includes a demo database and Docker Compose setup; the full client is distributed in the local release. The private services of the portal and payments are not part of that environment. The production launcher checks ECDSA signatures and SHA-256. See [building and configuration](docs/building.md) and [client, launcher and website](docs/client-and-web.md).
+The server uses MySQL/MariaDB. The local environment includes a demo database and Docker Compose setup; the full client is distributed in the local release. The website, the production launcher and the private services of tibia74.tech (portal and payments) are not part of this repository. See [building and configuration](docs/building.md) and [client](docs/client-and-web.md).
 
 ### Build the server
 

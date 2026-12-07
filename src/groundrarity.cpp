@@ -200,10 +200,13 @@ void GroundRarity::refreshMapStrips(Player& player, const std::vector<GroundRari
 void GroundRarity::sync(Player& player, bool force)
 {
 	const int64_t now = OTSYS_TIME();
-	if (!player.groundRarityProtocol || !player.client || (!force && now - player.lastGroundRaritySync < 1000)) return;
+	// Tile changes and map strips already reach the client as they happen
+	// (updateTile, refreshMapStrips). The scan of the whole viewport is only
+	// the periodic replay, so it does not have to run every second per player.
+	if (!player.groundRarityProtocol || !player.client || (!force && now - player.lastGroundRaritySync < 5000)) return;
 	player.lastGroundRaritySync = now;
-	const bool replay = force || now - player.lastGroundRarityReplay >= 5000;
-	if (replay) player.lastGroundRarityReplay = now;
+	const bool replay = true;
+	player.lastGroundRarityReplay = now;
 	std::map<uint64_t, std::string> visible;
 	const Position& center = player.getPosition();
 	const MapViewport& viewport = player.client->mapViewport;

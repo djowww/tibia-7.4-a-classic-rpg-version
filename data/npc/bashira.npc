@@ -21,7 +21,7 @@ VANISH,!                 -> "Asha Thrazi."
 "farewell"      -> *
 "asha","thrazi" -> *
 "job"           -> "I sell various equipment and buy some stuff."
-"equipment"     -> "I sell shovels, picks, scythes, bags, ropes, backpacks, plates, cups, scrolls, parchments, documents, watches, various sources of light, fishing rods and sixpacks of worms."
+"equipment"     -> "I sell shovels, picks, scythes, bags, ropes, backpacks, plates, cups, scrolls, parchments, documents, watches, various sources of light and fishing rods."
 "goods"         -> *
 "light"         -> "I sell torches, candelabra, and oil."
 "name"          -> "I am Bashira Darkmark."
@@ -90,7 +90,7 @@ VANISH,!                 -> "Asha Thrazi."
 %1,1<%1,"bucket"          -> Type=2873, Data=0, Amount=%1, Price=4*%1,  "Do you want to buy %A buckets for %P gold?", Topic=1
 %1,1<%1,"bottle"          -> Type=2875, Data=0, Amount=%1, Price=3*%1,  "Do you want to buy %A bottles for %P gold?", Topic=1
 
-"worm"          -> "I sell worms only in sixpacks for 5 gold each, how many sixpacks of worms do you want to buy?"
+"worm"          -> "You don't need worms here. A fishing rod is all it takes to fish."
 "worms"         -> *
 %1,"worms" -> "This item or service is no longer available.", Topic=0
 %1,"six","pack" -> *

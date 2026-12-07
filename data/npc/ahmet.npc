@@ -87,7 +87,7 @@ VANISH,!           -> "May enlightenment be your path."
 "cup"           -> Type=2881, Amount=1,  Price=2,    "Do you want to buy a cup for %P gold?", Topic=1
 "plate"         -> Type=2905, Amount=1,  Price=6,    "Do you want to buy a plate for %P gold?", Topic=1
 
-"worm"          -> "I sell worms only in sixpacks for 5 gold each, how many sixpacks of worms do you want to buy?"
+"worm"          -> "You don't need worms here. A fishing rod is all it takes to fish."
 "worms"         -> *
 %1,"worms" -> "This item or service is no longer available.", Topic=0
 %1,"six","pack" -> *
@@ -127,7 +127,7 @@ Topic=3,"yes"                             -> "Sorry, you own none."
 Topic=3,"yes",Amount>1                    -> "Sorry, you do not have so many."
 Topic=3                                   -> "Maybe next time."
 
-"equipment"       -> "I sell shovels, picks, scythes, bags, ropes, backpacks, plates, cups, scrolls, documents, parchments, lightsources and watches. Of course, I sell fishing rods and six-packs of worms, too."
+"equipment"       -> "I sell shovels, picks, scythes, bags, ropes, backpacks, plates, cups, scrolls, documents, parchments, lightsources and watches. Of course, I sell fishing rods, too."
 "goods"           -> *
 "buy"             -> *
 "do","you","sell" -> *

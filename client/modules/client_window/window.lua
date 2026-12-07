@@ -1,7 +1,7 @@
 -- Tela cheia sem borda: o jogo abre sem a barra de titulo do Windows e estes tres
 -- botoes no canto fazem o papel dela (minimizar, modo janela, sair).
 -- O binario (OTCv8) nao tem minimizar e deixa a tela cheia "sempre por cima"; quem
--- resolve isso e o Antigas_window.exe (launcher/AntigasWindow), aberto por aqui.
+-- resolve isso e o Antigas_window.exe (client/window), aberto por aqui.
 WindowControls = {}
 
 local HELPER = 'Antigas_window.exe'

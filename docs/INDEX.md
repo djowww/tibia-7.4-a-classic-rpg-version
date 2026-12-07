@@ -7,7 +7,7 @@ Guias para conhecer o projeto, compilar o servidor e entender seus sistemas.
 - [Apresentação do projeto](../README.md)
 - [Jogar em localhost: servidor, banco e cliente](../local/README.md)
 - [Compilação e configuração](building.md)
-- [Cliente, launcher, minimapa e site](client-and-web.md)
+- [Cliente, minimapa e ajudante de tela cheia](client-and-web.md)
 - [Histórico de mudanças](../CHANGELOG.md)
 
 ## Sistemas e regras
@@ -30,7 +30,6 @@ Scripts em [`tools/`](../tools/), executados a partir da raiz do repositório:
 - [`itemdata.py`](../tools/itemdata.py): lê `items.otb` e `items.xml` para os scripts de wiki e minimapa.
 - [`generate-retired-items.py`](../tools/generate-retired-items.py): gera os ids estáveis dos itens aposentados a partir de `data/items/retired-items.json`.
 - [`check_lua_lint.py`](../tools/check_lua_lint.py) e [`check_script_lint.py`](../tools/check_script_lint.py): lint de Lua, shell scripts e workflows, comparado com as baselines em `tests/`.
-- [`ReleaseSigner/`](../tools/ReleaseSigner/): assina o manifesto das releases do launcher.
 
 ## Desenvolvimento
 

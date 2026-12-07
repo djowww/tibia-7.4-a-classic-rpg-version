@@ -1,4 +1,4 @@
-# Cliente, launcher e site
+# Cliente
 
 O projeto se chama Tibia 7.4 - A classic rpg version, anteriormente Antigas. O cliente distribuído e os serviços existentes ainda podem apresentar o nome anterior e utilizam extensões próprias. A compatibilidade exige os módulos, opcodes e chave pública esperados pelo servidor.
 
@@ -45,29 +45,12 @@ python3 tools/generate-minimap-markers.py
 
 Gere de novo quando o mapa ou os NPCs mudarem. O cliente lê o arquivo em [uiminimap.lua](../client/modules/gamelib/ui/uiminimap.lua) e cria só as marcações próximas da câmera, no andar atual. As setas aparecem a partir do zoom normal; lojas, bancos, templos e quests continuam visíveis com o mapa mais afastado. Elas não são gravadas nas configurações do jogador, então as marcações criadas por ele continuam funcionando como antes, e o menu do botão direito no minimapa tem a opção de esconder ou mostrar as marcações prontas. Ao montar a distribuição de produção, copie o arquivo para a pasta `data/` do cliente junto com o `minimap.otmm`.
 
-## Launcher Windows
+## Ajudante de tela cheia sem borda
 
-O [projeto do launcher](../launcher/AntigasLauncher/AntigasLauncher.csproj) usa Windows Forms, .NET 10 e runtime `win-x64`. Em Windows com o SDK .NET 10, execute na raiz do repositório:
-
-```powershell
-dotnet build launcher/AntigasLauncher/AntigasLauncher.csproj --configuration Release
-dotnet build tools/ReleaseSigner/ReleaseSigner.csproj --configuration Release
-```
-
-Para publicar uma distribuição independente do runtime instalado:
+[client/window/](../client/window/) contém o código do `Antigas_window.exe`, o ajudante que o cliente abre para a tela cheia sem borda (minimizar, Alt+Tab). Ele usa só o compilador do .NET Framework 4 que já vem no Windows:
 
 ```powershell
-dotnet publish launcher/AntigasLauncher/AntigasLauncher.csproj --configuration Release --runtime win-x64 --self-contained true --output build/launcher-publish
+client/window/build.ps1 -OutputExe caminho/do/cliente/Antigas_window.exe
 ```
 
-O projeto já configura publicação em arquivo único. [build-release.ps1](../launcher/build-release.ps1) empacota uma distribuição de cliente fornecida separadamente; não compila o OTClient nem obtém os assets ausentes.
-
-O launcher busca um manifesto por HTTPS e verifica sua assinatura ECDSA P-256 com a chave pública fixada em [ReleaseService.cs](../launcher/AntigasLauncher/ReleaseService.cs). Depois verifica o SHA-256 assinado do ZIP e valida os caminhos extraídos. O código restringe hosts e nomes de pacotes; publicar para outro domínio ou outra chave exige ajustar e distribuir um launcher compatível.
-
-[tools/ReleaseSigner/](../tools/ReleaseSigner/) contém o assinador. A chave privada fica no armazenamento CNG do usuário Windows e não está incluída aqui. [release-public-key.txt](../launcher/release-public-key.txt) contém somente a chave pública de verificação. A assinatura dos pacotes é distinta da assinatura Authenticode de um executável Windows.
-
-## Site PHP
-
-[site/](../site/) contém páginas públicas, estilos, traduções e um manifesto de release. Cadastro e conta dependem da biblioteca privada externa `security.php` e de tabelas de banco que não estão integralmente incluídas aqui. A página inicial (`wiki.php`) funciona sem essas bibliotecas. A rota `coins.php` é uma página informativa sem compras: não carrega bibliotecas de pagamento, não cria pedidos e não exibe dados do recebedor nem códigos de cobrança.
-
-`ANTIGAS_WEB_LIB` permite indicar o diretório dessas bibliotecas. Disponibilize implementações compatíveis e suas configurações privadas antes de executar as páginas; copiar somente `site/` não completa a instalação. Revise também os links e o manifesto de downloads para sua distribuição.
+O site tibia74.tech e o launcher de produção não fazem parte deste repositório.

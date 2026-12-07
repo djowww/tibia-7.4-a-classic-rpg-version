@@ -50,7 +50,7 @@ VANISH,!                   -> "Bye, bye."
 "armor"           -> "I sell jackets, coats, doublets, leather armor, and leather legs. Just tell me what you want to buy."
 "helmet"          -> "I sell leather helmets, studded helmets, and chain helmets. Just tell me what you want to buy."
 "shield"          -> "I sell wooden shields and studded shields. Just tell me what you want to buy."
-"equipment"       -> "I sell torches, bags, scrolls, shovels, picks, backpacks, sickles, scythes, ropes, fishing rods and sixpacks of worms. Just tell me what you want to buy."
+"equipment"       -> "I sell torches, bags, scrolls, shovels, picks, backpacks, sickles, scythes, ropes and fishing rods. Just tell me what you want to buy."
 "do","you","sell" -> "What do you need? I sell weapons, armor, helmets, shields, and equipment."
 "do","you","have" -> *
 
@@ -109,7 +109,7 @@ VANISH,!                   -> "Bye, bye."
 %1,1<%1,"rope"               -> Type=3003, Amount=%1, Price=50*%1,  "Do you want to buy %A ropes for %P gold?", Topic=1
 %1,1<%1,"rod"                -> Type=3483, Amount=%1, Price=150*%1, "Do you want to buy %A fishing rods for %P gold?", Topic=1
 
-"worm"          -> "I sell worms only in sixpacks for 5 gold each, how many sixpacks of worms do you want to buy?"
+"worm"          -> "You don't need worms here. A fishing rod is all it takes to fish."
 "worms"         -> *
 %1,"worms" -> "This item or service is no longer available.", Topic=0
 %1,"six","pack" -> *

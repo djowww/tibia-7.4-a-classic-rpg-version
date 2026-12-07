@@ -22,8 +22,8 @@ Use uma instalação isolada para alterações que dependam do mundo, do banco o
 
 - Scripts próprios do projeto ficam nas subpastas `custom/` de cada tipo em `data/` (por exemplo `data/talkactions/scripts/custom/` e `data/lib/custom/`), separados dos scripts herdados da base.
 - Novos arquivos Lua em `data/lib/custom/` usam camelCase sem prefixo (`explorationChests.lua`, `botDetector.lua`). Os arquivos antigos com prefixo `antigas` mantêm o nome.
-- Testes vão na pasta da linguagem em [`tests/`](tests/README.md): `cpp/`, `lua/`, `python/`, `php/` ou `launcher/`.
-- Módulos do cliente ficam em `client/modules/`, o site em `site/` e o launcher em `launcher/`.
+- Testes vão na pasta da linguagem em [`tests/`](tests/README.md): `cpp/`, `lua/` ou `python/`.
+- Módulos do cliente ficam em `client/modules/`. O site e o launcher de produção não fazem parte deste repositório.
 - Registre mudanças visíveis para jogadores no [CHANGELOG](CHANGELOG.md).
 
 ## Verificações

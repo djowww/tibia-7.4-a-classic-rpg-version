@@ -34,7 +34,7 @@ VANISH,!                   -> "Bye, bye."
 "fluid"     -> "The magic shops have a monopole on fluids now... argl!"
 "magic"     -> *
 
-"equipment"       -> "I sell torches, scrolls, documents, parchments, ropes, fishing rods, sixpacks of worms, arrows, bolts, and a nice helmet."
+"equipment"       -> "I sell torches, scrolls, documents, parchments, ropes, fishing rods, arrows, bolts, and a nice helmet."
 "goods"           -> *
 "do","you","sell" -> *
 "do","you","have" -> *
@@ -62,7 +62,7 @@ VANISH,!                   -> "Bye, bye."
 %1,1<%1,"bolt"            -> Type=3446, Amount=%1, Price=4*%1,   "Do you want to buy %A bolts for %P gold?", Topic=1
 %1,1<%1,"viking","helmet" -> Type=3367, Amount=%1,  Price=265*%1,  "Do you want to buy %A viking helmets for %P gold?", Topic=1
 
-"worm"          -> "I sell worms only in sixpacks for 5 gold each, how many sixpacks of worms do you want to buy?"
+"worm"          -> "You don't need worms here. A fishing rod is all it takes to fish."
 "worms"         -> *
 %1,"worms" -> "This item or service is no longer available.", Topic=0
 %1,"six","pack" -> *

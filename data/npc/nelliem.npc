@@ -22,7 +22,7 @@ VANISH,!           -> "Go...! Learn the secret to green thumbs and may Crunor be
 "name"            -> "I am Nelliem."
 "time"            -> "It's a good time to sow some seeds."
 
-"equipment"       -> "I sell shovels, picks, scythes, machetes, ropes, pitchforks, rakes, hoes, brooms, fishing rods, sixpacks of worms and brandnew crowbars from Kazordoon."
+"equipment"       -> "I sell shovels, picks, scythes, machetes, ropes, pitchforks, rakes, hoes, brooms, fishing rods and brandnew crowbars from Kazordoon."
 "goods"           -> *
 "do","you","sell" -> *
 "do","you","have" -> *
@@ -52,7 +52,7 @@ VANISH,!           -> "Go...! Learn the secret to green thumbs and may Crunor be
 %1,1<%1,"hoe"          -> Type=3455, Amount=%1,  Price=15*%1,  "Do you want to buy %A hoes for %P gold?", Topic=1
 %1,1<%1,"broom"        -> Type=3454, Amount=%1,  Price=12*%1,  "Do you want to buy %A brooms for %P gold?", Topic=1
 
-"worm"          -> "I sell worms only in sixpacks for 5 gold each, how many sixpacks of worms do you want to buy?"
+"worm"          -> "You don't need worms here. A fishing rod is all it takes to fish."
 "worms"         -> *
 %1,"worms" -> "This item or service is no longer available.", Topic=0
 %1,"six","pack" -> *

@@ -22,7 +22,7 @@ VANISH,!           -> "Good bye, may Daraman bless your travels."
 "time"      -> "I would love to tell you the time, but I can not make the watchmaker's kids starve as a gazelle in the heart of the desert."
 "food"      -> "I am deeply sorry but you have to look for that elsewhere."
 
-"equipment"       -> "I sell shovels, picks, scythes, bags, ropes, backpacks, plates, cups, scrolls, documents, parchments, watches, fishing rods and sixpacks of worms. Of course, I sell lightsources, too."
+"equipment"       -> "I sell shovels, picks, scythes, bags, ropes, backpacks, plates, cups, scrolls, documents, parchments, watches and fishing rods. Of course, I sell lightsources, too."
 "goods"           -> *
 "do","you","sell" -> *
 "do","you","have" -> *
@@ -74,7 +74,7 @@ VANISH,!           -> "Good bye, may Daraman bless your travels."
 %1,1<%1,"oil"             -> Type=2874, Data=7,  Amount=%1, Price=20*%1, "Do you want to buy %A vials of oil for %P gold?", Topic=1
 %1,1<%1,"water","hose"    -> Type=2901, Data=1,  Amount=%1, Price=40*%1, "Do you want to buy %A water hoses for %P gold?", Topic=1
 
-"worm"          -> "I sell worms only in sixpacks for 5 gold each, how many sixpacks of worms do you want to buy?"
+"worm"          -> "You don't need worms here. A fishing rod is all it takes to fish."
 "worms"         -> *
 %1,"worms" -> "This item or service is no longer available.", Topic=0
 %1,"six","pack" -> *

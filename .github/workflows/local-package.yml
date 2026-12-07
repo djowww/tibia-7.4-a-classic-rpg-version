@@ -8,7 +8,7 @@ on:
       tag:
         description: Release tag that holds Tibia74-Local-Client.zip
         required: true
-        default: local-test-v2
+        default: local-test-v3
 
 permissions:
   contents: write
@@ -38,6 +38,7 @@ jobs:
           git archive HEAD | tar -x -C "$package"
           unzip -q "$RUNNER_TEMP/Tibia74-Local-Client.zip" -d "$package/local/client"
           test -f "$package/local/client/.local-client-complete"
+          python3 -c 'import json; print(json.load(open("local/client-release.json"))["sha256"])' > "$package/local/client/.local-client-complete"
           (cd "$package" && zip -qr -X "$RUNNER_TEMP/Tibia74-Local-Complete.zip" .)
           (cd "$RUNNER_TEMP" && sha256sum Tibia74-Local-Client.zip Tibia74-Local-Complete.zip > SHA256SUMS.txt && cat SHA256SUMS.txt)
 

@@ -37,7 +37,7 @@ VANISH,!           -> "Good bye."
 "stable",QuestValue(211)=3  -> "My grandpa told me, in the old days there were some behind this cottage. Nothing big though, just small ones, for chicken or rabbits.",SetQuestValue(211,4)
 "stable",QuestValue(211)<3   -> "Sorry speak louder I can't hear you."
 
-"equipment"       -> "I sell torches, fishing rods, sixpacks of worms, ropes, water hoses, backpacks, apples, and maps."
+"equipment"       -> "I sell torches, fishing rods, ropes, water hoses, backpacks, apples, and maps."
 "goods"           -> *
 "do","you","sell" -> *
 "do","you","have" -> *
@@ -53,7 +53,7 @@ VANISH,!           -> "Good bye."
 %1,"torch"      -> Type=2920, Amount=%1, Price=3*%1, "Do you want to buy %A torches for %P gold?", Topic=1
 %1,"apple"      -> Type=3585, Amount=%1, Price=3*%1, "Do you want to buy %A apples for %P gold?", Topic=1
 
-"worm"          -> "I sell worms only in sixpacks for 5 gold each, how many sixpacks of worms do you want to buy?"
+"worm"          -> "You don't need worms here. A fishing rod is all it takes to fish."
 "worms"         -> *
 %1,"worms" -> "This item or service is no longer available.", Topic=0
 %1,"six","pack" -> *

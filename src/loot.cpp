@@ -229,7 +229,7 @@ void LootTracker::publish(Container& corpse, const std::string& monsterName)
 		}
 		send(*recipient, notification(corpse, contents, monsterName, transient.id, *recipient));
 		if (contents.tier > 0 && contents.tier <= 5 && recipient->canSee(corpse.getPosition())) {
-			static const char* names[] = {"", "Incomum", "Raro", "Epico", "Lendario", "Mitico"};
+			static const char* names[] = {"", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"};
 			static const uint8_t colors[] = {0, TEXTCOLOR_LIGHTGREEN, TEXTCOLOR_LIGHTBLUE, TEXTCOLOR_PURPLE, TEXTCOLOR_YELLOW, TEXTCOLOR_RED};
 			static const uint8_t effects[] = {0, CONST_ME_MAGIC_GREEN, CONST_ME_MAGIC_BLUE, CONST_ME_SOUND_PURPLE, CONST_ME_YELLOW_RINGS, CONST_ME_MAGIC_RED};
 			// Send directly to this connection, so the visual never broadcasts to bystanders.

@@ -42,7 +42,9 @@ FLUIDS = {10: "Mana Fluid", 11: "Life Fluid"}
 VIAL = 2874
 GOLD = {3031: 1, 3035: 100, 3043: 10000}  # gold, platinum and crystal coins
 COMPASS = ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"]
-TRAPS = {"flamethrower", "magicthrower", "plaguethrower", "shredderthrower", "deathslicer", "mimic", "illusion"}
+TRAPS = {"flamethrower", "magicthrower", "plaguethrower", "shredderthrower", "deathslicer", "mimic", "illusion",
+         # Tournament Camp training dummies: they cannot be killed.
+         "target dummy", "sparring dummy", "archery target"}
 
 
 def lua(value, indent=0):

@@ -1,4 +1,3 @@
-import json
 import re
 import struct
 import unittest
@@ -44,13 +43,6 @@ class PublicReadmeTests(unittest.TestCase):
             with self.subTest(link_or_phrase=link_or_phrase):
                 self.assertIn(link_or_phrase, readme)
         self.assertNotIn("signed official client", readme)
-
-    def test_readme_launcher_version_matches_release_manifest(self):
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        manifest = json.loads((ROOT / "site/client-release.json").read_text(encoding="utf-8"))
-        match = re.search(r"current version: \*\*v(\d+)\*\*", readme)
-        self.assertIsNotNone(match, "README must name the current launcher version")
-        self.assertEqual(int(match.group(1)), int(manifest["version"]))
 
     def test_repository_has_license_and_changelog(self):
         license_text = (ROOT / "LICENSE").read_text(encoding="utf-8")

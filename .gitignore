@@ -63,3 +63,11 @@ Thumbs.db
 /local/results/
 /local/.client-install-*/
 /local/.client-incomplete-*/
+
+# Website and production launcher of tibia74.tech: kept only on the maintainer's machine.
+/site/
+/launcher/
+/tools/ReleaseSigner/
+/tests/php/
+/tests/launcher/
+/tests/python/test_coin_page_cache.py
