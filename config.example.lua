@@ -44,7 +44,8 @@ blockLoginText = "Server launch: COMING SOON."
 
 deathLosePercent = 10
 
--- Weekly rent is charged from the owner's bank at startup (daily restart) and
+-- Weekly rent is taken from the owner's depot in the house's town at startup
+-- (daily restart; Tibia 7.4 has no bank) and
 -- costs a quarter of the monthly rent in houses.xml. After 7 unpaid warnings the
 -- house is freed and its items go to the owner's depot.
 houseRentPeriod = "weekly"

@@ -137,6 +137,9 @@ bool Mailbox::sendItem(Item* item) const
 				item, item->getItemCount(), nullptr, FLAG_NOLIMIT) == RETURNVALUE_NOERROR) {
 				g_game.transformItem(item, item->getID() + 1);
 				player->onReceiveMail();
+				// The sender is saved without the parcel at once (Game::playerMoveItem):
+				// save the receiver too, or a crash before the autosave loses it.
+				IOLoginData::savePlayer(player);
 				return true;
 			}
 		}

@@ -680,10 +680,6 @@ bool IOLoginData::saveItems(const Player* player, const ItemBlockList& itemList,
 bool IOLoginData::savePlayer(Player* player, bool manageTransaction)
 {
 	if (player->isPersistenceQuarantined()) return false;
-	if (player->getHealth() <= 0) {
-		player->changeHealth(1);
-	}
-
 	Database* db = Database::getInstance();
 	if (!manageTransaction && !db->isStrictTransaction()) return false;
 
@@ -710,6 +706,16 @@ bool IOLoginData::savePlayer(Player* player, bool manageTransaction)
 		}
 	}
 
+	// Conditions loaded from the database wait here until the player enters the
+	// game. A player saved while offline (a parcel, the rent, a lost house) never
+	// does: without this the save erased food, mute and every other condition.
+	for (Condition* condition : player->storedConditionList) {
+		if (condition->isPersistent()) {
+			condition->serialize(propWriteStream);
+			propWriteStream.write<uint8_t>(CONDITIONATTR_END);
+		}
+	}
+
 	size_t conditionsSize;
 	const char* conditions = propWriteStream.getStream(conditionsSize);
 
@@ -719,7 +725,10 @@ bool IOLoginData::savePlayer(Player* player, bool manageTransaction)
 	query << "`level` = " << player->level << ',';
 	query << "`group_id` = " << player->group->id << ',';
 	query << "`vocation` = " << player->getVocationId() << ',';
-	query << "`health` = " << player->health << ',';
+	// A save can run between the lethal hit and the death check (trade, mailbox,
+	// bounty, autosave): store at least 1 health, but never heal the live player,
+	// or the save would cancel the death.
+	query << "`health` = " << std::max<int32_t>(1, player->health) << ',';
 	query << "`healthmax` = " << player->healthMax << ',';
 	query << "`experience` = " << player->experience << ',';
 	query << "`lookbody` = " << static_cast<uint32_t>(player->defaultOutfit.lookBody) << ',';
@@ -784,8 +793,13 @@ bool IOLoginData::savePlayer(Player* player, bool manageTransaction)
 	query << "`skill_fishing` = " << player->skills[SKILL_FISHING].level << ',';
 	query << "`skill_fishing_tries` = " << player->skills[SKILL_FISHING].tries << ',';
 
-	if (manageTransaction && !player->isOffline()) {
-		query << "`onlinetime` = `onlinetime` + " << (time(nullptr) - player->lastLoginSaved) << ',';
+	// Add only the time since the last save that counted it. Adding the whole
+	// session on every save (autosave, trade, mailbox) grew quadratically, went
+	// past the INT column and from then on every save of the player failed.
+	const time_t onlineTimeNow = time(nullptr);
+	const bool countOnlineTime = manageTransaction && !player->isOffline();
+	if (countOnlineTime) {
+		query << "`onlinetime` = LEAST(`onlinetime` + " << std::max<time_t>(0, onlineTimeNow - player->onlineTimeSavedAt) << ", 2147483647),";
 	}
 	query << "`blessings` = " << static_cast<uint32_t>(player->blessings);
 	query << " WHERE `id` = " << player->getGUID();
@@ -943,7 +957,14 @@ if (!storageQuery.execute()) {
 	}
 
 	//End the transaction
-	return !manageTransaction || transaction.commit();
+	if (manageTransaction && !transaction.commit()) {
+		return false;
+	}
+
+	if (countOnlineTime) {
+		player->onlineTimeSavedAt = onlineTimeNow;
+	}
+	return true;
 }
 
 std::string IOLoginData::getNameByGuid(uint32_t guid)

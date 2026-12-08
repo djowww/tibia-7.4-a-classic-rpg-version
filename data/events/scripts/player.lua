@@ -109,6 +109,11 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 		return false
 	end
 
+	-- Furniture packages stay off the floor outside houses; furniture stays inside.
+	if Furniture and not Furniture.onMoveItem(self, item, fromPosition, toPosition, toCylinder) then
+		return false
+	end
+
 	-- No move parcel very heavy
 	if DISABLE_CONTAINER_WEIGHT == 0 and ItemType(item:getId()):isContainer() and item:getWeight() > CONTAINER_WEIGHT then
 		self:sendCancelMessage("Your cannot move this item too heavy.")

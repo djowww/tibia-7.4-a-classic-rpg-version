@@ -28,14 +28,13 @@ VANISH,!                   -> "Daraman's blessings."
 "tibia"           -> "One day I will take my flying carpet to see the whole world."
 "carlin"          -> "I was not there yet. But I plan to travel there one day."
 
-"offer"           -> "I sell flowers, pillows, pottery, decoration, tapestries and containers."
+"offer"           -> "I sell statues, tables, chairs, flowers, pillows, pottery, instruments, decoration, tapestries, containers and things for your home."
 "goods"           -> *
 "do","you","sell" -> *
 "do","you","have" -> *
 "furniture"       -> *
 "equipment"       -> *
 "special"         -> "My offers are extraordinarily cheap, given the fine quality of our stock. Just look at that table!"
-"carpet"          -> "No no, I don't sell any carpets."
 
 @"gen-t-furniture-statues-s.ndb"
 @"gen-t-furniture-tables-s.ndb"
@@ -45,6 +44,7 @@ VANISH,!                   -> "Daraman's blessings."
 @"gen-t-furniture-pottery-s.ndb"
 @"gen-t-furniture-instruments-s.ndb"
 @"gen-t-furniture-decoration-s.ndb"
+@"gen-t-furniture-home-s.ndb"
 @"gen-t-furniture-tapestries-s.ndb"
 @"gen-t-furniture-containers-s.ndb"
 }

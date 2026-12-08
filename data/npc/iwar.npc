@@ -24,7 +24,7 @@ VANISH,!           -> "Guut bye."
 "time"     -> "Time is %T. You needing clock for your house?"
 "news"     -> "You meaning my specials, eh?"
 
-"offer"           -> "Me selling flowers, pillows, pottery, decoration, tapestries and containers."
+"offer"           -> "Me selling statues, tables, chairs, flowers, pillows, pottery, instruments, decoration, tapestries, containers and things for your home."
 "goods"           -> *
 "do","you","sell" -> *
 "do","you","have" -> *
@@ -40,6 +40,7 @@ VANISH,!           -> "Guut bye."
 @"gen-t-furniture-pottery-s.ndb"
 @"gen-t-furniture-instruments-s.ndb"
 @"gen-t-furniture-decoration-s.ndb"
+@"gen-t-furniture-home-s.ndb"
 @"gen-t-furniture-tapestries-s.ndb"
 @"gen-t-furniture-containers-s.ndb"
 }

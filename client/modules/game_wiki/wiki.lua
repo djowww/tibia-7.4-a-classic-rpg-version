@@ -1,4 +1,4 @@
--- Game Wiki: Bestiary (with kill progress), Itempedia, Hunting Guide and Houses.
+-- Game Wiki: Bestiary (a discovery journal that opens with the kills), Itempedia, Hunting Guide and Houses.
 -- The Houses tab reads the live house list of game_houses (opcode 137).
 -- The data files are generated from the server files by tools/generate-game-wiki.py.
 local catalog = dofile('/modules/game_wiki/data/monsters.lua')
@@ -9,7 +9,7 @@ local hunts = dofile('/modules/game_wiki/data/hunts.lua')
 local BESTIARY_OPCODE = 124
 local BESTIARY_MAX_KILLS = 1000
 local MAX_ITEM_ROWS = 120
-local HUNT_PAGE = 6       -- hunts shown at first, and added by "Show more"
+local MAX_HUNT_NEIGHBOURS = 5
 local HUNT_MIN_CREATURES = 4
 local MAP_FLAG_ICON = 9
 local TABS = {'bestiary', 'itempedia', 'hunting', 'houses'}
@@ -28,7 +28,9 @@ local selectedItem = 1
 local itemCategory = 'All'
 local huntVocation, huntLevel, huntMode = 'K', 20, 'solo'
 local huntFromCharacter = false
-local huntShown, huntStatus = HUNT_PAGE, ''
+local huntStatus = ''
+local selectedHunt -- name of the creature whose place is open
+local huntRows = {}
 local houseStatus = ''
 local bestiaryProgress = {}
 local bestiaryCompletedCount = 0
@@ -58,8 +60,7 @@ local function getKillCount(name)
 end
 
 local function matchesProgress(kills)
-	return activeFilter == 'all' or (activeFilter == 'progress' and kills > 0 and kills < BESTIARY_MAX_KILLS)
-		or (activeFilter == 'completed' and kills >= BESTIARY_MAX_KILLS)
+	return activeFilter == 'all' or (activeFilter == 'discovered' and kills > 0) or (activeFilter == 'missing' and kills == 0)
 end
 
 local function child(id)
@@ -91,27 +92,81 @@ end
 
 -- Minimap ---------------------------------------------------------------
 
+-- The wiki owns one temporary flag on the real minimap.
+local function removeMapFlag()
+	if mapFlag and not mapFlag:isDestroyed() then mapFlag:destroy() end
+	mapFlag = nil
+end
+
 function showOnMap(x, y, z, description)
 	local minimap = modules.game_minimap and modules.game_minimap.minimapWidget
 	if not minimap then return end
 	local pos = {x = x, y = y, z = z}
-	if mapFlag and not mapFlag:isDestroyed() then mapFlag:destroy() end
+	removeMapFlag()
 	minimap:setCameraPosition(pos)
 	minimap:addFlag(pos, MAP_FLAG_ICON, description, true)
-	mapFlag = minimap:getFlag(pos)
+	-- A mark the player made on this very tile stays: only the wiki's own
+	-- temporary flag is removed by the next "show on map".
+	local flag = minimap:getFlag(pos)
+	mapFlag = flag and flag.temporary and flag or nil
 	if wikiWindow then
 		child('status'):setText('Shown on the minimap: ' .. description .. '. Use Centre on the minimap to go back.')
 	end
 end
 
 -- Bestiary --------------------------------------------------------------
+-- A discovery journal: a creature the character never killed is a shadow
+-- named "???", and its entry opens one part at each of these kill counts.
+
+local STAGE_KILLS = {1, 100, 500, BESTIARY_MAX_KILLS}
+local STAGES = {
+	{id = 'stageStats', title = 'Stats', widgets = {'healthStat', 'expStat', 'speedStat', 'armorStat', 'summonStat'}},
+	{id = 'stageWhere', title = 'Where', widgets = {'spotsFrame'}},
+	{id = 'stageLoot', title = 'Loot', widgets = {'loot', 'lootScroll', 'lootEmpty'}},
+	{id = 'stageRare', title = 'Rare loot', widgets = {'rareLoot', 'rareScroll', 'rareEmpty', 'rareBonus'}},
+}
+local SHADOW_SIZE, SHADOW_COLUMNS = 48, 16 -- shadows.png, tools/generate-bestiary-shadows.py
+local CELL_COLUMNS, CELL_STEP, CELL_PITCH = 6, 88, 114 -- grid of wiki.otui: cells 108x82, spacing 6
+local NAME_LIMIT = 14
+local LOOT_VISIBLE = 6
+local detailKey
+
+local function stageOf(kills)
+	local stage = 0
+	for _, needed in ipairs(STAGE_KILLS) do
+		if kills >= needed then stage = stage + 1 end
+	end
+	return stage
+end
+
+local function killsLabel(kills)
+	return formatNumber(kills) .. (kills == 1 and ' kill' or ' kills')
+end
+
+local function shortName(name)
+	return #name > NAME_LIMIT and (name:sub(1, NAME_LIMIT - 2) .. '...') or name
+end
+
+local function setShadow(widget, index)
+	widget:setImageClip({
+		x = ((index - 1) % SHADOW_COLUMNS) * SHADOW_SIZE, y = math.floor((index - 1) / SHADOW_COLUMNS) * SHADOW_SIZE,
+		width = SHADOW_SIZE, height = SHADOW_SIZE})
+end
+
+local function discoveredCount()
+	local count = 0
+	for _, monster in ipairs(monsters) do
+		if getKillCount(monster.name) > 0 then count = count + 1 end
+	end
+	return count
+end
 
 local function updateStatus()
 	if not wikiWindow then return end
 	child('xpBonus'):setText(string.format('XP +%.1f%%', bestiaryCompletedCount * 0.2))
 	local text = ''
 	if activeTab == 'bestiary' then
-		text = string.format('Completed %d / %d creatures. Each one grants +0.2%% permanent XP.', bestiaryCompletedCount, #monsters)
+		text = string.format('Discovered %d / %d. Each completed creature grants +0.2%% permanent XP.', discoveredCount(), #monsters)
 	elseif activeTab == 'itempedia' then
 		text = #items .. ' items in the Itempedia. Click a creature to open it in the Bestiary.'
 	elseif activeTab == 'hunting' then
@@ -122,34 +177,14 @@ local function updateStatus()
 	child('status'):setText(text)
 end
 
-local function updateMonsterDetail()
-	local monster = monsters[selectedMonster]
-	if not wikiWindow or not built or not monster then return end
-	local kills = getKillCount(monster.name)
-	local complete = kills >= BESTIARY_MAX_KILLS
-	child('killText'):setText(formatNumber(kills) .. ' / ' .. formatNumber(BESTIARY_MAX_KILLS))
-	child('killProgressBar'):setPercent(kills * 100 / BESTIARY_MAX_KILLS)
-	child('killProgressBar'):setVisible(kills > 0)
-	child('killBonus'):setColor(complete and '#45D145' or '#F0C040')
-	local note = complete and 'Entry complete. +0.2% permanent experience earned.'
-		or 'Kill 1,000 to complete this entry and earn +0.2% permanent experience.'
-	child('killTrack'):setTooltip(note)
-	child('killBonus'):setTooltip(note)
-end
-
 -- The places of a creature become dots on a small map: the surface of the
 -- region that holds them all. A click sends the place to the real minimap.
-local function showSpots(monster)
+local function showSpots(monster, open)
 	local map = child('spotMap')
 	for _, dot in ipairs(mapDots) do dot:destroy() end
 	mapDots = {}
 	local spots = monster.spots
-	local heading = 'WHERE'
-	if monster.places > #spots then
-		heading = string.format('WHERE (%d largest of %d places)', #spots, monster.places)
-	end
-	child('spotsHeading'):setText(heading)
-	if #spots == 0 then return end
+	if not open or #spots == 0 then return end
 
 	local minX, maxX, minY, maxY = math.huge, -math.huge, math.huge, -math.huge
 	for _, spot in ipairs(spots) do
@@ -157,7 +192,7 @@ local function showSpots(monster)
 		minY, maxY = math.min(minY, spot.y), math.max(maxY, spot.y)
 	end
 	local width, height = map:getWidth(), map:getHeight()
-	if width < 50 or height < 50 then width, height = 420, 150 end -- not laid out yet
+	if width < 50 or height < 50 then width, height = 104, 86 end -- not laid out yet
 	local fit = math.min(width / (maxX - minX + 80), height / (maxY - minY + 80))
 	local zoom = math.max(-5, math.min(0, math.floor(math.log(fit) / math.log(2))))
 	map:setZoom(zoom)
@@ -173,40 +208,103 @@ local function showSpots(monster)
 	end
 end
 
+-- Fills one loot box with the drops whose rarity passes the test. Returns how many.
+local function fillLoot(panelId, scrollId, emptyId, monster, open, wanted)
+	local panel = child(panelId)
+	panel:destroyChildren()
+	if not open then return 0 end
+	local count = 0
+	for _, entry in ipairs(monster.loot) do
+		if wanted(entry.r) then
+			count = count + 1
+			local cell = g_ui.createWidget('WikiLootCell', panel)
+			cell.item:setItemId(entry.id)
+			cell:setBorderColor(RARITY_COLOR[entry.r] or RARITY_COLOR[4])
+			local name = entry.max > 1 and (entry.name .. ' (up to ' .. entry.max .. ')') or entry.name
+			cell:setTooltip(name .. '\n' .. (RARITY[entry.r] or ''))
+			local target = itemById[entry.id]
+			if target then cell.onClick = function() openItem(target) end end
+		end
+	end
+	child(emptyId):setVisible(count == 0)
+	child(scrollId):setVisible(count > LOOT_VISIBLE)
+	return count
+end
+
+-- The kill numbers follow every kill; the boxes are only rebuilt when the
+-- creature or its stage changes.
+local function updateMonsterDetail(force)
+	local monster = monsters[selectedMonster]
+	if not wikiWindow or not built or not monster then return end
+	local kills = getKillCount(monster.name)
+	local stage = stageOf(kills)
+	local known = stage > 0
+	local complete = kills >= BESTIARY_MAX_KILLS
+
+	child('preview'):setVisible(known)
+	child('previewShadow'):setVisible(not known)
+	child('monsterName'):setText(known and monster.name or '???')
+	child('killCount'):setText(killsLabel(kills))
+	child('killCount'):setColor(known and '#CFCFCF' or '#929292')
+	local nextLabel = child('killNext')
+	nextLabel:setText(complete and 'complete' or ('next at ' .. formatNumber(STAGE_KILLS[stage + 1])))
+	nextLabel:setColor(complete and '#45D145' or '#929292')
+	child('killText'):setText(formatNumber(kills) .. ' / ' .. formatNumber(BESTIARY_MAX_KILLS))
+	child('killProgressBar'):setPercent(kills * 100 / BESTIARY_MAX_KILLS)
+	child('killProgressBar'):setVisible(kills > 0)
+	child('killTrack'):setTooltip(complete and 'Entry complete. +0.2% permanent experience earned.'
+		or 'Kill 1,000 to complete this entry and earn +0.2% permanent experience.')
+
+	local key = selectedMonster .. ':' .. stage
+	if key == detailKey and not force then return end
+	detailKey = key
+
+	for index, info in ipairs(STAGES) do
+		local open = stage >= index
+		local box = child(info.id)
+		box.title:setText(info.title)
+		box.title:setColor(open and '#FFFFFF' or '#929292')
+		box.title:setBackgroundColor(open and '#333333' or '#222222')
+		box:setBackgroundColor(open and '#1F1F1F' or '#1A1A1A')
+		box:setBorderColor(open and '#444444' or '#3A3A3A')
+		box.lock:setText('?\n' .. killsLabel(STAGE_KILLS[index]))
+		box.lock:setVisible(not open)
+		for _, id in ipairs(info.widgets) do child(id):setVisible(open) end
+	end
+
+	if stage >= 1 then
+		child('healthStat').value:setText(formatNumber(monster.health))
+		child('expStat').value:setText(formatNumber(monster.experience))
+		child('speedStat'):setText('speed ' .. (monster.speed or 0))
+		child('armorStat'):setText('armor ' .. (monster.armor or 0))
+		local summon = child('summonStat')
+		summon:setVisible(monster.manacost > 0)
+		if monster.manacost > 0 then
+			local ways = {}
+			if monster.summon then ways[#ways + 1] = 'summon' end
+			if monster.convince then ways[#ways + 1] = 'convince' end
+			summon.value:setText(formatNumber(monster.manacost))
+			summon:setTooltip('Mana needed to ' .. table.concat(ways, ' or ') .. ' it.')
+		end
+	end
+
+	local where = child('stageWhere')
+	where:setTooltip(stage >= 2 and monster.places > #monster.spots
+		and string.format('The %d largest of %d places.', #monster.spots, monster.places) or '')
+	showSpots(monster, stage >= 2)
+	fillLoot('loot', 'lootScroll', 'lootEmpty', monster, stage >= 3, function(rarity) return rarity >= 3 end)
+	local rare = fillLoot('rareLoot', 'rareScroll', 'rareEmpty', monster, stage >= 4, function(rarity) return rarity < 3 end)
+	child('rareBonus'):setVisible(stage >= 4 and rare <= 3)
+end
+
 local function showMonster(index)
 	local monster = monsters[index]
 	if not wikiWindow or not monster then return end
 	selectedMonster = index
 	for _, row in ipairs(monsterRows) do row:setOn(row.monsterId == index) end
-
 	setCreaturePreview(child('preview'), monster.look, 64)
-	child('monsterName'):setText(monster.name)
-	child('healthStat').value:setText(formatNumber(monster.health))
-	child('expStat').value:setText(formatNumber(monster.experience))
-	local summon = child('summonStat')
-	summon:setVisible(monster.manacost > 0)
-	if monster.manacost > 0 then
-		local ways = {}
-		if monster.summon then ways[#ways + 1] = 'summon' end
-		if monster.convince then ways[#ways + 1] = 'convince' end
-		summon.value:setText(formatNumber(monster.manacost))
-		summon:setTooltip('Mana needed to ' .. table.concat(ways, ' or ') .. ' it.')
-	end
-	updateMonsterDetail()
-	showSpots(monster)
-
-	local loot = child('loot')
-	loot:destroyChildren()
-	for _, entry in ipairs(monster.loot) do
-		local cell = g_ui.createWidget('WikiLootCell', loot)
-		cell.item:setItemId(entry.id)
-		cell:setBorderColor(RARITY_COLOR[entry.r] or RARITY_COLOR[4])
-		local name = entry.max > 1 and (entry.name .. ' (up to ' .. entry.max .. ')') or entry.name
-		cell:setTooltip(name .. '\n' .. (RARITY[entry.r] or ''))
-		local target = itemById[entry.id]
-		if target then cell.onClick = function() openItem(target) end end
-	end
-	child('lootEmpty'):setVisible(#monster.loot == 0)
+	setShadow(child('previewShadow'), index)
+	updateMonsterDetail(true)
 end
 
 local function refreshMonsterList(resetScroll)
@@ -214,8 +312,13 @@ local function refreshMonsterList(resetScroll)
 	local list, scrollbar = child('bestiaryList'), child('bestiaryScroll')
 	local text = child('bestiarySearch'):getText():lower()
 	local visible = {}
+	local discovered, completed = 0, 0
 	for index, monster in ipairs(monsters) do
-		if matchesProgress(getKillCount(monster.name)) and (text == '' or monster.name:lower():find(text, 1, true)) then
+		local kills = getKillCount(monster.name)
+		if kills > 0 then discovered = discovered + 1 end
+		if kills >= BESTIARY_MAX_KILLS then completed = completed + 1 end
+		-- An undiscovered creature has no name to search for.
+		if matchesProgress(kills) and (text == '' or (kills > 0 and monster.name:lower():find(text, 1, true))) then
 			visible[#visible + 1] = index
 		end
 	end
@@ -231,7 +334,8 @@ local function refreshMonsterList(resetScroll)
 			local monster = monsters[index]
 			local row = g_ui.createWidget('WikiMonsterCell', list)
 			row.monsterId = index
-			setCreaturePreview(row.creature, monster.look, 32)
+			setCreaturePreview(row.art.creature, monster.look, SHADOW_SIZE)
+			setShadow(row.art.shadow, index)
 			row.onClick = function() showMonster(index) end
 			monsterRows[#monsterRows + 1] = row
 		end
@@ -239,22 +343,32 @@ local function refreshMonsterList(resetScroll)
 	for _, row in ipairs(monsterRows) do
 		local name = monsters[row.monsterId].name
 		local kills = getKillCount(name)
-		local complete = kills >= BESTIARY_MAX_KILLS
-		row.track.bar:setWidth(math.floor(38 * kills / BESTIARY_MAX_KILLS))
-		row.track.bar:setBackgroundColor(complete and '#45D145' or '#2FA32F')
-		row:setBackgroundColor(complete and '#1F3A1F' or '#262626')
-		row:setTooltip(name .. '\n' .. killText(kills))
+		local stage = stageOf(kills)
+		local known = stage > 0
+		row.art.creature:setVisible(known)
+		row.art.shadow:setVisible(not known)
+		row.name:setText(known and shortName(name) or '???')
+		row.name:setColor(known and '#FFFFFF' or '#929292')
+		for index = 1, #STAGE_KILLS do
+			local pip = row.pips['pip' .. index]
+			local on = index <= stage
+			pip:setBackgroundColor(on and (stage == #STAGE_KILLS and '#3FA63F' or '#B8B8B8') or '#1A1A1A')
+			pip:setBorderColor(on and '#000000' or '#555555')
+		end
+		row:setTooltip(known and (name .. '\n' .. killText(kills)) or 'Not discovered yet.')
 		row:setOn(row.monsterId == selectedMonster)
 	end
+	child('bestiaryCounter'):setText(string.format('Discovered %d / %d', discovered, #monsters))
+	child('bestiaryComplete'):setText('Complete ' .. completed)
 	child('bestiaryEmpty'):setVisible(#visible == 0)
-	for _, filter in ipairs({'all', 'progress', 'completed'}) do
+	for _, filter in ipairs({'all', 'discovered', 'missing'}) do
 		child('filter_' .. filter):setOn(activeFilter == filter)
 	end
 	if resetScroll then scrollbar:setValue(0) elseif rebuild then scrollbar:setValue(oldScroll) end
 end
 
 function setProgressFilter(value)
-	if value ~= 'all' and value ~= 'progress' and value ~= 'completed' then return end
+	if value ~= 'all' and value ~= 'discovered' and value ~= 'missing' then return end
 	activeFilter = value
 	refreshMonsterList(true)
 end
@@ -268,7 +382,14 @@ function openMonster(index)
 	showMonster(index)
 	for position, row in ipairs(monsterRows) do
 		if row.monsterId == index then
-			child('bestiaryScroll'):setValue(math.max(0, (math.floor((position - 1) / 5) - 2) * (row:getHeight() + 2)))
+			-- A narrow window has fewer columns, and a list that was just
+			-- rebuilt only knows its new height after the layout runs.
+			local columns = math.floor((child('bestiaryList'):getWidth() + 6) / CELL_PITCH)
+			if columns < 1 then columns = CELL_COLUMNS end
+			local value = math.max(0, (math.floor((position - 1) / columns) - 1) * CELL_STEP)
+			addEvent(function()
+				if wikiWindow and selectedMonster == index then child('bestiaryScroll'):setValue(value) end
+			end)
 			break
 		end
 	end
@@ -342,6 +463,7 @@ local function refreshItemList(resetScroll)
 				row.itemIndex = index
 				setItemIcon(row.item, item)
 				row.name:setText(item.name)
+				row:setTooltip(item.name) -- long names do not fit the row
 				row.info:setText(item.cat)
 				row:setOn(index == selectedItem)
 				row.onClick = function() showItem(index) end
@@ -377,11 +499,11 @@ end
 -- Hunting Guide ---------------------------------------------------------
 
 local RISK = {
-	{text = 'Safe', color = '#45D145'},
-	{text = 'Careful', color = '#F0C040'},
-	{text = 'Dangerous', color = '#E06060'},
+	{text = 'Safe', color = '#45D145', skull = 'green'},
+	{text = 'Careful', color = '#F0C040', skull = 'yellow'},
+	{text = 'Dangerous', color = '#E06060', skull = 'red'},
 }
-local PIP_ON, PIP_OFF = '#F0C040', '#4A4A4A'
+local SKULL_IMG = '/images/game/skulls/skull_'
 
 local function huntBand(hunt)
 	if huntMode == 'party' then return hunt.party end
@@ -401,16 +523,93 @@ local function huntRisk(hunt, band)
 	return risk, names
 end
 
-local function setPips(widget, amount)
-	for index = 1, 3 do
-		widget['p' .. index]:setBackgroundColor(index <= amount and PIP_ON or PIP_OFF)
-	end
-end
-
 local function huntPlace(hunt)
 	local area, floor = hunt.area:match('^(.-), floor ([+-])%d+$')
 	if not area then return hunt.area end
 	return area .. (floor == '-' and ', underground' or ', upstairs')
+end
+
+local function huntRiskText(entry)
+	local text = RISK[entry.risk].text
+	if #entry.danger > 0 then return text .. ': ' .. table.concat(entry.danger, ', ') .. ' nearby' end
+	if entry.risk == 2 then return text .. ': start of the level range' end
+	return text
+end
+
+-- The sheet of one place: numbers, the spot on a small map and who lives there.
+local function showHunt(entry)
+	child('huntSheet'):setVisible(entry ~= nil)
+	child('huntEmpty'):setVisible(entry == nil)
+	selectedHunt = entry and entry.hunt.name or nil
+	for _, row in ipairs(huntRows) do row:setOn(row.huntName == selectedHunt) end
+	if not entry then return end
+	local hunt, band = entry.hunt, huntBand(entry.hunt)
+	local target = monsterByName[hunt.name]
+	if target then child('huntPreview'):setOutfit(monsters[target].look) end
+	child('huntName'):setText(hunt.name)
+	child('huntPlace'):setText(huntPlace(hunt))
+	local risk = RISK[entry.risk]
+	child('huntRiskIcon'):setImageSource(SKULL_IMG .. risk.skull)
+	child('huntRisk'):setText(huntRiskText(entry))
+	child('huntRisk'):setColor(risk.color)
+
+	local function stat(id, value, label)
+		local widget = child(id)
+		widget.value:setText(value)
+		widget.label:setText(label)
+	end
+	stat('huntStatLevel', band[1] .. ' - ' .. band[2], 'level')
+	stat('huntStatExp', formatNumber(hunt.exp), 'xp per kill')
+	stat('huntStatGold', formatNumber(hunt.gp or 0), 'gp per kill')
+	stat('huntStatSpawns', 'x' .. (hunt.n or 0), 'spawns here')
+
+	local pos = {x = hunt.x, y = hunt.y, z = hunt.z}
+	local map = child('huntSpotMap')
+	map:setZoom(1)
+	map:setCameraPosition(pos)
+	map:setCrossPosition(pos)
+
+	local dangerLevel = {}
+	for _, danger in ipairs(hunt.danger or {}) do dangerLevel[danger[1]] = danger[2] end
+	local list = child('huntNeighbours')
+	list:destroyChildren()
+	-- Strong neighbours are always listed, even when too few of them live
+	-- here to make the list of the place.
+	local listed, strangers = {}, {}
+	for index, creature in ipairs(hunt.mon) do
+		if index <= MAX_HUNT_NEIGHBOURS then listed[creature[1]] = true end
+	end
+	for _, danger in ipairs(hunt.danger or {}) do
+		if not listed[danger[1]] and #strangers < 2 then strangers[#strangers + 1] = danger[1] end
+	end
+	local shown = {}
+	for index, creature in ipairs(hunt.mon) do
+		if index <= MAX_HUNT_NEIGHBOURS + 1 - #strangers and index <= MAX_HUNT_NEIGHBOURS then shown[#shown + 1] = creature end
+	end
+	for _, name in ipairs(strangers) do shown[#shown + 1] = {name} end
+	for _, creature in ipairs(shown) do
+		local name, count = creature[1], creature[2]
+		local row = g_ui.createWidget('WikiHuntNeighbour', list)
+		local neighbour = monsterByName[name]
+		if neighbour then
+			setCreaturePreview(row.frame.creature, monsters[neighbour].look, 32)
+			row:setTooltip('Open ' .. name .. ' in the Bestiary.')
+			row.onClick = function() openMonster(neighbour) end
+		end
+		row.name:setText(name)
+		if dangerLevel[name] then
+			row.name:setColor(RISK[3].color)
+			row.count:setText((count and ('x' .. count .. '   ') or '') .. 'Lv ' .. dangerLevel[name] .. '+')
+			row.count:setColor(RISK[3].color)
+		else
+			row.count:setText('x' .. count)
+		end
+	end
+
+	child('huntShowMap').onClick = function() showOnMap(hunt.x, hunt.y, hunt.z, hunt.name .. ' hunt') end
+	local open = child('huntOpenBestiary')
+	open:setEnabled(target ~= nil)
+	open.onClick = function() if target then openMonster(target) end end
 end
 
 local function refreshHunts()
@@ -431,68 +630,46 @@ local function refreshHunts()
 			if not current or (hunt.n or 0) > (current.n or 0) then best[hunt.name] = hunt end
 		end
 	end
-	local ideal = ((huntLevel + 2) / 1.65) ^ 2 -- experience of the strongest creature this level takes on
-	local fit, golds = {}, {}
+	local fit = {}
 	for _, name in ipairs(order) do
 		local hunt = best[name]
 		local risk, names = huntRisk(hunt, huntBand(hunt))
 		local score = hunt.exp * (risk == 3 and 0.5 or (risk == 2 and 0.85 or 1))
 		if (hunt.n or 0) < HUNT_MIN_CREATURES then score = score * 0.4 end
 		fit[#fit + 1] = {hunt = hunt, risk = risk, danger = names, score = score}
-		golds[#golds + 1] = hunt.gp or 0
 	end
 	table.sort(fit, function(a, b) if a.score ~= b.score then return a.score > b.score end return a.hunt.name < b.hunt.name end)
-	table.sort(golds)
-	local lowGold, highGold = golds[math.ceil(#golds / 3)] or 0, golds[math.ceil(#golds * 2 / 3)] or 0
 
 	local list = child('huntList')
 	list:destroyChildren()
-	local shown = math.min(#fit, huntShown)
-	for position = 1, shown do
-		local entry = fit[position]
+	huntRows = {}
+	local chosen
+	for _, entry in ipairs(fit) do
 		local hunt, band = entry.hunt, huntBand(entry.hunt)
-		local card = g_ui.createWidget('WikiHuntCard', list)
+		local row = g_ui.createWidget('WikiHuntRow', list)
+		row.huntName = hunt.name
 		local target = monsterByName[hunt.name]
-		if target then setCreaturePreview(card.frame.creature, monsters[target].look, 32) end
-		card.title:setText(hunt.name)
-		card.level:setText('Lv ' .. band[1] .. '-' .. band[2])
-		card.place:setText(huntPlace(hunt))
-		local ratio = hunt.exp / ideal
-		setPips(card.xp, ratio >= 0.5 and 3 or (ratio >= 0.2 and 2 or 1))
-		local gold = hunt.gp or 0
-		setPips(card.loot, gold > highGold and 3 or (gold > lowGold and 2 or 1))
-		local risk = RISK[entry.risk]
-		card.riskDot:setBackgroundColor(risk.color)
-		card.risk:setText(risk.text)
-		card.risk:setColor(risk.color)
-
-		local names = {}
-		for _, creature in ipairs(hunt.mon) do names[#names + 1] = creature[2] .. ' ' .. creature[1] end
-		local tooltip = 'Lives here: ' .. table.concat(names, ', ')
-			.. string.format('\n%s xp and about %d gp per kill', formatNumber(hunt.exp), gold)
-		if #entry.danger > 0 then tooltip = tooltip .. '\nBeware: ' .. table.concat(entry.danger, ', ') end
-		if target then tooltip = tooltip .. '\nClick to open ' .. hunt.name .. ' in the Bestiary.' end
-		card:setTooltip(tooltip)
-		if target then card.onClick = function() openMonster(target) end end
-		card.map.onClick = function() showOnMap(hunt.x, hunt.y, hunt.z, hunt.name .. ' hunt') end
+		if target then setCreaturePreview(row.frame.creature, monsters[target].look, 32) end
+		row.name:setText(hunt.name)
+		row.level:setText('Lv ' .. band[1] .. '-' .. band[2])
+		row.riskIcon:setImageSource(SKULL_IMG .. RISK[entry.risk].skull)
+		row.xp:setText(formatNumber(hunt.exp))
+		row:setTooltip(huntPlace(hunt) .. '\n' .. huntRiskText(entry))
+		row.onClick = function() showHunt(entry) end
+		huntRows[#huntRows + 1] = row
+		if hunt.name == selectedHunt then chosen = entry end
 	end
-	child('huntEmpty'):setVisible(shown == 0)
-	child('huntMore'):setEnabled(shown < #fit)
-	huntStatus = shown == 0 and 'No hunt for this choice.'
-		or string.format('Best %d of %d hunts for a level %d %s.', shown, #fit, huntLevel,
+	showHunt(chosen or fit[1])
+	huntStatus = #fit == 0 and 'No hunt for this choice.'
+		or string.format('%d hunts for a level %d %s, best first. One place per creature.', #fit, huntLevel,
 			huntMode == 'party' and 'party' or VOCATION_NAME[huntVocation])
 	if activeTab == 'hunting' then updateStatus() end
 end
 
 local function resetHunts()
-	huntShown = HUNT_PAGE
+	selectedHunt = nil
 	refreshHunts()
 	if wikiWindow and built then child('huntScroll'):setValue(0) end
-end
-
-function showMoreHunts()
-	huntShown = huntShown + HUNT_PAGE
-	refreshHunts()
 end
 
 function setHuntVocation(vocation)
@@ -606,7 +783,9 @@ local function showHouseMap(h, houses, mine)
 		map:centerInPosition(marker, other.entry)
 		houseMarkers[#houseMarkers + 1] = marker
 	end
-	map:setCrossPosition(h.entry)
+	-- A copy: the minimap writes the floor it shows into the position of its
+	-- cross, and h.entry is the house list of game_houses itself.
+	map:setCrossPosition({x = h.entry.x, y = h.entry.y, z = h.entry.z})
 end
 
 function showHouse(id)
@@ -646,9 +825,9 @@ function showHouse(id)
 	end
 	lines:setHeight(#rows * 16)
 	if state == 'free' then
-		child('houseHint'):setText('Buy it at the door: right-click the door, then Buy house. You pay the price from your backpack and bank; the rent comes from your bank every week.')
+		child('houseHint'):setText('Buy it at the door: right-click the door, then Buy house. You pay the price with the money in your backpack; the rent comes from your depot in this town every week.')
 	elseif state == 'mine' then
-		child('houseHint'):setText('Your house. Keep the weekly rent in the bank. To give it up, right-click the door and choose Leave house.')
+		child('houseHint'):setText('Your house. Keep the weekly rent in your depot in this town. To give it up, right-click the door and choose Leave house.')
 	else
 		child('houseHint'):setText('This house has an owner. It becomes free if the owner leaves it or stops paying the rent.')
 	end
@@ -805,9 +984,11 @@ local function onGameEnd()
 	bestiaryCompletedCount = 0
 	activeFilter = 'all'
 	huntFromCharacter = false
-	huntShown = HUNT_PAGE
+	selectedHunt = nil
 	selectedHouse, houseTownIds = nil, {}
-	mapFlag = nil
+	-- The minimap widget outlives the session: a flag left there could never
+	-- be removed by the wiki again and would show to the next character.
+	removeMapFlag()
 	hide()
 	updateVisibleProgress()
 end
@@ -858,12 +1039,14 @@ function init()
 	if map.onAddAutomapFlag then
 		disconnect(g_game, {onAddAutomapFlag = map.onAddAutomapFlag, onRemoveAutomapFlag = map.onRemoveAutomapFlag})
 	end
-	map = child('houseSpotMap')
-	map.autowalk = false
-	map.guideFlags = nil
-	map.onMouseRelease = function() return true end
-	if map.onAddAutomapFlag then
-		disconnect(g_game, {onAddAutomapFlag = map.onAddAutomapFlag, onRemoveAutomapFlag = map.onRemoveAutomapFlag})
+	for _, id in ipairs({'houseSpotMap', 'huntSpotMap'}) do
+		map = child(id)
+		map.autowalk = false
+		map.guideFlags = nil
+		map.onMouseRelease = function() return true end
+		if map.onAddAutomapFlag then
+			disconnect(g_game, {onAddAutomapFlag = map.onAddAutomapFlag, onRemoveAutomapFlag = map.onRemoveAutomapFlag})
+		end
 	end
 
 	connect(g_game, {onGameStart = onGameStart, onGameEnd = onGameEnd})
@@ -888,8 +1071,10 @@ function terminate()
 	disconnect(rootWidget, {onGeometryChange = resizeWiki})
 	disconnect(g_game, {onGameStart = onGameStart, onGameEnd = onGameEnd})
 	ProtocolGame.unregisterExtendedOpcode(BESTIARY_OPCODE)
+	removeMapFlag()
 	if wikiWindow then wikiWindow:destroy() end
 	wikiWindow, monsterRows, itemRows, houseRows, mapDots, mapFlag, built = nil, {}, {}, {}, {}, nil, false
+	detailKey = nil
 	houseTownIds = {}
 end
 
@@ -900,6 +1085,11 @@ function show()
 	build()
 	refreshMonsterList(false)
 	if activeTab == 'houses' then refreshHouseList(false) end
+	-- A new login with the Hunting Guide already open: setTab is not called again.
+	if activeTab == 'hunting' and not huntFromCharacter then
+		huntFromCharacter = true
+		useMyCharacter()
+	end
 	updateStatus()
 	wikiWindow:show()
 	wikiWindow:raise()

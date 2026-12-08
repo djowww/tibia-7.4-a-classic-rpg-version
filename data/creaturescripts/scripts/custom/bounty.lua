@@ -6,11 +6,11 @@ function onDeath(player, corpse, killer, mostDamageKiller, unjustified, mostDama
 	local bounty = player:getBounty()
 	if bounty > 0 and hunter and hunter ~= player then
 		player:setBounty(0)
-		hunter:setBankBalance(hunter:getBankBalance() + bounty)
+		hunter:addMoney(bounty)
 		-- Salva na hora: quem morreu ja e salvo com a recompensa zerada, e uma
 		-- queda do servidor antes do save automatico faria o ouro sumir.
 		hunter:save()
-		hunter:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You collected the bounty of %d gold on %s. It was sent to your bank account.", bounty, player:getName()))
+		hunter:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format("You collected the bounty of %d gold on %s. The gold went to your backpack; what does not fit there goes to your depot.", bounty, player:getName()))
 		Game.broadcastMessage(string.format("%s collected the bounty of %d gold on the head of %s.", hunter:getName(), bounty, player:getName()), MESSAGE_STATUS_WARNING)
 	end
 

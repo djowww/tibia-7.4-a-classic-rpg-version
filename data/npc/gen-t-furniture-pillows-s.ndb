@@ -29,6 +29,22 @@ Topic=84, "green"      -> Type=2396, Amount=1, Price=25, "You want to buy a gree
 Topic=84, "yellow"     -> Type=2397, Amount=1, Price=25, "You want to buy a yellow, square pillow for %P gold?", Topic=81
 "heart", "pillow"      -> Type=2393, Amount=1, Price=30, "You want to buy a heart pillow for %P gold?", Topic=81
 
+"small", "purple", "pillow"      -> Type=2386, Amount=1, Price=20, "You want to buy a small, purple pillow for %P gold?", Topic=81
+"small", "green", "pillow"       -> Type=2387, Amount=1, Price=20, "You want to buy a small, green pillow for %P gold?", Topic=81
+"small", "red", "pillow"         -> Type=2388, Amount=1, Price=20, "You want to buy a small, red pillow for %P gold?", Topic=81
+"small", "blue", "pillow"        -> Type=2389, Amount=1, Price=20, "You want to buy a small, blue pillow for %P gold?", Topic=81
+"small", "orange", "pillow"      -> Type=2390, Amount=1, Price=20, "You want to buy a small, orange pillow for %P gold?", Topic=81
+"small", "turquoise", "pillow"   -> Type=2391, Amount=1, Price=20, "You want to buy a small, turquoise pillow for %P gold?", Topic=81
+"small", "white", "pillow"       -> Type=2392, Amount=1, Price=20, "You want to buy a small, white pillow for %P gold?", Topic=81
+"round", "blue", "pillow"        -> Type=2398, Amount=1, Price=25, "You want to buy a blue, round pillow for %P gold?", Topic=81
+"round", "purple", "pillow"      -> Type=2400, Amount=1, Price=25, "You want to buy a purple, round pillow for %P gold?", Topic=81
+"round", "red", "pillow"         -> Type=2399, Amount=1, Price=25, "You want to buy a red, round pillow for %P gold?", Topic=81
+"round", "turquoise", "pillow"   -> Type=2401, Amount=1, Price=25, "You want to buy a turquoise, round pillow for %P gold?", Topic=81
+"square", "blue", "pillow"       -> Type=2394, Amount=1, Price=25, "You want to buy a blue, square pillow for %P gold?", Topic=81
+"square", "red", "pillow"        -> Type=2395, Amount=1, Price=25, "You want to buy a red, square pillow for %P gold?", Topic=81
+"square", "green", "pillow"      -> Type=2396, Amount=1, Price=25, "You want to buy a green, square pillow for %P gold?", Topic=81
+"square", "yellow", "pillow"     -> Type=2397, Amount=1, Price=25, "You want to buy a yellow, square pillow for %P gold?", Topic=81
+
 Topic=81,"yes",Premium,CountMoney>=Price -> "Here you are.", DeleteMoney, Create(Type)
 Topic=81,"yes",CountMoney>=Price         -> "I'm sorry, but you need a premium account if you want to buy furniture."
 Topic=81,"yes"                           -> "Come back, when you have enough money."

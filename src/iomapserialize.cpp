@@ -22,6 +22,10 @@
 #include "iomapserialize.h"
 #include "game.h"
 #include "bed.h"
+#include "house.h"
+#include "housetile.h"
+
+#include <set>
 
 extern Game g_game;
 
@@ -58,7 +62,10 @@ void IOMapSerialize::loadHouseItems(Map* map)
 		}
 
 		while (item_count--) {
-			loadItem(propStream, tile);
+			if (!loadItem(propStream, tile)) {
+				// the stream is out of step: what follows would be read as other items
+				break;
+			}
 		}
 	} while (result->next());
 	std::cout << "> Loaded house items in: " << (OTSYS_TIME() - start) / (1000.) << " s" << std::endl;
@@ -84,6 +91,7 @@ bool IOMapSerialize::saveHouseItems()
 	DBInsert stmt("INSERT INTO `tile_store` (`house_id`, `data`) VALUES ");
 
 	PropWriteStream stream;
+	std::set<const Tile*> savedWalls;
 	for (const auto& it : g_game.map.houses.getHouses()) {
 		//save house items
 		House* house = it.second;
@@ -100,6 +108,30 @@ bool IOMapSerialize::saveHouseItems()
 				stream.clear();
 			}
 		}
+
+		// Hanging furniture of a kit (wall lamps, blackboards) sits on the wall west or
+		// north of a house tile; such a wall is often not a tile of the house.
+		for (HouseTile* tile : house->getTiles()) {
+			const Position& pos = tile->getPosition();
+			for (int side = 0; side < 2; ++side) {
+				const Tile* wall = g_game.map.getTile(side == 0 ? pos.x - 1 : pos.x, side == 0 ? pos.y : pos.y - 1, pos.z);
+				if (!wall || dynamic_cast<const HouseTile*>(wall) || !savedWalls.insert(wall).second) {
+					continue;
+				}
+
+				saveTile(stream, wall, true);
+
+				size_t attributesSize;
+				const char* attributes = stream.getStream(attributesSize);
+				if (attributesSize > 0) {
+					query << house->getId() << ',' << db->escapeBlob(attributes, attributesSize);
+					if (!stmt.addRow(query)) {
+						return false;
+					}
+					stream.clear();
+				}
+			}
+		}
 	}
 
 	if (!stmt.execute()) {
@@ -111,6 +143,31 @@ bool IOMapSerialize::saveHouseItems()
 	std::cout << "> Saved house items in: " <<
 	          (OTSYS_TIME() - start) / (1000.) << " s" << std::endl;
 	return success;
+}
+
+// Furniture built from a furniture kit (data/lib/custom/furniture.lua) is not part of the
+// map: it has to be stored and created again even when it cannot be moved.
+static bool isKitFurniture(const Item* item)
+{
+	return item->getActionId() == FURNITURE_PIECE_ACTIONID || House::furnitureKitOf(item) != 0;
+}
+
+// A bed registers its sleeper while its attributes are read (BedItem::readAttr). An item
+// that is thrown away again (a failed read, the content of a retired container) must not
+// stay in the sleepers map: the sleeper's next login would wake up a deleted bed.
+static void forgetSleepers(Item* item)
+{
+	if (BedItem* bed = item->getBed()) {
+		const uint32_t sleeperGuid = bed->getSleeper();
+		if (sleeperGuid != 0 && g_game.getBedBySleeper(sleeperGuid) == bed) {
+			g_game.removeBedSleeper(sleeperGuid);
+		}
+	}
+	if (Container* container = item->getContainer()) {
+		for (Item* child : container->getItemList()) {
+			forgetSleepers(child);
+		}
+	}
 }
 
 bool IOMapSerialize::loadContainer(PropStream& propStream, Container* container)
@@ -151,6 +208,7 @@ bool IOMapSerialize::loadItem(PropStream& propStream, Cylinder* parent)
 			if (item->unserializeAttr(propStream)) {
 				Container* container = item->getContainer();
 				if (container && !loadContainer(propStream, container)) {
+					forgetSleepers(item);
 					delete item;
 					return false;
 				}
@@ -159,11 +217,70 @@ bool IOMapSerialize::loadItem(PropStream& propStream, Cylinder* parent)
 				item->startDecaying();
 			} else {
 				std::cout << "WARNING: Unserialization error in IOMapSerialize::loadItem()" << id << std::endl;
+				forgetSleepers(item);
 				delete item;
 				return false;
 			}
+		} else {
+			// The id cannot be created any more (a retired item): its attributes and the
+			// content of a container still have to be read, or everything stored after
+			// it on this tile (or in this container) is read from the wrong byte.
+			Container skipped(id);
+			uint8_t attrType;
+			while (propStream.read<uint8_t>(attrType) && attrType != 0) {
+				if (attrType == ATTR_CONTAINER_ITEMS) {
+					if (!propStream.read<uint32_t>(skipped.serializationCount)) {
+						return false;
+					}
+					const bool loaded = loadContainer(propStream, &skipped);
+					forgetSleepers(&skipped); // its content is deleted with it
+					return loaded;
+				}
+				if (skipped.readAttr(static_cast<AttrTypes_t>(attrType), propStream) == ATTR_READ_ERROR) {
+					return false;
+				}
+			}
 		}
 	} else {
+		// Furniture built from a kit is stationary too, but the map does not have it:
+		// look at its attributes first and create it again.
+		{
+			PropStream peekStream = propStream;
+			std::unique_ptr<Item> peek(Item::CreateItem(id));
+			bool furniture = false;
+			if (peek) {
+				furniture = peek->unserializeAttr(peekStream) && isKitFurniture(peek.get());
+				if (BedItem* peekBed = peek->getBed()) {
+					if (peekBed->getSleeper() != 0) {
+						g_game.removeBedSleeper(peekBed->getSleeper());
+					}
+				}
+			}
+			peek.reset();
+
+			if (furniture) {
+				Item* item = Item::CreateItem(id);
+				if (!item) {
+					return false;
+				}
+				if (!item->unserializeAttr(propStream)) {
+					std::cout << "WARNING: Unserialization error in IOMapSerialize::loadItem()" << id << std::endl;
+					forgetSleepers(item);
+					delete item;
+					return false;
+				}
+				Container* container = item->getContainer();
+				if (container && !loadContainer(propStream, container)) {
+					forgetSleepers(item);
+					delete item;
+					return false;
+				}
+				parent->internalAddThing(item);
+				item->startDecaying();
+				return true;
+			}
+		}
+
 		// Stationary items like doors/beds/blackboards/bookcases
 		Item* item = nullptr;
 		if (const TileItemVector* items = tile->getItemList()) {
@@ -199,7 +316,9 @@ bool IOMapSerialize::loadItem(PropStream& propStream, Cylinder* parent)
 				dummy->unserializeAttr(propStream);
 				Container* container = dummy->getContainer();
 				if (container) {
-					if (!loadContainer(propStream, container)) {
+					const bool loaded = loadContainer(propStream, container);
+					forgetSleepers(dummy.get());
+					if (!loaded) {
 						return false;
 					}
 				} else if (BedItem* bedItem = dynamic_cast<BedItem*>(dummy.get())) {
@@ -234,7 +353,7 @@ void IOMapSerialize::saveItem(PropWriteStream& stream, const Item* item)
 	stream.write<uint8_t>(0x00); // attr end
 }
 
-void IOMapSerialize::saveTile(PropWriteStream& stream, const Tile* tile)
+void IOMapSerialize::saveTile(PropWriteStream& stream, const Tile* tile, bool furnitureOnly /*= false*/)
 {
 	const TileItemVector* tileItems = tile->getItemList();
 	if (!tileItems) {
@@ -247,7 +366,17 @@ void IOMapSerialize::saveTile(PropWriteStream& stream, const Tile* tile)
 		const ItemType& it = Item::items[item->getID()];
 
 		// Note that these are NEGATED, ie. these are the items that will be saved.
-		if (!(it.moveable || item->getDoor() || (item->getContainer() && !item->getContainer()->empty()) || it.canWriteText || item->getBed())) {
+		if (furnitureOnly) {
+			// a wall next to a house: the hanging furniture of a kit, and what the players
+			// hung there themselves (pictures, tapestries). isCleanable() leaves out what
+			// the map put on the wall: the map creates that again at every start.
+			// A blackboard of the map on such a wall keeps what was written on it, like
+			// the blackboards on house tiles (loadItem finds it again by its id).
+			if (House::furnitureKitOf(item) == 0 && !(it.isHangable && item->isCleanable())
+					&& !(it.canWriteText && !it.moveable && !item->getText().empty())) {
+				continue;
+			}
+		} else if (!(it.moveable || item->getDoor() || (item->getContainer() && !item->getContainer()->empty()) || it.canWriteText || item->getBed() || isKitFurniture(item))) {
 			continue;
 		}
 
@@ -286,7 +415,8 @@ bool IOMapSerialize::loadHouseInfo()
 		}
 	} while (result->next());
 
-	result = db->storeQuery("SELECT `house_id`, `listid`, `list` FROM `house_lists`");
+	// The lists hold the bytes the client sent (Latin-1): see houseListLiteral().
+	result = db->storeQuery("SELECT `house_id`, `listid`, CAST(CONVERT(`list` USING latin1) AS BINARY) AS `list` FROM `house_lists`");
 	if (result) {
 		do {
 			House* house = g_game.map.houses.getHouse(result->getNumber<uint32_t>("house_id"));
@@ -296,6 +426,24 @@ bool IOMapSerialize::loadHouseInfo()
 		} while (result->next());
 	}
 	return true;
+}
+
+// A guest, subowner or door list is text typed by a player, in the Latin-1 of the
+// client. As a plain string an accented letter (a with a tilde, byte 0xE3) is not valid UTF-8 for the
+// column: the INSERT failed, and with it every house save of the whole server.
+static std::string houseListLiteral(const std::string& text)
+{
+	static const char digits[] = "0123456789ABCDEF";
+	std::string literal;
+	literal.reserve(text.size() * 2 + 32);
+	literal += "CONVERT(UNHEX('";
+	for (const char c : text) {
+		const uint8_t byte = static_cast<uint8_t>(c);
+		literal.push_back(digits[byte >> 4]);
+		literal.push_back(digits[byte & 0x0F]);
+	}
+	literal += "') USING latin1)";
+	return literal;
 }
 
 bool IOMapSerialize::saveHouseInfo()
@@ -358,9 +506,7 @@ bool IOMapSerialize::saveHouseInfo()
 
 		std::string listText;
 		if (house->getAccessList(GUEST_LIST, listText) && !listText.empty()) {
-			std::string escapedList;
-			if (!db->escapeString(listText, escapedList)) return false;
-			query << house->getId() << ',' << GUEST_LIST << ',' << escapedList;
+			query << house->getId() << ',' << GUEST_LIST << ',' << houseListLiteral(listText);
 			if (!stmt.addRow(query)) {
 				return false;
 			}
@@ -369,9 +515,7 @@ bool IOMapSerialize::saveHouseInfo()
 		}
 
 		if (house->getAccessList(SUBOWNER_LIST, listText) && !listText.empty()) {
-			std::string escapedList;
-			if (!db->escapeString(listText, escapedList)) return false;
-			query << house->getId() << ',' << SUBOWNER_LIST << ',' << escapedList;
+			query << house->getId() << ',' << SUBOWNER_LIST << ',' << houseListLiteral(listText);
 			if (!stmt.addRow(query)) {
 				return false;
 			}
@@ -381,9 +525,7 @@ bool IOMapSerialize::saveHouseInfo()
 
 		for (Door* door : house->getDoors()) {
 			if (door->getAccessList(listText) && !listText.empty()) {
-				std::string escapedList;
-				if (!db->escapeString(listText, escapedList)) return false;
-				query << house->getId() << ',' << door->getDoorId() << ',' << escapedList;
+				query << house->getId() << ',' << door->getDoorId() << ',' << houseListLiteral(listText);
 				if (!stmt.addRow(query)) {
 					return false;
 				}

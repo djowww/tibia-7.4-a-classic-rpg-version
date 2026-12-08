@@ -184,22 +184,12 @@ local function fail(player, text)
 	return false
 end
 
--- Carried money first, then the bank. Returns false if it does not add up.
+-- Paid with the money the player carries (Tibia 7.4 has no bank).
 local function charge(player, price)
-	local carried = player:getMoney()
-	local bank = player:getBankBalance()
-	if carried + bank < price then
+	if player:getMoney() < price then
 		return false
 	end
-	local fromBag = math.min(carried, price)
-	if fromBag > 0 and not player:removeMoney(fromBag) then
-		return false
-	end
-	local fromBank = price - fromBag
-	if fromBank > 0 then
-		player:setBankBalance(bank - fromBank)
-	end
-	return true
+	return player:removeMoney(price)
 end
 
 local function isDoorOf(house, position)
@@ -242,7 +232,7 @@ function H.buy(player, houseId, position)
 	-- The new owner is written to the database at once; save the payment too,
 	-- or a crash before the next autosave gives the house back for free.
 	player:save()
-	player:sendTextMessage(MESSAGE_INFO_DESCR, string.format("You bought %s for %d gold. Keep %d gold in the bank for the weekly rent.",
+	player:sendTextMessage(MESSAGE_INFO_DESCR, string.format("You bought %s for %d gold. The weekly rent of %d gold is taken from your depot in the town of the house.",
 		house:getName(), price, H.weeklyRent(house)))
 	position:sendMagicEffect(CONST_ME_MAGIC_BLUE)
 	H.ownerNames[player:getGuid()] = player:getName()

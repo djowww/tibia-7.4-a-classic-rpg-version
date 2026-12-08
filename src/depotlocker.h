@@ -52,7 +52,10 @@ class DepotLocker final : public Container
 		void postRemoveNotification(Thing* thing, const Cylinder* newParent, int32_t index, cylinderlink_t link = LINK_OWNER) final;
 
 		bool canRemove() const final {
-			return false;
+			// A home depot built from a furniture kit (action id 40000 + kit id, see house.h)
+			// can be wrapped again; the depots of the cities stay.
+			const uint16_t actionId = getActionId();
+			return actionId > 40000 && actionId < 46000;
 		}
 
 	private:

@@ -1,0 +1,11 @@
+Module
+  name: game_furniture
+  description: "Wrap" on the right click of furniture built from a package
+  author: Antigas
+  sandboxed: true
+  autoload: true
+  autoload-priority: 1007
+  dependencies: [ game_interface ]
+  scripts: [ furniture ]
+  @onLoad: init()
+  @onUnload: terminate()

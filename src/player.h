@@ -1101,6 +1101,7 @@ class Player final : public Creature, public Cylinder
 		Position lastWalkthroughPosition;
 
 		time_t lastLoginSaved = 0;
+		time_t onlineTimeSavedAt = time(nullptr); // online time up to here is in `onlinetime`
 		time_t lastLogout = 0;
 		time_t playerKillerEnd = 0;
 

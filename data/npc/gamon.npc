@@ -55,9 +55,9 @@ VANISH,!                  -> "Lady? Lady?? Hm. How strange..."
 "watching"        -> "Look! They are doing it again! And they are always smiling!"
 "smiling"         -> "Yes! Smiling! How a professional sales artist such as myself is supposed to work in such an atmosphere is beyond me!"
 "artist"          -> "Yes! Selling is a form of art! The elaborate combination of rhetoric and acting which serves to create a sublime longing for the infinite, embodied by second class furniture."
-"rug"             -> "Oh, silly me! Rugs are out of stock at the moment! But we expect a new shipment anytime. Just watch out for the next update!... Of our inventory I mean."
+"rug"             -> "The new shipment of rugs finally arrived! Red carpets, oriental carpets, bear rugs and mats. Ask me for your home!"
 
-"offer"           -> "I sell flowers, pillows, pottery, decoration, tapestries and containers."
+"offer"           -> "I sell statues, tables, chairs, flowers, pillows, pottery, instruments, decoration, tapestries, containers and things for your home."
 "goods"           -> *
 "do","you","sell" -> *
 "do","you","have" -> *
@@ -73,6 +73,7 @@ VANISH,!                  -> "Lady? Lady?? Hm. How strange..."
 @"gen-t-furniture-pottery-s.ndb"
 @"gen-t-furniture-instruments-s.ndb"
 @"gen-t-furniture-decoration-s.ndb"
+@"gen-t-furniture-home-s.ndb"
 @"gen-t-furniture-tapestries-s.ndb"
 @"gen-t-furniture-containers-s.ndb"
 }

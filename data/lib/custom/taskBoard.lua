@@ -1,5 +1,5 @@
 -- Task board: a board in every depot. It draws 3 hunting tasks for the level
--- range of the character, who picks one. The reward (gold to the bank and
+-- range of the character, who picks one. The reward (gold in the backpack and
 -- experience) is paid on the last kill, and the third task of the day adds a
 -- bonus item. The second tab of the client window lists the bounties on
 -- player killers (data/lib/custom/bounty.lua). Client module game_taskboard.
@@ -299,9 +299,12 @@ function T.deliverBonus(player, item)
 			end
 		end
 	end
-	local depot = player:getDepotChest(player:getTown():getId(), true)
-	if depot and depot:addItemEx(item) == RETURNVALUE_NOERROR then
+	if Economy.itemToDepot(player, item) then
 		return true, true
+	end
+	-- No depot to reach (Rookgaard, unknown town): at the feet, never lost.
+	if player:addItemEx(item, true) == RETURNVALUE_NOERROR then
+		return true, false
 	end
 	item:remove()
 	return false, false
@@ -329,7 +332,7 @@ function T.giveBonus(player)
 	if not ok then
 		return
 	end
-	local where = toDepot and (" It was sent to your depot in " .. player:getTown():getName() .. ".") or ""
+	local where = toDepot and (" It was sent to your depot in " .. Economy.depotTown(player):getName() .. ".") or ""
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
 		"Daily bonus: %d tasks done today. You received %s.%s", T.DAILY_LIMIT, name, where))
 end
@@ -350,10 +353,10 @@ function T.complete(player, index)
 	player:setStorageValue(S.LAST, index)
 	player:setStorageValue(S.DONE, done)
 	clearOffers(player)
-	player:setBankBalance(player:getBankBalance() + gold)
+	player:addMoney(gold)
 	player:addExperience(xp, true)
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, string.format(
-		"Task paid: %s. %d gold was sent to your bank account and you gained %d experience.", monster.name, gold, xp))
+		"Task paid: %s. You received %d gold and gained %d experience.", monster.name, gold, xp))
 	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)
 	if done == T.DAILY_LIMIT then
 		T.giveBonus(player)

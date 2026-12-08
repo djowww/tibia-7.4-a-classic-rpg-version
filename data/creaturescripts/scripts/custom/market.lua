@@ -1,6 +1,7 @@
--- Market v2: inventory, bank, offers and deliveries commit together.
+-- Market v2: inventory, offers and deliveries commit together. No bank (7.4):
+-- gold is paid with carried coins and sales are collected as coins in the depot.
 local OPCODE, GOLD, PLATINUM, CRYSTAL, ANTIGAS = 202,3031,3035,3043,5130
-local MAX_AMOUNT, MAX_TOTAL, MAX_SAFE, PAGE_SIZE, MAX_INVENTORY_SCAN = 10000,100000000,9007199254740991,40,10000
+local MAX_AMOUNT, MAX_TOTAL, MAX_SAFE, PAGE_SIZE, MAX_INVENTORY_SCAN = 10000,100000000,9007199254740991,30,10000
 local types, canonical, catalog, limits = {},{},nil,{}
 local lastLimitCleanup = 0
 local CATEGORIES = {
@@ -183,7 +184,7 @@ local function inventory(player)
  return entries,summary
 end
 local function balances(player,summary)
- return {bank=player:getBankBalance(),wallet=(summary[GOLD..":-1"] or 0)
+ return {bank=0,wallet=(summary[GOLD..":-1"] or 0)
   +100*(summary[PLATINUM..":-1"] or 0)+10000*(summary[CRYSTAL..":-1"] or 0),antigas=summary[ANTIGAS..":-1"] or 0}
 end
 local function sendBalances(player)
@@ -302,11 +303,9 @@ local function context(player)
   local entries,summary=inventory(self.player)
   if not entries or not summary then return false end
   local balance=balances(self.player,summary)
-  if not integer(balance.bank,0,MAX_SAFE) or balance.bank+balance.wallet<amount then return false end
-  -- Bank first, then physical denominations. Change is deposited into the bank.
-  local fromBank=math.min(balance.bank,amount)
-  self.player:setBankBalance(balance.bank-fromBank)
-  local remaining=amount-fromBank
+  if balance.wallet<amount then return false end
+  -- Carried coins only, smallest first. Change goes back as coins.
+  local remaining=amount
   for _,denom in ipairs({{GOLD,1},{PLATINUM,100},{CRYSTAL,10000}}) do
    for _,e in ipairs(entries) do
     if e.id==denom[1] and remaining>0 then
@@ -316,24 +315,50 @@ local function context(player)
     end
    end
   end
-  if remaining<0 then self.player:setBankBalance(self.player:getBankBalance()-remaining) end
+  if remaining<0 then
+   local change=-remaining
+   for _,denom in ipairs({{CRYSTAL,10000},{PLATINUM,100},{GOLD,1}}) do
+    local n=math.floor(change/denom[2])
+    while n>0 do
+     local k=math.min(100,n)
+     local item=Game.createItem(denom[1],k)
+     if not item then return false end
+     if Economy.addToBags(self.player,item,FLAG_NOLIMIT+FLAG_IGNOREAUTOSTACK)~=RETURNVALUE_NOERROR then
+      item:remove()
+      return self:fail("There is no room in your backpack for the change. Free a slot or carry the exact coins.")
+     end
+     self.added[#self.added+1]=item
+     change=change-k*denom[2];n=n-k
+    end
+   end
+  end
   return remaining<=0
  end
  function ctx:deliver(id,subtype,count)
   if ItemType(id):isRetired() then return 0 end
-  if id==GOLD then
-   local bank=self.player:getBankBalance()
-   if not integer(bank,0,MAX_SAFE-count) then return 0 end
-   self.player:setBankBalance(bank+count)
-   return count
-  end
-  local town=self.player:getTown()
+  local town=Economy.depotTown(self.player)
   local depot=town and self.player:getDepotChest(town:getId(),true)
   if not depot then return 0 end
   local delivered=0
   local stackable=ItemType(id):isStackable()
   local depotLimit=self.player:getGroup():getMaxDepotItems()
   if depotLimit==0 then depotLimit=self.player:isPremium() and 2000 or 1000 end
+  if id==GOLD then
+   -- Gold arrives as crystal, platinum and gold coins (biggest first).
+   for _,denom in ipairs({{CRYSTAL,10000},{PLATINUM,100},{GOLD,1}}) do
+    local n=math.floor((count-delivered)/denom[2])
+    while n>0 and #self.added<100 do
+     if depot:getItemHoldingCount()>=depotLimit then return delivered end
+     local k=math.min(100,n)
+     local item=Game.createItem(denom[1],k)
+     if not item then return delivered end
+     if depot:addItemEx(item,INDEX_WHEREEVER,FLAG_IGNOREAUTOSTACK)~=RETURNVALUE_NOERROR then item:remove();return delivered end
+     self.added[#self.added+1]=item
+     delivered=delivered+k*denom[2];n=n-k
+    end
+   end
+   return delivered
+  end
   while delivered<count and #self.added<100 do
    -- addItemEx has no actor, so enforce the player's total depot limit here.
    if depot:getItemHoldingCount()>=depotLimit then break end
@@ -396,7 +421,7 @@ function actions.create(ctx,data)
  if not counts[1] or counts[1].n>=15 then return ctx:fail("Maximum: 15 active offers per character.") end
  if side==0 then
   if not ctx:takeItems(item.id,item.subtype,amount) then return ctx:fail("Not enough ordinary, unmodified items with full charges in your backpack. Rarity and refined items cannot be traded in this Market.") end
- elseif not ctx:pay(currency,amount*price) then return ctx:fail("Not enough funds. Gold includes your bank and carried gold/platinum/crystal coins.") end
+ elseif not ctx:pay(currency,amount*price) then return ctx.error==nil and ctx:fail("Not enough funds. Carry the gold, platinum or crystal coins in your backpack.") end
  if not db.query("INSERT INTO market_offers(owner_guid,side,item_id,item_subtype,item_name,category,remaining,unit_price,currency_id,status) VALUES ("..ctx.player:getGuid()..","..side..","..item.id..","..item.subtype..","..db.escapeString(item.name)..","..db.escapeString(item.category)..","..amount..","..price..","..currency..",1)") then return false end
  ctx.text="Offer created. Its items or money are reserved until traded or cancelled."
  return true
@@ -410,7 +435,7 @@ function actions.fill(ctx,data)
  local total=offer.price*amount
  local itemReceiver,moneyReceiver
  if offer.side==0 then
-  if not ctx:pay(offer.currency,total) then return ctx:fail("Not enough funds in your inventory and bank.") end
+  if not ctx:pay(offer.currency,total) then return ctx.error==nil and ctx:fail("Not enough funds in your backpack.") end
   itemReceiver,moneyReceiver=ctx.player:getGuid(),offer.owner
  else
   if not ctx:takeItems(offer.itemId,offer.subtype,amount) then return ctx:fail("Not enough ordinary, unmodified items with full charges in your backpack. Rarity and refined items cannot be traded in this Market.") end
@@ -421,8 +446,8 @@ function actions.fill(ctx,data)
  local moneyClaim=claim(moneyReceiver,1,0,-1,0,offer.currency,total)
  if not itemClaim or not moneyClaim then return false end
  if not history(itemReceiver,'Bought',offer,amount,itemClaim,'items to depot')
-  or not history(moneyReceiver,'Sold',offer,amount,moneyClaim,offer.currency==GOLD and 'gold to bank' or 'Antigas Coins to depot') then return false end
- ctx.text="Trade completed. Use Collect: gold goes to your bank; items and Antigas Coins go to your depot."
+  or not history(moneyReceiver,'Sold',offer,amount,moneyClaim,offer.currency==GOLD and 'gold to depot' or 'Antigas Coins to depot') then return false end
+ ctx.text="Trade completed. Use Collect: items, gold and Antigas Coins go to your town depot."
  return true
 end
 function actions.cancel(ctx,data)
@@ -435,13 +460,14 @@ function actions.cancel(ctx,data)
  if offer.side==0 then ok=claim(offer.owner,0,offer.itemId,offer.subtype,offer.amount,0,0)
  else ok=claim(offer.owner,1,0,-1,0,offer.currency,offer.amount*offer.price) end
  if not ok then return false end
- if not history(offer.owner,'Cancelled',offer,offer.amount,ok,offer.side==0 and 'items to depot' or offer.currency==GOLD and 'gold to bank' or 'Antigas Coins to depot') then return false end
+ if not history(offer.owner,'Cancelled',offer,offer.amount,ok,offer.side==0 and 'items to depot' or offer.currency==GOLD and 'gold to depot' or 'Antigas Coins to depot') then return false end
  ctx.text="Offer cancelled. Use Collect to receive the remaining items or money."
  return true
 end
 function actions.collect(ctx)
  local claims=rows("SELECT id,kind,item_id AS itemId,item_subtype AS subtype,item_count AS itemCount,currency_id AS currency,currency_amount AS currencyAmount FROM market_claims WHERE player_guid="..ctx.player:getGuid().." ORDER BY id LIMIT 20 FOR UPDATE",{id="n",kind="n",itemId="n",subtype="n",itemCount="n",currency="n",currencyAmount="n"})
  if #claims==0 then return ctx:fail("No pending Market deliveries.") end
+ if not Economy.depotTown(ctx.player) then return ctx:fail("There is no depot in Rookgaard. Your deliveries remain reserved until you reach the mainland.") end
  local received,gold,coins,items=0,0,0,0
  for _,c in ipairs(claims) do
   local id=c.kind==1 and c.currency or c.itemId
@@ -464,8 +490,8 @@ function actions.collect(ctx)
    end
   end
  end
- if received==0 then return ctx:fail("Your depot is full or your bank cannot receive more gold. Your deliveries remain reserved.") end
- ctx.text=string.format('Collected: %d gold to bank; %d Antigas Coins and %d items to your town depot. Check Collect for remaining deliveries.',gold,coins,items)
+ if received==0 then return ctx:fail("Your depot is full. Your deliveries remain reserved.") end
+ ctx.text=string.format('Collected to your town depot: %d gold, %d Antigas Coins and %d items. Check Collect for remaining deliveries.',gold,coins,items)
  return true
 end
 local function mutate(player,request,buffer)
@@ -506,6 +532,14 @@ function onExtendedOpcode(player,opcode,buffer)
  if type(buffer)~="string" or #buffer>2048 then return false end
  local ok,request=pcall(json.decode,buffer)
  if not ok or type(request)~="table" or type(request.action)~="string" or type(request.data)~="table" then return false end
+ -- The Market is a counter in town: nothing is read or traded outside a
+ -- protection zone. No requestId on the answer, so a pending request stays
+ -- pending and can be retried safely back in town.
+ local tile=Tile(player:getPosition())
+ if not tile or not tile:hasFlag(TILESTATE_PROTECTIONZONE) then
+  send(player,"message",{text="You can only use the Market inside a protection zone.",ok=false,pz=true})
+  return true
+ end
  if not allowed(player,actions[request.action]~=nil) then
   if actions[request.action] then message(player,"Please wait a moment before another transaction.",request.requestId) end
   return false

@@ -2240,6 +2240,9 @@ void LuaScriptInterface::registerFunctions()
 	registerMethod("ItemType", "isChest", LuaScriptInterface::luaItemTypeIsChest);
 	registerMethod("ItemType", "isFluidContainer", LuaScriptInterface::luaItemTypeIsFluidContainer);
 	registerMethod("ItemType", "isMovable", LuaScriptInterface::luaItemTypeIsMovable);
+	registerMethod("ItemType", "isPickupable", LuaScriptInterface::luaItemTypeIsPickupable);
+	registerMethod("ItemType", "isHangable", LuaScriptInterface::luaItemTypeIsHangable);
+	registerMethod("ItemType", "isBed", LuaScriptInterface::luaItemTypeIsBed);
 	registerMethod("ItemType", "isRune", LuaScriptInterface::luaItemTypeIsRune);
 	registerMethod("ItemType", "isStackable", LuaScriptInterface::luaItemTypeIsStackable);
 	registerMethod("ItemType", "isReadable", LuaScriptInterface::luaItemTypeIsReadable);
@@ -10584,6 +10587,42 @@ int LuaScriptInterface::luaItemTypeIsMovable(lua_State* L)
 	const ItemType* itemType = getUserdata<const ItemType>(L, 1);
 	if (itemType) {
 		pushBoolean(L, itemType->moveable);
+	} else {
+		lua_pushnil(L);
+	}
+	return 1;
+}
+
+int LuaScriptInterface::luaItemTypeIsPickupable(lua_State* L)
+{
+	// itemType:isPickupable()
+	const ItemType* itemType = getUserdata<const ItemType>(L, 1);
+	if (itemType) {
+		pushBoolean(L, itemType->pickupable);
+	} else {
+		lua_pushnil(L);
+	}
+	return 1;
+}
+
+int LuaScriptInterface::luaItemTypeIsHangable(lua_State* L)
+{
+	// itemType:isHangable()
+	const ItemType* itemType = getUserdata<const ItemType>(L, 1);
+	if (itemType) {
+		pushBoolean(L, itemType->isHangable);
+	} else {
+		lua_pushnil(L);
+	}
+	return 1;
+}
+
+int LuaScriptInterface::luaItemTypeIsBed(lua_State* L)
+{
+	// itemType:isBed()
+	const ItemType* itemType = getUserdata<const ItemType>(L, 1);
+	if (itemType) {
+		pushBoolean(L, itemType->isBed());
 	} else {
 		lua_pushnil(L);
 	}

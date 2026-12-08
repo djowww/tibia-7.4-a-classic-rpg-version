@@ -33,7 +33,7 @@ class IOMapSerialize
 
 	protected:
 		static void saveItem(PropWriteStream& stream, const Item* item);
-		static void saveTile(PropWriteStream& stream, const Tile* tile);
+		static void saveTile(PropWriteStream& stream, const Tile* tile, bool furnitureOnly = false);
 
 		static bool loadContainer(PropStream& propStream, Container* container);
 		static bool loadItem(PropStream& propStream, Cylinder* parent);

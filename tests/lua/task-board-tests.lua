@@ -25,6 +25,7 @@ local clock = os.time({year = 2026, month = 12, day = 3, hour = 12})
 local realTime = os.time
 os.time = function(t) if t then return realTime(t) end return clock end
 
+dofile("data/lib/custom/economy.lua")
 dofile("data/lib/custom/taskBoard.lua")
 local T = TaskBoard
 T.placed = {Position(100, 100, 7)}
@@ -44,6 +45,7 @@ local function makePlayer(level)
 		setStorageValue = function(self, key, value) self.storage[key] = value end,
 		getBankBalance = function(self) return self.bank end,
 		setBankBalance = function(self, value) self.bank = value end,
+		addMoney = function(self, value) self.money = (self.money or 0) + value return true end,
 		addExperience = function(self, value) self.exp = self.exp + value end,
 		sendTextMessage = function(self, _, text) self.messages[#self.messages + 1] = text end,
 		sendCancelMessage = function(self, text) self.cancel = text end,
@@ -114,19 +116,19 @@ assert(p.storage[T.STORAGE.ACTIVE] == 0 and p.storage[T.STORAGE.KILLS] == 0)
 local kept = T.offers(p)
 assert(kept[1] == offers[1] and kept[2] == offers[2] and kept[3] == offers[3])
 
--- The last kill pays gold to the bank and experience, then 3 new tasks are drawn.
+-- The last kill pays gold (backpack, no bank in 7.4) and experience, then 3 new tasks are drawn.
 T.take(p, 2)
 for _ = 1, task.kills do T.onKill(p, monster(task.name)) end
 local gold, xp = T.reward(offers[2])
 assert(gold == math.floor(task.kills * 150 * 0.12 / 50 + 0.5) * 50 and xp == math.max(100, math.floor(task.kills * 150 * 0.5 / 100 + 0.5) * 100))
-assert(p.bank == gold and p.exp == xp and p.saved == 1)
+assert(p.money == gold and p.bank == 0 and p.exp == xp and p.saved == 1)
 assert(p.storage[T.STORAGE.ACTIVE] == 0 and p.storage[T.STORAGE.DONE] == 1 and p.storage[T.STORAGE.LAST] == offers[2])
 local fresh = T.offers(p)
 assert(#fresh == 3)
 for _, index in ipairs(fresh) do assert(index ~= offers[2], "the task just done is not drawn again") end
 -- More kills after the payment pay nothing.
 T.onKill(p, monster(task.name))
-assert(p.bank == gold)
+assert(p.money == gold)
 
 -- A monster the town guards hit (lured into town) gives no task kill.
 CityGuards = {struck = {}}

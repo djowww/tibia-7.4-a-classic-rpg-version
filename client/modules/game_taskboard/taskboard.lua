@@ -12,7 +12,9 @@ local state
 local wanted
 local tab = 'tasks'
 local timerEvent
+local syncEvent
 local resetAt = 0
+local tracker
 
 local function formatNumber(value)
   local text = tostring(math.floor(tonumber(value) or 0))
@@ -39,6 +41,34 @@ local function timeText(seconds)
   return string.format('%02d:%02d:%02d', math.floor(seconds / 3600), math.floor(seconds % 3600 / 60), seconds % 60)
 end
 
+-- Active task counter on the game screen, under the signal plaque: the
+-- kills left without opening the board again.
+local function refreshTracker()
+  local active = state and tonumber(state.active) or 0
+  local offer = active > 0 and type(state.offers) == 'table' and state.offers[active] or nil
+  if not offer then
+    if tracker then tracker:hide() end
+    return
+  end
+  local root = modules.game_interface and modules.game_interface.getRootPanel and modules.game_interface.getRootPanel()
+  if not root then return end
+  if not tracker or tracker:isDestroyed() then
+    tracker = g_ui.createWidget('TaskTracker', root)
+    if not tracker then return end
+    if root:getChildById('netPlaque') then
+      tracker:addAnchor(AnchorTop, 'netPlaque', AnchorBottom)
+      tracker:addAnchor(AnchorLeft, 'netPlaque', AnchorLeft)
+    else
+      tracker:addAnchor(AnchorTop, 'parent', AnchorTop)
+      tracker:addAnchor(AnchorLeft, 'gameLeftPanels', AnchorRight)
+      tracker:setMarginLeft(4)
+    end
+  end
+  local total, kills = tonumber(offer.kills) or 0, tonumber(state.kills) or 0
+  tracker:setText(string.format('Task: %s %d / %d  (%d left)', tostring(offer.name), kills, total, math.max(0, total - kills)))
+  tracker:show()
+end
+
 local function refreshTimer()
   if window and state then
     window.timer:setText('New day in ' .. timeText(resetAt - os.time()))
@@ -61,7 +91,7 @@ local function refreshTasks()
     poster.coin:setItemId(GOLD_COIN)
     poster.gold:setText(formatNumber(offer.gold))
     poster.xp:setText('XP ' .. formatNumber(offer.xp))
-    poster:setTooltip(string.format('Kill %s x %s\nReward: %s gold (bank) and %s experience,\npaid on the last kill.',
+    poster:setTooltip(string.format('Kill %s x %s\nReward: %s gold and %s experience,\npaid on the last kill.',
       tostring(offer.kills), tostring(offer.name), formatNumber(offer.gold), formatNumber(offer.xp)))
     if slot == active then
       local kills, total = tonumber(state.kills) or 0, math.max(1, tonumber(offer.kills) or 1)
@@ -116,7 +146,7 @@ local function refreshWanted()
     card.level:setText('Level ' .. tostring(entry.level) .. (tonumber(entry.online) == 1 and ', online' or ''))
     card.coin:setItemId(GOLD_COIN)
     card.gold:setText(formatNumber(entry.gold))
-    card:setTooltip(string.format('%s\nBounty: %s gold\nKill this player to receive it in your bank account.',
+    card:setTooltip(string.format('%s\nBounty: %s gold\nKill this player to receive it in your backpack.',
       tostring(entry.name), formatNumber(entry.gold)))
   end
   board.empty:setText(wanted and #list == 0 and 'Nobody is wanted right now.' or '')
@@ -175,6 +205,7 @@ local function onOpcode(protocol, opcode, buffer)
   if data.a == 'state' then
     state = data
     resetAt = os.time() + (tonumber(data.reset) or 0)
+    refreshTracker()
     if tonumber(data.open) == 1 then
       if data.town and data.town ~= '' then
         window:setText('Task board of ' .. tostring(data.town))
@@ -186,6 +217,7 @@ local function onOpcode(protocol, opcode, buffer)
   elseif data.a == 'kill' then
     if state then
       state.kills = tonumber(data.kills) or state.kills
+      refreshTracker()
       if window:isVisible() and tab == 'tasks' then refreshTasks() end
     end
   elseif data.a == 'wanted' then
@@ -197,19 +229,31 @@ end
 local function reset()
   hide()
   state, wanted = nil, nil
+  if syncEvent then removeEvent(syncEvent); syncEvent = nil end
+  if tracker then tracker:destroy(); tracker = nil end
+end
+
+-- After login the server sends the active task (if any) for the counter.
+local function online()
+  if syncEvent then removeEvent(syncEvent) end
+  syncEvent = scheduleEvent(function()
+    syncEvent = nil
+    send({a = 'sync'})
+  end, 1500)
 end
 
 function init()
   window = g_ui.displayUI('taskboard')
   window:hide()
-  connect(g_game, {onGameEnd = reset})
+  connect(g_game, {onGameStart = online, onGameEnd = reset})
   ProtocolGame.registerExtendedOpcode(OPCODE, onOpcode, true)
+  if g_game.isOnline() then online() end
 end
 
 function terminate()
-  disconnect(g_game, {onGameEnd = reset})
+  disconnect(g_game, {onGameStart = online, onGameEnd = reset})
   ProtocolGame.unregisterExtendedOpcode(OPCODE)
-  hide()
+  reset()
   if window then window:destroy() end
   window = nil
 end

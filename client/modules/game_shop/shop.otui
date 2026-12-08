@@ -1,0 +1,299 @@
+ShopPoints < UIWidget
+  size: 14 13
+  image-source: /modules/game_shop/points
+  phantom: true
+
+ShopCategory < UIWidget
+  height: 28
+  background-color: alpha
+
+  $hover:
+    background-color: #ffffff12
+
+  $on:
+    background-color: #ffffff26
+
+  UIItem
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 4
+    size: 20 20
+    virtual: true
+    phantom: true
+
+  Label
+    id: name
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 30
+    margin-right: 2
+    font: verdana-11px-rounded
+    color: #c0c0c0
+    phantom: true
+
+    $on:
+      color: #ffffff
+
+ShopOffer < UIWidget
+  height: 36
+  background-color: alpha
+  border-width-bottom: 1
+  border-color-bottom: #00000060
+
+  $hover:
+    background-color: #ffffff12
+
+  $on:
+    background-color: #ffffff26
+
+  UIItem
+    id: item
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    size: 32 32
+    virtual: true
+    phantom: true
+
+  ShopPoints
+    id: icon
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 5
+
+  Label
+    id: price
+    anchors.right: icon.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #d8c79a
+    phantom: true
+
+  Label
+    id: name
+    anchors.left: item.right
+    anchors.right: price.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    margin-right: 6
+    font: verdana-11px-rounded
+    color: #dfdfdf
+    phantom: true
+
+MainWindow
+  id: shopWindow
+  !text: tr('Store')
+  size: 682 404
+  @onEscape: modules.game_shop.hide()
+
+  FlatPanel
+    id: categoryPanel
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: separator.top
+    margin-bottom: 8
+    width: 154
+
+    UIWidget
+      id: categories
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: search.top
+      margin: 1
+      layout:
+        type: verticalBox
+
+    TextEdit
+      id: search
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 4
+      height: 20
+      placeholder: Search...
+
+  FlatPanel
+    id: offerPanel
+    anchors.top: parent.top
+    anchors.left: categoryPanel.right
+    anchors.right: detail.left
+    anchors.bottom: categoryPanel.bottom
+    margin-left: 6
+    margin-right: 6
+
+    Label
+      id: heading
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 4 6 0 6
+      height: 14
+      color: #909090
+
+    ScrollablePanel
+      id: offers
+      anchors.top: heading.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin: 4 14 1 1
+      vertical-scrollbar: offerScroll
+      layout:
+        type: verticalBox
+
+    VerticalScrollBar
+      id: offerScroll
+      anchors.top: offers.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      margin: 0 1 1 0
+      step: 36
+      pixels-scroll: true
+
+    Label
+      id: empty
+      anchors.top: offers.top
+      anchors.left: offers.left
+      anchors.right: offers.right
+      margin-top: 60
+      text-align: center
+      color: #909090
+      visible: false
+
+  FlatPanel
+    id: detail
+    anchors.top: parent.top
+    anchors.right: parent.right
+    anchors.bottom: categoryPanel.bottom
+    width: 216
+
+    FlatPanel
+      id: picture
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-top: 12
+      size: 92 92
+
+      UIItem
+        id: item
+        anchors.centerIn: parent
+        size: 64 64
+        virtual: true
+        phantom: true
+
+    Label
+      id: title
+      anchors.top: picture.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin: 10 8 0 8
+      height: 14
+      text-align: center
+      font: verdana-11px-rounded
+      color: #ffffff
+
+    Label
+      id: description
+      anchors.top: title.bottom
+      anchors.left: title.left
+      anchors.right: title.right
+      margin-top: 4
+      height: 56
+      text-align: top
+      text-wrap: true
+      color: #c0c0c0
+
+    Label
+      id: message
+      anchors.top: description.bottom
+      anchors.left: title.left
+      anchors.right: title.right
+      margin-top: 4
+      height: 42
+      text-align: top
+      text-wrap: true
+      color: #5fd65f
+
+    Button
+      id: buyButton
+      !text: tr('Buy')
+      anchors.bottom: parent.bottom
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 10
+      size: 150 24
+      @onClick: modules.game_shop.buy()
+
+      $!disabled:
+        color: white
+        opacity: 1
+
+    Label
+      id: cost
+      anchors.bottom: buyButton.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      margin-bottom: 7
+      margin-right: 9
+      text-auto-resize: true
+      font: verdana-11px-rounded
+      color: #d8c79a
+
+    ShopPoints
+      id: costIcon
+      anchors.left: cost.right
+      anchors.verticalCenter: cost.verticalCenter
+      margin-left: 4
+
+  HorizontalSeparator
+    id: separator
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: closeButton.top
+    margin-bottom: 8
+
+  ShopPoints
+    id: pointsIcon
+    anchors.left: parent.left
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 2
+
+  Label
+    id: points
+    anchors.left: pointsIcon.right
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 5
+    text-auto-resize: true
+    font: verdana-11px-rounded
+    color: #d8c79a
+    text: -
+
+  Button
+    id: getPoints
+    !text: tr('Get points')
+    size: 84 22
+    anchors.left: points.right
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 8
+    visible: false
+    @onClick: modules.game_shop.openPointsPage()
+
+  Button
+    id: viewButton
+    !text: tr('History')
+    size: 72 22
+    anchors.left: getPoints.right
+    anchors.verticalCenter: closeButton.verticalCenter
+    margin-left: 6
+    @onClick: modules.game_shop.toggleHistory()
+
+  Button
+    id: closeButton
+    !text: tr('Close')
+    size: 64 22
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    @onClick: modules.game_shop.hide()

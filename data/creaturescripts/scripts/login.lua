@@ -48,6 +48,11 @@ function onLogin(player)
             town:getTemplePosition():sendMagicEffect(CONST_ME_TELEPORT)
         end
     end
+
+	-- No bank in 7.4: an old bank balance goes to the depot as coins. After the
+	-- premium check above, or the gold of an expired premium would land in the
+	-- depot of a premium town the character was just moved out of.
+	Economy.moveOldBank(player)
 	
 	if (player:getGroup():getId() >= 3) then
         player:setGhostMode(true)
@@ -92,6 +97,7 @@ Unmute Player: /unmute nick.
 	player:registerEvent("BotInspect")
 	player:registerEvent("Guardian")
 	player:registerEvent("HouseMenu")
+	player:registerEvent("Furniture")
 	player:registerEvent("HumanCheck")
 	player:registerEvent("InfoPanel")
 	Guardian.onLogin(player)

@@ -74,7 +74,7 @@ static std::vector<uint16_t> canonicalIds()
     for (auto it = std::sregex_iterator(json.begin(), json.end(), idPattern); it != std::sregex_iterator(); ++it) {
         ids.push_back(static_cast<uint16_t>(std::stoul((*it)[1])));
     }
-    require(ids.size() == 345, "frozen retirement scope must contain 345 IDs");
+    require(ids.size() == 286, "frozen retirement scope must contain 286 IDs (345 minus the 59 furniture kits)");
     return ids;
 }
 
@@ -88,6 +88,10 @@ static void creationTests()
     for (uint16_t id : {uint16_t(435), uint16_t(2854), uint16_t(3031), uint16_t(3264), uint16_t(3294)}) {
         std::unique_ptr<Item> item(Item::CreateItem(id));
         require(item && item->getID() == id, "classic/map item creation must remain available");
+    }
+    for (uint16_t id : {uint16_t(2775), uint16_t(2812), uint16_t(5086), uint16_t(5092), uint16_t(5108)}) {
+        std::unique_ptr<Item> kit(Item::CreateItem(id));
+        require(kit && kit->getID() == id, "furniture kits of the furniture shops must be creatable");
     }
     std::unique_ptr<Item> coin(Item::CreateItem(5130));
     require(coin && coin->getID() == 5130, "Antigas Coin creation must remain available");

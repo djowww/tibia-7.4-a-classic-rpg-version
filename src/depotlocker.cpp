@@ -34,7 +34,9 @@ Attr_ReadValue DepotLocker::readAttr(AttrTypes_t attr, PropStream& propStream)
 		}
 		return ATTR_READ_CONTINUE;
 	}
-	return Item::readAttr(attr, propStream);
+	// Container::readAttr: a home depot built from a kit is stored in tile_store
+	// with ATTR_CONTAINER_ITEMS (see IOMapSerialize::saveItem).
+	return Container::readAttr(attr, propStream);
 }
 
 ReturnValue DepotLocker::queryAdd(int32_t index, const Thing& thing, uint32_t count, uint32_t flags, Creature* actor) const

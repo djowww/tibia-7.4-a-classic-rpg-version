@@ -165,45 +165,114 @@ WikiLine < UIWidget
     color: #929292
     phantom: true
 
+WikiPip < UIWidget
+  size: 12 6
+  background-color: #1A1A1A
+  border: 1 #555555
+  phantom: true
+
 WikiMonsterCell < UIWidget
   background-color: #262626
-  border: 1 #1A1A1A
+  border: 1 #555555
   focusable: false
 
   $hover:
     border: 1 #8A8A8A
 
   $on:
-    border: 1 #F0C040
+    background-color: #303030
+    border: 1 #FFFFFF
 
-  UICreature
-    id: creature
-    size: 32 32
-    anchors.centerIn: parent
-    margin-bottom: 6
-    old-scaling: true
-    outfit-center: true
-    animate: false
+  UIWidget
+    id: art
+    size: 48 48
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 3
+    phantom: true
+
+    UICreature
+      id: creature
+      size: 32 32
+      anchors.centerIn: parent
+      old-scaling: true
+      outfit-center: true
+      animate: false
+      phantom: true
+
+    UIWidget
+      id: shadow
+      anchors.fill: parent
+      image-source: /modules/game_wiki/shadows
+      image-clip: 0 0 48 48
+      phantom: true
+
+  Label
+    id: name
+    anchors.top: art.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 1 2 0 2
+    height: 14
+    text-align: center
+    color: #FFFFFF
     phantom: true
 
   UIWidget
-    id: track
-    anchors.left: parent.left
-    anchors.right: parent.right
+    id: pips
+    size: 57 6
     anchors.bottom: parent.bottom
-    margin: 0 3 3 3
-    height: 4
-    background-color: #111111
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-bottom: 5
     phantom: true
 
-    UIWidget
-      id: bar
+    WikiPip
+      id: pip1
       anchors.top: parent.top
-      anchors.bottom: parent.bottom
       anchors.left: parent.left
-      width: 0
-      background-color: #2FA32F
-      phantom: true
+
+    WikiPip
+      id: pip2
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 3
+
+    WikiPip
+      id: pip3
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 3
+
+    WikiPip
+      id: pip4
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 3
+
+WikiStage < UIWidget
+  background-color: #1F1F1F
+  border: 1 #444444
+
+  Label
+    id: title
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin: 1 1 0 1
+    height: 19
+    text-align: center
+    background-color: #333333
+    color: #FFFFFF
+    phantom: true
+
+  Label
+    id: lock
+    anchors.fill: parent
+    margin-top: 20
+    text-align: center
+    color: #929292
+    visible: false
+    phantom: true
 
 WikiStat < UIWidget
   size: 96 14
@@ -241,43 +310,13 @@ WikiLootCell < UIWidget
     phantom: true
 
 WikiMapDot < UIWidget
-  size: 9 9
+  size: 7 7
   background-color: #E03030
   border: 1 #FFFFFF
   focusable: false
 
   $hover:
     background-color: #F0C040
-
-WikiPips < UIWidget
-  size: 26 6
-  phantom: true
-
-  UIWidget
-    id: p1
-    size: 6 6
-    anchors.left: parent.left
-    anchors.top: parent.top
-    background-color: #4A4A4A
-    phantom: true
-
-  UIWidget
-    id: p2
-    size: 6 6
-    anchors.left: prev.right
-    anchors.top: parent.top
-    margin-left: 3
-    background-color: #4A4A4A
-    phantom: true
-
-  UIWidget
-    id: p3
-    size: 6 6
-    anchors.left: prev.right
-    anchors.top: parent.top
-    margin-left: 3
-    background-color: #4A4A4A
-    phantom: true
 
 WikiTradeRow < UIWidget
   height: 18
@@ -302,20 +341,23 @@ WikiTradeRow < UIWidget
     color: #CFCFCF
     phantom: true
 
-WikiHuntCard < UIWidget
-  background-color: #262626
-  border: 1 #555555
+WikiHuntRow < UIWidget
+  height: 38
+  background-color: alpha
   focusable: false
 
   $hover:
-    border: 1 #8A8A8A
+    background-color: #FFFFFF14
+
+  $on:
+    background-color: #606060
 
   WikiInset
     id: frame
-    size: 40 40
+    size: 34 34
     anchors.left: parent.left
     anchors.verticalCenter: parent.verticalCenter
-    margin-left: 7
+    margin-left: 4
     phantom: true
 
     UICreature
@@ -327,96 +369,118 @@ WikiHuntCard < UIWidget
       animate: false
       phantom: true
 
-  Button
-    id: map
+  UIWidget
+    id: xpIcon
+    size: 12 12
     anchors.right: parent.right
-    anchors.bottom: parent.bottom
-    margin-right: 7
-    margin-bottom: 7
-    size: 36 20
-    text: Map
-    tooltip: Show this place on the minimap.
-
-  Label
-    id: level
-    anchors.top: parent.top
-    anchors.right: parent.right
-    margin-top: 7
-    margin-right: 8
-    width: 62
-    text-align: right
-    color: #F0C040
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    image-source: /images/ui/icons-for-wiki
+    image-clip: 0 24 12 12
     phantom: true
 
   Label
-    id: title
+    id: xp
+    anchors.right: xpIcon.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 4
+    width: 44
+    text-align: right
+    color: #CFCFCF
+    phantom: true
+
+  Label
+    id: name
     anchors.top: parent.top
     anchors.left: frame.right
-    anchors.right: level.left
-    margin-top: 7
-    margin-left: 8
+    anchors.right: xp.left
+    margin-top: 5
+    margin-left: 7
+    color: #FFFFFF
+    phantom: true
+
+  UIWidget
+    id: riskIcon
+    size: 11 11
+    anchors.top: name.bottom
+    anchors.left: name.left
+    margin-top: 3
+    phantom: true
+
+  Label
+    id: level
+    anchors.left: riskIcon.right
+    anchors.right: xp.left
+    anchors.verticalCenter: riskIcon.verticalCenter
+    margin-left: 4
+    color: #929292
+    phantom: true
+
+WikiHuntStat < UIWidget
+  size: 101 42
+  background-color: #1F1F1F
+  border: 1 #444444
+
+  Label
+    id: value
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 6
+    text-align: center
     color: #FFFFFF
     phantom: true
 
   Label
-    id: place
-    anchors.top: title.bottom
-    anchors.left: title.left
+    id: label
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
     anchors.right: parent.right
-    margin-top: 3
-    margin-right: 8
+    margin-bottom: 5
+    text-align: center
     color: #929292
     phantom: true
 
-  Label
-    id: xpLabel
-    anchors.top: place.bottom
-    anchors.left: title.left
-    margin-top: 4
-    width: 17
-    text: XP
-    color: #CFCFCF
+WikiHuntNeighbour < UIWidget
+  height: 37
+  focusable: false
+
+  $hover:
+    background-color: #FFFFFF14
+
+  WikiInset
+    id: frame
+    size: 34 34
+    anchors.left: parent.left
+    anchors.top: parent.top
     phantom: true
 
-  WikiPips
-    id: xp
-    anchors.left: xpLabel.right
-    anchors.verticalCenter: xpLabel.verticalCenter
-    margin-left: 3
+    UICreature
+      id: creature
+      size: 32 32
+      anchors.centerIn: parent
+      old-scaling: true
+      outfit-center: true
+      animate: false
+      phantom: true
 
   Label
-    id: lootLabel
-    anchors.top: xpLabel.top
-    anchors.left: xp.right
-    margin-left: 8
-    width: 27
-    text: Loot
-    color: #CFCFCF
-    phantom: true
-
-  WikiPips
-    id: loot
-    anchors.left: lootLabel.right
-    anchors.verticalCenter: lootLabel.verticalCenter
-    margin-left: 3
-
-  UIWidget
-    id: riskDot
-    size: 7 7
-    anchors.left: loot.right
-    anchors.verticalCenter: lootLabel.verticalCenter
-    margin-left: 8
-    background-color: #45D145
+    id: name
+    anchors.top: parent.top
+    anchors.left: frame.right
+    anchors.right: parent.right
+    margin-top: 3
+    margin-left: 7
+    color: #FFFFFF
     phantom: true
 
   Label
-    id: risk
-    anchors.top: xpLabel.top
-    anchors.left: riskDot.right
-    anchors.right: map.left
-    margin-left: 4
-    margin-right: 4
-    color: #45D145
+    id: count
+    anchors.top: name.bottom
+    anchors.left: name.left
+    anchors.right: parent.right
+    margin-top: 2
+    color: #929292
     phantom: true
 
 MainWindow
@@ -493,90 +557,231 @@ MainWindow
     margin-top: 8
     margin-bottom: 8
 
-    TextEdit
-      id: bestiarySearch
+    Label
+      id: bestiaryCounter
       anchors.top: parent.top
       anchors.left: parent.left
-      width: 250
       height: 20
-      placeholder: Search creature...
+      text-auto-resize: true
+      color: #FFFFFF
+      text: Discovered 0 / 0
+
+    Label
+      id: bestiaryComplete
+      anchors.top: parent.top
+      anchors.left: prev.right
+      margin-left: 14
+      height: 20
+      text-auto-resize: true
+      color: #45D145
+      text: Complete 0
+
+    WikiChoice
+      id: filter_missing
+      anchors.top: parent.top
+      anchors.right: parent.right
+      width: 78
+      text: Missing
+      tooltip: Creatures you have not killed yet.
+      @onClick: modules.game_wiki.setProgressFilter('missing')
+
+    WikiChoice
+      id: filter_discovered
+      anchors.top: parent.top
+      anchors.right: prev.left
+      margin-right: 4
+      width: 78
+      text: Discovered
+      tooltip: Creatures you killed at least once.
+      @onClick: modules.game_wiki.setProgressFilter('discovered')
 
     WikiChoice
       id: filter_all
-      anchors.top: bestiarySearch.bottom
-      anchors.left: parent.left
-      margin-top: 4
-      width: 60
+      anchors.top: parent.top
+      anchors.right: prev.left
+      margin-right: 4
+      width: 78
       text: All
       on: true
-      tooltip: Every creature, including those not yet hunted.
       @onClick: modules.game_wiki.setProgressFilter('all')
 
-    WikiChoice
-      id: filter_progress
-      anchors.top: prev.top
-      anchors.left: prev.right
-      margin-left: 4
-      width: 91
-      text: In progress
-      tooltip: Creatures with 1 to 999 kills.
-      @onClick: modules.game_wiki.setProgressFilter('progress')
-
-    WikiChoice
-      id: filter_completed
-      anchors.top: prev.top
-      anchors.left: prev.right
-      margin-left: 4
-      width: 91
-      text: Completed
-      tooltip: Creatures with 1000 kills.
-      @onClick: modules.game_wiki.setProgressFilter('completed')
-
-    WikiInset
-      id: bestiaryListFrame
-      anchors.top: filter_all.bottom
-      anchors.left: parent.left
-      anchors.bottom: parent.bottom
-      margin-top: 4
-      width: 250
-
-      ScrollablePanel
-        id: bestiaryList
-        anchors.fill: parent
-        margin: 4 14 4 5
-        vertical-scrollbar: bestiaryScroll
-        layout:
-          type: grid
-          cell-size: 44 46
-          cell-spacing: 2
-          flow: true
-
-      VerticalScrollBar
-        id: bestiaryScroll
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        anchors.right: parent.right
-        margin: 1
-        pixels-scroll: true
-        step: 48
-
-      Label
-        id: bestiaryEmpty
-        anchors.fill: bestiaryList
-        text: No creature matches.
-        text-align: center
-        color: #929292
-        visible: false
-        phantom: true
+    TextEdit
+      id: bestiarySearch
+      anchors.top: parent.top
+      anchors.right: prev.left
+      margin-right: 10
+      width: 160
+      height: 20
+      placeholder: Search creature...
 
     FlatPanel
       id: bestiaryDetail
-      anchors.top: parent.top
-      anchors.left: bestiaryListFrame.right
+      anchors.left: parent.left
       anchors.right: parent.right
       anchors.bottom: parent.bottom
-      margin-left: 8
-      padding: 10
+      height: 130
+      padding: 8
+
+      WikiStage
+        id: stageRare
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: parent.right
+
+        width: 140
+
+        ScrollablePanel
+          id: rareLoot
+          anchors.fill: parent
+          margin: 24 15 3 5
+          vertical-scrollbar: rareScroll
+          layout:
+            type: grid
+            cell-size: 34 34
+            cell-spacing: 2
+            flow: true
+
+        VerticalScrollBar
+          id: rareScroll
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.right: parent.right
+          margin: 21 1 1 1
+          pixels-scroll: true
+          step: 36
+
+        Label
+          id: rareEmpty
+          anchors.fill: parent
+          margin-top: 20
+          text: none
+          text-align: center
+          color: #929292
+          visible: false
+          phantom: true
+
+        Label
+          id: rareBonus
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          anchors.right: parent.right
+          margin-bottom: 6
+          height: 14
+          text-align: center
+          color: #45D145
+          text: +0.2% XP
+          visible: false
+          phantom: true
+
+      WikiStage
+        id: stageLoot
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: prev.left
+        margin-right: 6
+        width: 140
+
+        ScrollablePanel
+          id: loot
+          anchors.fill: parent
+          margin: 24 15 3 5
+          vertical-scrollbar: lootScroll
+          layout:
+            type: grid
+            cell-size: 34 34
+            cell-spacing: 2
+            flow: true
+
+        VerticalScrollBar
+          id: lootScroll
+          anchors.top: parent.top
+          anchors.bottom: parent.bottom
+          anchors.right: parent.right
+          margin: 21 1 1 1
+          pixels-scroll: true
+          step: 36
+
+        Label
+          id: lootEmpty
+          anchors.fill: parent
+          margin-top: 20
+          text: none
+          text-align: center
+          color: #929292
+          visible: false
+          phantom: true
+
+      WikiStage
+        id: stageWhere
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: prev.left
+        margin-right: 6
+        width: 112
+
+        WikiInset
+          id: spotsFrame
+          anchors.fill: parent
+          margin: 23 3 3 3
+
+          UIMinimap
+            id: spotMap
+            anchors.fill: parent
+            margin: 1
+            draggable: true
+            focusable: false
+            autowalk: false
+            color: black
+
+      WikiStage
+        id: stageStats
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.right: prev.left
+        margin-right: 6
+        width: 92
+
+        WikiStat
+          id: healthStat
+          anchors.top: parent.top
+          anchors.left: parent.left
+          margin-top: 26
+          margin-left: 9
+          width: 76
+          tooltip: Health
+
+        WikiStat
+          id: expStat
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          margin-top: 2
+          width: 76
+          tooltip: Experience
+
+        Label
+          id: speedStat
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          margin-top: 2
+          size: 76 14
+          color: #929292
+          tooltip: Walking speed. A level 1 character has 220.
+
+        Label
+          id: armorStat
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          margin-top: 2
+          size: 76 14
+          color: #929292
+          tooltip: Armor
+
+        WikiStat
+          id: summonStat
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          margin-top: 2
+          width: 76
 
       WikiInset
         id: previewFrame
@@ -593,52 +798,51 @@ MainWindow
           animate: false
           phantom: true
 
+        UIWidget
+          id: previewShadow
+          size: 48 48
+          anchors.centerIn: parent
+          image-source: /modules/game_wiki/shadows
+          image-clip: 0 0 48 48
+          visible: false
+          phantom: true
+
       Label
         id: monsterName
         anchors.top: parent.top
         anchors.left: previewFrame.right
-        anchors.right: parent.right
+        anchors.right: stageStats.left
+        margin-top: 4
         margin-left: 10
-        margin-top: 12
-        height: 16
+        margin-right: 6
+        height: 14
         color: #FFFFFF
 
-      WikiStat
-        id: healthStat
-        anchors.top: monsterName.bottom
-        anchors.left: monsterName.left
-        margin-top: 8
-        tooltip: Health
-
-      WikiStat
-        id: expStat
-        anchors.top: healthStat.top
-        anchors.left: healthStat.right
-        tooltip: Experience
-
-      WikiStat
-        id: summonStat
-        anchors.top: healthStat.top
-        anchors.left: expStat.right
-        width: 110
+      Label
+        id: killCount
+        anchors.top: prev.bottom
+        anchors.left: prev.left
+        anchors.right: prev.right
+        margin-top: 4
+        height: 14
+        color: #CFCFCF
 
       Label
-        id: killBonus
-        anchors.top: previewFrame.bottom
-        anchors.right: parent.right
-        margin-top: 8
-        width: 68
+        id: killNext
+        anchors.top: prev.bottom
+        anchors.left: prev.left
+        anchors.right: prev.right
+        margin-top: 4
         height: 14
-        text-align: right
-        color: #F0C040
-        text: +0.2% XP
+        color: #929292
 
       WikiInset
         id: killTrack
-        anchors.top: killBonus.top
+        anchors.top: previewFrame.bottom
         anchors.left: parent.left
-        anchors.right: killBonus.left
-        margin-right: 4
+        anchors.right: stageStats.left
+        margin-top: 8
+        margin-right: 8
         height: 14
 
         UIProgressBar
@@ -655,114 +859,40 @@ MainWindow
           color: #FFFFFF
           phantom: true
 
-      WikiHeading
-        id: spotsHeading
-        anchors.top: killTrack.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        margin-top: 10
-        text: WHERE
+    ScrollablePanel
+      id: bestiaryList
+      anchors.top: bestiarySearch.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: bestiaryDetail.top
+      margin-top: 6
+      margin-bottom: 6
+      margin-right: 14
+      vertical-scrollbar: bestiaryScroll
+      layout:
+        type: grid
+        cell-size: 108 82
+        cell-spacing: 6
+        flow: true
 
-      WikiInset
-        id: spotsFrame
-        anchors.top: spotsHeading.bottom
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: lootLegend4.top
-        margin-top: 3
-        margin-bottom: 8
+    VerticalScrollBar
+      id: bestiaryScroll
+      anchors.top: bestiarySearch.bottom
+      anchors.bottom: bestiaryDetail.top
+      anchors.right: parent.right
+      margin-top: 6
+      margin-bottom: 6
+      pixels-scroll: true
+      step: 88
 
-        UIMinimap
-          id: spotMap
-          anchors.fill: parent
-          margin: 1
-          draggable: true
-          focusable: false
-          autowalk: false
-          color: black
-
-      Label
-        id: lootLegend4
-        anchors.bottom: lootFrame.top
-        anchors.right: parent.right
-        margin-bottom: 3
-        height: 14
-        text-auto-resize: true
-        color: #F0C040
-        text: very rare
-
-      Label
-        id: lootLegend3
-        anchors.top: prev.top
-        anchors.right: prev.left
-        margin-right: 8
-        height: 14
-        text-auto-resize: true
-        color: #B070E0
-        text: rare
-
-      Label
-        id: lootLegend2
-        anchors.top: prev.top
-        anchors.right: prev.left
-        margin-right: 8
-        height: 14
-        text-auto-resize: true
-        color: #5AA0E6
-        text: uncommon
-
-      Label
-        id: lootLegend1
-        anchors.top: prev.top
-        anchors.right: prev.left
-        margin-right: 8
-        height: 14
-        text-auto-resize: true
-        color: #929292
-        text: common
-
-      WikiHeading
-        id: lootHeading
-        anchors.top: lootLegend4.top
-        anchors.left: parent.left
-        anchors.right: lootLegend1.left
-        text: LOOT
-
-      WikiInset
-        id: lootFrame
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        height: 85
-
-        ScrollablePanel
-          id: loot
-          anchors.fill: parent
-          margin: 4 14 4 4
-          vertical-scrollbar: lootScroll
-          layout:
-            type: grid
-            cell-size: 36 36
-            cell-spacing: 3
-            flow: true
-
-        VerticalScrollBar
-          id: lootScroll
-          anchors.top: parent.top
-          anchors.bottom: parent.bottom
-          anchors.right: parent.right
-          margin: 1
-          pixels-scroll: true
-          step: 39
-
-        Label
-          id: lootEmpty
-          anchors.fill: loot
-          text: No loot.
-          text-align: center
-          color: #929292
-          visible: false
-          phantom: true
+    Label
+      id: bestiaryEmpty
+      anchors.fill: bestiaryList
+      text: No creature matches.
+      text-align: center
+      color: #929292
+      visible: false
+      phantom: true
 
   Panel
     id: itempediaPanel
@@ -1049,43 +1179,21 @@ MainWindow
       tooltip: Use the vocation and level of the character you are playing.
       @onClick: modules.game_wiki.useMyCharacter()
 
-    Button
-      id: huntMore
-      anchors.left: parent.left
-      anchors.bottom: parent.bottom
-      width: 100
-      height: 20
-      text: Show more
-      @onClick: modules.game_wiki.showMoreHunts()
-
-    Label
-      id: huntHint
-      anchors.left: huntMore.right
-      anchors.right: parent.right
-      anchors.verticalCenter: huntMore.verticalCenter
-      margin-left: 10
-      color: #929292
-      text: One place per creature. Hover a card to see who else lives there.
-
     WikiInset
       id: huntFrame
       anchors.top: voc_K.bottom
       anchors.left: parent.left
-      anchors.right: parent.right
-      anchors.bottom: huntMore.top
+      anchors.bottom: parent.bottom
       margin-top: 8
-      margin-bottom: 6
+      width: 250
 
       ScrollablePanel
         id: huntList
         anchors.fill: parent
-        margin: 5 18 5 5
+        margin: 1 14 1 1
         vertical-scrollbar: huntScroll
         layout:
-          type: grid
-          cell-size: 334 68
-          cell-spacing: 4
-          flow: true
+          type: verticalBox
 
       VerticalScrollBar
         id: huntScroll
@@ -1094,17 +1202,163 @@ MainWindow
         anchors.right: parent.right
         margin: 1
         pixels-scroll: true
-        step: 72
+        step: 38
+
+    FlatPanel
+      id: huntDetail
+      anchors.top: huntFrame.top
+      anchors.left: huntFrame.right
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-left: 8
+      padding: 10
 
       Label
         id: huntEmpty
-        anchors.fill: huntList
+        anchors.fill: parent
         text: No hunt fits this choice. Try another level, or switch between solo and party.
         text-wrap: true
         text-align: center
         color: #929292
         visible: false
         phantom: true
+
+      Panel
+        id: huntSheet
+        anchors.fill: parent
+
+        WikiInset
+          id: huntPreviewFrame
+          size: 72 72
+          anchors.top: parent.top
+          anchors.left: parent.left
+
+          UICreature
+            id: huntPreview
+            size: 64 64
+            anchors.centerIn: parent
+            old-scaling: true
+            outfit-center: true
+            animate: false
+            phantom: true
+
+        Label
+          id: huntName
+          anchors.top: parent.top
+          anchors.left: huntPreviewFrame.right
+          anchors.right: parent.right
+          margin-top: 4
+          margin-left: 10
+          height: 14
+          color: #FFFFFF
+
+        Label
+          id: huntPlace
+          anchors.top: huntName.bottom
+          anchors.left: huntName.left
+          anchors.right: parent.right
+          margin-top: 4
+          height: 14
+          color: #929292
+
+        UIWidget
+          id: huntRiskIcon
+          size: 11 11
+          anchors.top: huntPlace.bottom
+          anchors.left: huntName.left
+          margin-top: 9
+
+        Label
+          id: huntRisk
+          anchors.left: huntRiskIcon.right
+          anchors.right: parent.right
+          anchors.top: huntRiskIcon.top
+          margin-left: 5
+          margin-top: -2
+          height: 28
+          text-wrap: true
+          text-align: topLeft
+          color: #45D145
+
+        WikiHuntStat
+          id: huntStatLevel
+          anchors.top: huntPreviewFrame.bottom
+          anchors.left: parent.left
+          margin-top: 10
+          tooltip: Levels this place is worth hunting at.
+
+        WikiHuntStat
+          id: huntStatExp
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 8
+          tooltip: Experience of one kill of this creature.
+
+        WikiHuntStat
+          id: huntStatGold
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 8
+          tooltip: Average gold of one kill, coins plus loot sold to NPCs.
+
+        WikiHuntStat
+          id: huntStatSpawns
+          anchors.top: prev.top
+          anchors.left: prev.right
+          margin-left: 8
+          tooltip: How many of this creature live in this place.
+
+        Button
+          id: huntShowMap
+          anchors.bottom: parent.bottom
+          anchors.left: parent.left
+          size: 126 20
+          text: Show on map
+          tooltip: Center the minimap on this place.
+
+        Button
+          id: huntOpenBestiary
+          anchors.bottom: parent.bottom
+          anchors.left: prev.right
+          margin-left: 6
+          size: 126 20
+          text: Open in Bestiary
+
+        WikiInset
+          id: huntMapFrame
+          anchors.top: huntStatLevel.bottom
+          anchors.left: parent.left
+          anchors.bottom: huntShowMap.top
+          margin-top: 10
+          margin-bottom: 8
+          width: 258
+
+          UIMinimap
+            id: huntSpotMap
+            anchors.fill: parent
+            margin: 1
+            draggable: true
+            focusable: false
+            autowalk: false
+            color: black
+
+        WikiHeading
+          id: huntNeighboursHeading
+          anchors.top: huntMapFrame.top
+          anchors.left: huntMapFrame.right
+          anchors.right: parent.right
+          margin-left: 12
+          text: Lives here
+
+        Panel
+          id: huntNeighbours
+          anchors.top: prev.bottom
+          anchors.left: prev.left
+          anchors.right: parent.right
+          anchors.bottom: parent.bottom
+          margin-top: 4
+          layout:
+            type: verticalBox
 
   Panel
     id: housesPanel

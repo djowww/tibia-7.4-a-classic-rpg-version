@@ -94,7 +94,7 @@ int main()
         number(goldProps, uint16_t(3031));
         goldProps += char(OTBM_ATTR_COUNT);
         goldProps += char(17);
-        manyChildren += item(5110, 0, node(OTBM_ITEM, goldProps) + item(3159), "retired nested name");
+        manyChildren += item(5112, 0, node(OTBM_ITEM, goldProps) + item(3159), "retired nested name");
         const std::string recovered = item(3253, 555, manyChildren, "retired carrier attributes must disappear");
         const std::string classic = item(2854, 888,
             item(3157) + item(3253, 0, item(3294, 777)), "original classic description");

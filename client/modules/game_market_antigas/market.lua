@@ -27,6 +27,7 @@ local readBlocked = false
 local recoverableReadError = false
 local transactionTimer
 local transactionRetry = false
+local opening = false    -- asked the server to open; it answers only inside a protection zone
 local updateRetry, invalidateBalances, setListState, dispatchRead
 
 local function numberText(value)
@@ -172,12 +173,12 @@ end
 invalidateBalances = function()
  balanceData=nil
  if not window then return end
- window.balanceLabel.goldBalance:setText('Bank: -- | Carried gold: --')
+ window.balanceLabel.goldBalance:setText('Carried gold: --')
  window.balanceLabel.antigasCoin:hide()
  window.balanceLabel.antigasBalance:hide()
  window.balanceLabel.goldBalance:setTooltip('Balances unavailable. Refresh to request current values.')
  getWindowChild('collect'):setText('Collect (--)')
- getWindowChild('collect'):setTooltip('Refresh to check pending deliveries. Gold goes to your bank; items go to your town depot.')
+ getWindowChild('collect'):setTooltip('Refresh to check pending deliveries. Items and gold go to your town depot.')
  getWindowChild('collect'):setEnabled(false)
 end
 
@@ -335,12 +336,12 @@ local function currencyLabel(id)
 end
 
 local function paymentSource(currency)
- return 'Gold: bank first, then gold/platinum/crystal coins.'
+ return 'Gold: the gold, platinum and crystal coins you carry.'
 end
 
 local function deliveryDestination(selling, currency)
  if not selling then return 'Bought items: Collect to your town depot.' end
- return 'Payment: Collect gold to your bank.'
+ return 'Payment: Collect the gold to your town depot.'
 end
 
 local function goldBreakdown(total)
@@ -629,24 +630,36 @@ function onGameStart()
 end
 
 function onGameEnd()
+ opening=false
  stopReads()
  if transactionTimer then removeEvent(transactionTimer);transactionTimer=nil end
  if pendingMessage then pendingMessage:destroy();pendingMessage=nil end
 	if window then window:hide() end
 end
 
-function show()
-	if not g_game.isOnline() then return end
-	createWindow()
+-- The window opens when the server answers the init request: it only does
+-- inside a protection zone. Already open, the button just brings it to front.
+local function reveal()
 	window:show()
 	window:raise()
 	window:focus()
  invalidateBalances()
-	sendAction('init')
 	searchCatalog()
 end
 
+function show()
+	if not g_game.isOnline() then return end
+	createWindow()
+	if window:isVisible() then
+		reveal()
+	else
+		opening = true
+	end
+	sendAction('init')
+end
+
 function hide()
+	opening = false
 	if window then window:hide() end
 end
 
@@ -744,7 +757,7 @@ function onFormChange()
  getWindowChild('sellMode'):setOn(selling)
  getWindowChild('buyMode'):setOn(not selling)
  getWindowChild('unitPriceLabel'):setTooltip('Price of ONE item in '..currencyLabel(currency)..'.')
- local currencyTip='100 gold = 1 platinum; 10,000 gold = 1 crystal. Gold uses bank first, then carried coins.'
+ local currencyTip='100 gold = 1 platinum; 10,000 gold = 1 crystal. Pay with the coins you carry.'
  getWindowChild('currencyHelp'):setTooltip(currencyTip)
  getWindowChild('currency'):setTooltip(currencyTip)
  local reason
@@ -757,7 +770,7 @@ function onFormChange()
  elseif not price or price < 1 or price > 100000000 or price ~= math.floor(price) then reason = 'Enter a whole unit price, starting at 1.'
  elseif amount*price > 100000000 then reason = 'Total exceeds the limit: '..numberText(100000000)..' gold.'
  elseif selling and amount>(selectedItem.owned or 0) then reason = 'You own only '..numberText(selectedItem.owned or 0)..' tradable items. Refresh if this changed.'
- elseif not selling and amount*price>balanceData.bank+balanceData.wallet then
+ elseif not selling and amount*price>balanceData.wallet then
   reason='Not enough '..currencyLabel(currency)..' for this offer. Refresh if your balance changed.'
  end
  getWindowChild('createOffer'):setEnabled(reason == nil and rightMode=='create')
@@ -980,6 +993,10 @@ function onExtendedJSONOpcode(protocol, code, data)
 		populateCategories(payload.categories)
   setView(currentView)
   onFormChange()
+  if opening then
+   opening = false
+   reveal()
+  end
  elseif action == 'balances' then
   balanceData={bank=tonumber(payload.bank) or 0,wallet=tonumber(payload.wallet) or 0}
   local pending=payload.pending or {}
@@ -987,10 +1004,10 @@ function onExtendedJSONOpcode(protocol, code, data)
   button:setText('Collect ('..numberText(pending.count)..')')
   button:setColor((pending.count or 0)>0 and '#dfcf9f' or '#c5c5c5')
   button:setEnabled(not pendingRequest and (pending.count or 0)>0)
-  button:setTooltip('Pending: '..numberText(pending.gold)..' gold to bank; '..numberText(pending.items)..' items to your town depot. Refresh to check for new deliveries.')
-  local goldText='Bank: '..numberText(payload.bank)..' | Carried gold: '..numberText(payload.wallet)
+  button:setTooltip('Pending: '..numberText(pending.gold)..' gold and '..numberText(pending.items)..' items to your town depot. Refresh to check for new deliveries.')
+  local goldText='Carried gold: '..numberText(payload.wallet)
   fitText(window.balanceLabel.goldBalance,goldText)
-  window.balanceLabel.goldBalance:setTooltip(goldText..'\nGold uses bank first, then carried gold/platinum/crystal coins.')
+  window.balanceLabel.goldBalance:setTooltip(goldText..'\nCarried gold, platinum and crystal coins. Sales are collected to your town depot.')
   window.balanceLabel.antigasCoin:hide()
   window.balanceLabel.antigasBalance:hide()
   onFormChange()
@@ -1013,6 +1030,12 @@ function onExtendedJSONOpcode(protocol, code, data)
  elseif action == 'history' then
   renderHistory(payload)
   onFormChange()
+	elseif action == "message" and payload.pz then
+  -- Outside a protection zone: close and say why in the game window. A
+  -- pending transaction stays saved and can be retried back in town.
+  stopReads()
+  hide()
+  modules.game_textmessage.displayFailureMessage(payload.text or '')
 	elseif action == "message" then
   if pendingRequest and payload.requestId==pendingRequest.id and
      (not pendingRequest.retiredCurrency or (payload.retiredPendingStatus==true and payload.ok)) then

@@ -1,5 +1,6 @@
 function onUse(player, item, fromPosition, target, toPosition)
- if not target:isItem() then return false end
+ -- A plain "Use" (no crosshair) comes without a target, as a plain table.
+ if not target or type(target.isItem) ~= "function" or not target:isItem() then return false end
  local id = target:getId()
  if (id < 4597 or id > 4602) and (id < 4609 or id > 4614) then return false end
  target:getPosition():sendMagicEffect(CONST_ME_LOSEENERGY)

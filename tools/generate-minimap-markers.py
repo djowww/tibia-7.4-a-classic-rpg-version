@@ -6,12 +6,20 @@ Positions come from the server data, so the file follows the map:
   stairs, ladders and rope spots that lead up   -> up arrow
   holes, stairs and grates that lead down       -> down arrow
     (not inside the towns, where they cover the whole map)
-  NPCs trading runes, wands or blank runes      -> bag
-  NPCs trading weapons, armor or shields        -> sword
-  NPCs trading bows, arrows, bolts or spears    -> spear
-  NPCs with a bank account service              -> dollar sign
+  NPCs selling runes, wands, mana/life fluids   -> bag
+  NPCs selling weapons, armor or shields        -> sword
+  NPCs selling bows, arrows, bolts or spears    -> spear
+  NPCs selling food                             -> mouth
+  NPCs selling tools (rope, shovel, torch...)   -> check mark
+  money changers, jewellers and gem traders     -> dollar sign
+  other shops (furniture, flowers, music...)    -> star
+  captains, ferrymen and carpet pilots          -> flag
+  depots (one mark per group of lockers)        -> lock
   town temples                                  -> cross
   quest chests                                  -> exclamation mark
+
+NPC positions come from data/world/spawns.xml, the file the server spawns
+them from; the Home line of an .npc file is not used.
 
 Each line of the output is `x,y,z,icon,description`. The client reads it in
 modules/gamelib/ui/uiminimap.lua and shows the marks without saving them, so
@@ -23,6 +31,7 @@ import argparse
 import importlib.util
 import re
 import struct
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import sys
@@ -32,14 +41,32 @@ import itemdata  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 
 # Icon numbers of the client images /images/game/minimap/flagN.png.
-ICON_QUEST, ICON_TEMPLE, ICON_AMMO, ICON_MELEE = 2, 5, 7, 8
-ICON_MAGIC, ICON_BANK, ICON_UP, ICON_DOWN = 11, 13, 14, 15
+ICON_TOOLS, ICON_QUEST, ICON_SHOP, ICON_TEMPLE, ICON_FOOD, ICON_AMMO, ICON_MELEE = 0, 2, 3, 5, 6, 7, 8
+ICON_TRAVEL, ICON_DEPOT, ICON_MAGIC, ICON_BANK, ICON_UP, ICON_DOWN = 9, 10, 11, 13, 14, 15
 
 # A tile holds one mark; when two things share a tile the first of these wins.
-PRIORITY = [ICON_TEMPLE, ICON_BANK, ICON_MAGIC, ICON_MELEE, ICON_AMMO, ICON_QUEST, ICON_UP, ICON_DOWN]
+PRIORITY = [ICON_TEMPLE, ICON_DEPOT, ICON_TRAVEL, ICON_BANK, ICON_MAGIC, ICON_MELEE, ICON_AMMO, ICON_FOOD,
+            ICON_TOOLS, ICON_SHOP, ICON_QUEST, ICON_UP, ICON_DOWN]
 
 BLANK_RUNE = 3147
-MIN_MELEE_GOODS = 3
+VIAL = 2874
+MAGIC_FLUIDS = {10, 11}  # mana fluid, life fluid
+TOOL_WORDS = ("rope", "shovel", "pick", "torch", "machete", "crowbar", "fishing rod", "scythe", "backpack", "watch")
+JEWEL_WORDS = re.compile(r"\b(pearl|small (ruby|amethyst|diamond|emerald|sapphire)|ring|amulet|necklace|talisman|scarab coin)$")
+# Fewest goods of a kind before the NPC counts as that kind of shop.
+MIN_GOODS = {"melee": 3, "tools": 3, "food": 2, "shop": 2}
+SHOP_KINDS = {
+    "magic": (ICON_MAGIC, "Runas e fluidos"),
+    "melee": (ICON_MELEE, "Armas e armaduras"),
+    "ammo": (ICON_AMMO, "Arcos e flechas"),
+    "food": (ICON_FOOD, "Comida"),
+    "tools": (ICON_TOOLS, "Ferramentas"),
+    "jewel": (ICON_BANK, "Joias e gemas"),
+    "shop": (ICON_SHOP, "Loja"),
+}
+KIND_ORDER = ["magic", "melee", "ammo", "jewel", "food", "tools", "shop"]
+TRAVEL_JOB = re.compile(r"captain|ferr|carpet|steamship|take along people|transport", re.I)
+DEPOT_GROUP = 12  # lockers closer than this many tiles belong to the same depot
 OTBM_ITEM, OTBM_TOWN = 6, 13
 
 # Towns where the up and down arrows are left out: name, x and y range, floors.
@@ -88,8 +115,6 @@ def floor_change_items(root):
     return up, down - up
 
 
-def item_flags(root):
-    return {item_id: item["flags"] for item_id, item in itemdata.read_items(root).items()}
 
 
 def npc_text(root, path, seen=None):
@@ -104,41 +129,110 @@ def npc_text(root, path, seen=None):
     return text
 
 
-def npc_marks(root, flags):
+def item_kind(item, data, info, fluids):
+    """Kind of shop an item belongs to. Vials count as magic goods at the NPCs
+    that sell mana or life fluid (Sandra in Edron sells them with potions)."""
+    flags, attrs = info.get("flags", set()), info.get("attrs", {})
+    name = info.get("name", "")
+    if item == VIAL:
+        return "magic" if fluids else "shop"
+    if item == BLANK_RUNE or flags & {"Rune", "Wand"}:
+        return "magic"
+    if flags & {"Distance", "Ammo"}:
+        return "ammo"
+    if flags & {"Weapon", "Armor", "Shield"}:
+        return "melee"
+    if JEWEL_WORDS.search(name):
+        return "jewel"
+    if "Nutrition" in attrs:
+        return "food"
+    if any(word in name for word in TOOL_WORDS):
+        return "tools"
+    return "shop"
+
+
+def npc_spawns(root):
+    """Name and position of every NPC the server spawns."""
+    tree = ET.parse(root / "data/world/spawns.xml").getroot()
+    for spawn in tree.iter("spawn"):
+        cx, cy = int(spawn.get("centerx")), int(spawn.get("centery"))
+        for npc in spawn.findall("npc"):
+            yield npc.get("name"), (cx + int(npc.get("x")), cy + int(npc.get("y")), int(npc.get("z")))
+
+
+def npc_marks(root, items):
     marks = []
-    for path in sorted((root / "data/npc").glob("*.npc")):
-        own = path.read_text(encoding="latin-1")
-        name = re.search(r'^Name\s*=\s*"([^"]+)"', own, re.M)
-        home = re.search(r"^Home\s*=\s*\[(\d+),(\d+),(\d+)\]", own, re.M)
-        if not name or not home:
+    for file_name, pos in npc_spawns(root):
+        path = root / "data/npc" / (file_name.lower() + ".npc")
+        if not path.exists():
             continue
-        pos = tuple(int(part) for part in home.groups())
+        own = path.read_text(encoding="latin-1")
+        found = re.search(r'^Name\s*=\s*"([^"]+)"', own, re.M)
+        name = found.group(1) if found else file_name
+        text = npc_text(root, path)
+        job = re.search(r'^\s*"job"\s*->\s*"([^"]*)"', own, re.M)
+        sails = len(re.findall(r'"bring".*Teleport\(', own))
+        if "Teleport(" in own and (sails >= 2 or (job and TRAVEL_JOB.search(job.group(1)))):
+            marks.append((pos, ICON_TRAVEL, "Viagem: " + name))
+            continue
         if re.search(r'^\s*@"gen-bank\.ndb"', own, re.M):
-            marks.append((pos, ICON_BANK, "Banco: " + name.group(1)))
-        counts = {ICON_MAGIC: 0, ICON_MELEE: 0, ICON_AMMO: 0}
-        for line in npc_text(root, path).splitlines():
+            marks.append((pos, ICON_BANK, "Troca de moedas: " + name))
+            continue
+        if re.search(r'^\s*@"gen-t-furniture', own, re.M):
+            marks.append((pos, ICON_SHOP, "Moveis: " + name))
+            continue
+        sold, bought = {}, {}
+        for line in text.splitlines():
             line = line.strip()
-            # Trade lines, whether the NPC sells the item or buys it.
             if line.startswith("#") or "Price=" not in line:
                 continue
-            sold = re.search(r"\bType=(\d+)", line)
-            if not sold:
+            found = re.search(r"\bType=(\d+)", line)
+            if not found:
                 continue
-            item = int(sold.group(1))
-            kinds = flags.get(item, set())
-            if item == BLANK_RUNE or kinds & {"Rune", "Wand"}:
-                counts[ICON_MAGIC] += 1
-            elif kinds & {"Distance", "Ammo"}:
-                counts[ICON_AMMO] += 1
-            elif kinds & {"Weapon", "Armor", "Shield"}:
-                counts[ICON_MELEE] += 1
-        labels = {ICON_MAGIC: "Loja de magia", ICON_MELEE: "Armas e armaduras", ICON_AMMO: "Arcos e flechas"}
-        if counts[ICON_MELEE] < MIN_MELEE_GOODS:  # a general store with a knife is not a weapon shop
-            counts[ICON_MELEE] = 0
-        if any(counts.values()):
-            # The kind of goods the NPC sells the most of decides the mark.
-            icon = max(counts, key=lambda kind: (counts[kind], -PRIORITY.index(kind)))
-            marks.append((pos, icon, "%s: %s" % (labels[icon], name.group(1))))
+            item = int(found.group(1))
+            data = re.search(r"\bData=(\d+)", line)
+            key = (item, int(data.group(1)) if data else None)
+            # "Do you want to buy" is the player buying, so the NPC sells it.
+            (sold if re.search(r"want to buy|wanna buy", line, re.I) else bought)[key] = True
+        counts = {kind: 0 for kind in KIND_ORDER}
+        # Count each good once. An NPC that sells only one or two things (a
+        # smith with throwing knives) is marked by what it buys as well.
+        goods = sold if len(sold) >= 3 else {**sold, **bought}
+        fluids = any(item == VIAL and data in MAGIC_FLUIDS for item, data in sold)
+        for item, data in goods:
+            kind = item_kind(item, data, items.get(item, {}), fluids)
+            if kind != "shop" or (item, data) in sold:  # a quest NPC buying odd things is no shop
+                counts[kind] += 1
+        for kind, least in MIN_GOODS.items():
+            if counts[kind] < least:  # a general store with a knife is not a weapon shop
+                counts[kind] = 0
+        if not any(counts.values()):
+            continue
+        # The kind of goods the NPC trades the most of decides the mark; the
+        # star is only for shops that fit no other kind.
+        named = [k for k in KIND_ORDER if k != "shop" and counts[k]]
+        kind = max(named, key=lambda k: (counts[k], -KIND_ORDER.index(k))) if named else "shop"
+        icon, label = SHOP_KINDS[kind]
+        marks.append((pos, icon, "%s: %s" % (label, name)))
+    return marks
+
+
+def depot_marks(lockers):
+    """One mark for each group of depot lockers, on the locker in the middle."""
+    groups = []
+    for pos in sorted(lockers):
+        for group in groups:
+            if any(p[2] == pos[2] and abs(p[0] - pos[0]) <= DEPOT_GROUP and abs(p[1] - pos[1]) <= DEPOT_GROUP for p in group):
+                group.append(pos)
+                break
+        else:
+            groups.append([pos])
+    marks = []
+    for group in groups:
+        cx = sum(p[0] for p in group) / len(group)
+        cy = sum(p[1] for p in group) / len(group)
+        middle = min(group, key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
+        marks.append((middle, ICON_DEPOT, "Depot"))
     return marks
 
 
@@ -161,13 +255,13 @@ def chest_quest(props):
     return None
 
 
-def map_marks(root, up, down):
+def map_marks(root, up, down, lockers_ids=frozenset()):
     """Stairs, holes, quest chests and temples of the map."""
     spec = importlib.util.spec_from_file_location("generate_minimap", ROOT / "tools/generate-minimap.py")
     minimap = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(minimap)
     map_path = root / "data/world/map.otbm"
-    marks, temples = [], {}
+    marks, temples, lockers = [], {}, []
     # First pass for what read_map does not report: item attributes and towns.
     raw = map_path.read_bytes()
     stack, pos = [], 4
@@ -207,6 +301,8 @@ def map_marks(root, up, down):
 
     for x, y, z, items in minimap.read_map(map_path):
         ids = set(items)
+        if ids & lockers_ids:
+            lockers.append((x, y, z))
         # Towns left in the map without a temple tile get no mark.
         if (x, y, z) in temples:
             marks.append(((x, y, z), ICON_TEMPLE, temples[(x, y, z)]))
@@ -216,12 +312,14 @@ def map_marks(root, up, down):
             marks.append(((x, y, z), ICON_UP, "Subida"))
         elif ids & down:
             marks.append(((x, y, z), ICON_DOWN, "Descida"))
-    return marks
+    return marks + depot_marks(lockers)
 
 
 def build(root, out_path):
     up, down = floor_change_items(root)
-    marks = map_marks(root, up, down) + npc_marks(root, item_flags(root))
+    items = itemdata.read_items(root)
+    lockers = frozenset(i for i, item in items.items() if "Depot" in item["flags"] and "locker" in item["name"])
+    marks = map_marks(root, up, down, lockers) + npc_marks(root, items)
     by_tile = {}
     for pos, icon, description in marks:
         current = by_tile.get(pos)
@@ -241,8 +339,10 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--out", type=Path, default=ROOT / "client/data/minimap-markers.txt")
     args = parser.parse_args()
-    names = {ICON_UP: "subidas", ICON_DOWN: "descidas", ICON_MAGIC: "lojas de magia", ICON_MELEE: "armas e armaduras",
-             ICON_AMMO: "arcos e flechas", ICON_BANK: "bancos", ICON_TEMPLE: "templos", ICON_QUEST: "quests"}
+    names = {ICON_UP: "subidas", ICON_DOWN: "descidas", ICON_MAGIC: "runas e fluidos", ICON_MELEE: "armas e armaduras",
+             ICON_AMMO: "arcos e flechas", ICON_BANK: "moedas e joias", ICON_TEMPLE: "templos", ICON_QUEST: "quests",
+             ICON_FOOD: "comida", ICON_TOOLS: "ferramentas", ICON_SHOP: "outras lojas", ICON_TRAVEL: "viagem",
+             ICON_DEPOT: "depots"}
     result = build(args.root, args.out)
     for icon in PRIORITY:
         print("%-18s %d" % (names[icon], result.get(icon, 0)))

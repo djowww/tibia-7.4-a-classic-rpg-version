@@ -21,7 +21,7 @@ CREATE INDEX market_catalog_prices
   ON market_offers(status,item_id,currency_id,side,unit_price);
 ```
 
-The Market uses extended opcode `202` and the Gold Coin item ID `3031` plus Antigas Coin item ID `5130` from this server's `items.otb`/`items.xml`. Listings reserve their item or full currency amount. Partial fills are supported. Cancellation and trade proceeds create claims collected with the Market's **Collect** button: Gold goes to the character's bank balance, while items and Antigas Coins go to the character's town depot.
+The Market uses extended opcode `202` and the Gold Coin item ID `3031` plus Antigas Coin item ID `5130` from this server's `items.otb`/`items.xml`. Listings reserve their item or full currency amount. Partial fills are supported. Cancellation and trade proceeds create claims collected with the Market's **Collect** button: items, Gold (as crystal, platinum and gold coins) and Antigas Coins all go to the character's town depot. There is no bank in 7.4: offers are paid with the coins carried in the backpack (change is returned as coins), the Market only answers inside a protection zone, and a character whose town is Rookgaard (no depot) keeps its deliveries reserved until it reaches the mainland.
 
 The server intentionally rejects containers, fluid containers, doors, fields, splashes, and inventory instances carrying a unique/action ID. Such objects cannot safely be recreated from only an item ID and quantity. Buy and sell offers are limited to 15 active offers per character; an order's reserved total is capped at 100,000,000 Gold or 10,000 Antigas Coins.
 
@@ -31,4 +31,4 @@ The server intentionally rejects containers, fluid containers, doors, fields, sp
 2. Deploy `data/creaturescripts/scripts/custom/market.lua`, `data/creaturescripts/creaturescripts.xml`, and `data/creaturescripts/scripts/login.lua`.
 3. Integrate the [custom Market module](../../client/modules/game_market_antigas/) from `client/modules/game_market_antigas` into a compatible client. The stock `game_market` module uses the native Tibia Market protocol, which this server base does not implement.
 4. Restart the game server and distribute the updated client.
-5. Verify listing creation, partial fills, cancellation, both currencies, offline claims, Gold collection into the bank, and item/Antigas Coin collection into the town depot with two test characters before enabling for players.
+5. Verify listing creation, partial fills, cancellation, both currencies, offline claims, payment with carried coins and change, and Gold/item/Antigas Coin collection into the town depot with two test characters before enabling for players.

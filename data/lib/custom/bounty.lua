@@ -1,7 +1,8 @@
 -- Recompensa pela cabeca de quem mata sem justificativa.
--- Cada morte injusta cobra do assassino (banco primeiro, depois a mochila)
+-- Cada morte injusta cobra do assassino (do dinheiro que ele carrega)
 -- 100 gold por level dele e poe esse ouro na cabeca dele. Quem matar o
--- assassino leva tudo direto no banco. O ouro so troca de mao: nao nasce ouro novo.
+-- assassino leva tudo na mochila (o que nao couber vai pro depot; 7.4 nao tem banco).
+-- O ouro so troca de mao: nao nasce ouro novo.
 
 BOUNTY_STORAGE = 17890
 BOUNTY_GOLD_PER_LEVEL = 100
@@ -14,19 +15,13 @@ function Player:setBounty(value)
 	self:setStorageValue(BOUNTY_STORAGE, math.max(0, math.min(2000000000, value)))
 end
 
--- Tira o valor do banco e, se faltar, do dinheiro carregado. Devolve quanto tirou.
+-- Tira o valor do dinheiro carregado (sem banco no 7.4). Devolve quanto tirou.
 function Player:chargeBounty(amount)
-	local bank = self:getBankBalance()
-	local fromBank = math.min(bank, amount)
-	if fromBank > 0 then
-		self:setBankBalance(bank - fromBank)
-	end
-	local missing = amount - fromBank
-	local fromBag = math.min(self:getMoney(), missing)
+	local fromBag = math.min(self:getMoney(), amount)
 	if fromBag > 0 and not self:removeMoney(fromBag) then
 		fromBag = 0
 	end
-	return fromBank + fromBag
+	return fromBag
 end
 
 -- Dono real de um ataque (jogador ou dono do summon).

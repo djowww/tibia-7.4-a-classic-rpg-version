@@ -1326,7 +1326,12 @@ ReturnValue Game::internalRemoveItem(Item* item, int32_t count /*= -1*/, bool te
 		//remove the item
 		cylinder->removeThing(item, count);
 
-		if (item->isRemoved()) {
+		// Only an item that really left its cylinder is released. isRemoved() is also
+		// true for a stack that merely lost some coins inside the depot of an offline
+		// player (Houses::payHouses: that depot has no parent): releasing it there
+		// dropped a reference the depot still held, and Game::cleanup() then touched
+		// the item after the depot had deleted it.
+		if (item->getParent() == nullptr) {
 			ReleaseItem(item);
 		}
 
@@ -1635,8 +1640,9 @@ void Game::addMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*/)
 	// A player's coins (change included) may go into any carried bag, not only the
 	// first level, before the old rules and the floor.
 	Player* player = cylinder->getCreature() ? cylinder->getCreature()->getPlayer() : nullptr;
-	// Coins that fit nowhere go to the player's bank account instead of the floor.
-	uint64_t banked = 0;
+	// No bank in 7.4: coins that fit nowhere go to the depot of the player's town,
+	// so a reward is never lost on the floor.
+	uint64_t toDepot = 0;
 	auto putMoney = [&](Item* coins) {
 		if (player && flags == 0 && internalPlayerAddBoughtItem(player, coins) == RETURNVALUE_NOERROR) {
 			return;
@@ -1645,17 +1651,28 @@ void Game::addMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*/)
 			return;
 		}
 		if (player && flags == 0) {
-			banked += coins->getWorth();
-			ReleaseItem(coins);
-			return;
+			const uint32_t worth = coins->getWorth();
+			// Rookgaard has no depot on the map: gold sent there could never be
+			// taken out, so it falls on the floor as it always did.
+			const Town* town = player->getTown();
+			DepotLocker* depot = town && town->getName() != "Rookgaard" ? player->getDepotLocker(town->getID(), true) : nullptr;
+			if (depot && internalAddItem(depot, coins, INDEX_WHEREEVER, FLAG_NOLIMIT) == RETURNVALUE_NOERROR) {
+				toDepot += worth;
+				return;
+			}
 		}
-		internalAddItem(cylinder->getTile(), coins, INDEX_WHEREEVER, FLAG_NOLIMIT);
+		Tile* tile = cylinder->getTile();
+		if (!tile || internalAddItem(tile, coins, INDEX_WHEREEVER, FLAG_NOLIMIT) != RETURNVALUE_NOERROR) {
+			ReleaseItem(coins);
+		}
 	};
 
-	uint32_t crystalCoins = money / 10000;
+	// 64 bits: with more than 4,294,967,295 gold (an old bank balance moved by the
+	// house rent) the 32-bit product wrapped and extra coins were created.
+	uint64_t crystalCoins = money / 10000;
 	money -= crystalCoins * 10000;
 	while (crystalCoins > 0) {
-		const uint16_t count = std::min<uint32_t>(100, crystalCoins);
+		const uint16_t count = std::min<uint64_t>(100, crystalCoins);
 
 		Item* remaindItem = Item::CreateItem(ITEM_CRYSTAL_COIN, count);
 
@@ -1679,10 +1696,9 @@ void Game::addMoney(Cylinder* cylinder, uint64_t money, uint32_t flags /*= 0*/)
 		putMoney(remaindItem);
 	}
 
-	if (banked > 0) {
-		player->setBankBalance(player->getBankBalance() + banked);
+	if (toDepot > 0) {
 		std::ostringstream ss;
-		ss << banked << " gold did not fit in your bags and went to your bank account.";
+		ss << toDepot << " gold did not fit in your bags and went to your depot in " << player->getTown()->getName() << '.';
 		player->sendTextMessage(MESSAGE_INFO_DESCR, ss.str());
 	}
 }
@@ -2734,7 +2750,17 @@ void Game::playerAcceptTrade(uint32_t playerId)
 	if (tradePartner->getTradeState() == TRADE_ACCEPT) {
 		Item* tradeItem1 = player->tradeItem;
 		Item* tradeItem2 = tradePartner->tradeItem;
-		
+
+		// A house document (!sellhouse) only changes hands while its receiver
+		// may still own the house.
+		if (!HouseTransferItem::canBeReceivedBy(tradeItem1, tradePartner) || !HouseTransferItem::canBeReceivedBy(tradeItem2, player)) {
+			const std::string reason = "The house can not be transferred: the buyer needs a premium account and may not own or bid on another house.";
+			player->sendTextMessage(MESSAGE_INFO_DESCR, reason);
+			tradePartner->sendTextMessage(MESSAGE_INFO_DESCR, reason);
+			internalCloseTrade(player);
+			return;
+		}
+
 		if (!g_events->eventPlayerOnTradeAccept(player, tradePartner, tradeItem1, tradeItem2)) {
 			internalCloseTrade(player);
 			return;

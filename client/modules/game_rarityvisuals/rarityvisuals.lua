@@ -25,7 +25,11 @@ local SLOT_SIZE = 34
 -- bottom notches (one per tier) already painted, so the sprite stays on top.
 local AURA_IMAGE = '/images/ui/rarity_aura'
 local AURA_FRAMES = {1, 1, 1, 16, 32}
-local HALO_IMAGE = '/images/ui/rarity_halo'
+-- rarity_glint.png (tools/generate-rarity-glint.py): one row per tier, 32x32
+-- columns. Column 0 is empty; then six spots, four 150 ms star steps each.
+local GLINT_IMAGE = '/images/ui/rarity_glint'
+local GLINT_SIZE, GLINT_SPOTS, GLINT_STEPS, GLINT_STEP_MS = 32, 6, 4, 150
+local GLINT_INTERVAL_MS = {2800, 2000, 1400, 750, 650}
 local AURA_COLORS = {'#5FAE78', '#5F8FCA', '#A074C8', '#D6A842', '#D2545A'}
 local NAME_COLORS = {'#7DC18D', '#7DA7DA', '#B78FD7', '#E4BF6B', '#E27677'}
 local TIER_NAMES = {'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic'}
@@ -101,7 +105,7 @@ local function restoreBackground(widget)
 end
 
 -- The map is stretched to the window, but a tile widget is not: its size and
--- margins stay in screen pixels. Follow the zoom so the halo keeps its place.
+-- margins stay in screen pixels. Follow the zoom so the glint keeps its place.
 local function groundScale()
   local interface = modules.game_interface
   local panel = interface and interface.getMapPanel and interface.getMapPanel()
@@ -113,38 +117,60 @@ local function groundScale()
   return math.min(scale, 4)
 end
 
-local function placeGroundHalo(widget, scale)
-  if widget.antigasRarityHaloScale == scale then return end
-  widget.antigasRarityHaloScale = scale
-  local tile = 32 * scale
-  widget:setSize({width = math.floor(44 * scale + 0.5), height = math.floor(22 * scale + 0.5)})
+local function glintClip(tier, frame)
+  return {x = frame * GLINT_SIZE, y = (tier - 1) * GLINT_SIZE, width = GLINT_SIZE, height = GLINT_SIZE}
+end
+
+local function placeGroundGlint(widget, scale)
+  if widget.antigasRarityGlintScale == scale then return end
+  widget.antigasRarityGlintScale = scale
+  local tile = math.floor(GLINT_SIZE * scale + 0.5)
+  widget:setSize({width = tile, height = tile})
   -- Tile centers its widget 32 screen pixels right and below the tile origin;
-  -- bring it to the middle of the tile, under the item's feet.
-  widget:setMarginLeft(math.floor(tile * 0.5 - 32 + 0.5))
-  widget:setMarginTop(math.floor(tile * 0.72 - 32 + 0.5))
+  -- bring it back so the frame covers exactly the item's tile.
+  local margin = math.floor(GLINT_SIZE * scale * 0.5 - 32 + 0.5)
+  widget:setMarginLeft(margin)
+  widget:setMarginTop(margin)
+end
+
+-- Column of rarity_glint.png for this moment: 0 (empty) between glints, so the
+-- item stays clean most of the time. Higher tiers glint more often.
+function getGroundGlintFrame(tier, now, seed)
+  tier = tierNumber(tier)
+  local interval = GLINT_INTERVAL_MS[tier]
+  if not interval then return 0 end
+  seed = type(seed) == 'number' and seed or 0
+  local time = (now or g_clock.millis()) + seed * 977
+  local step = math.floor(time % interval / GLINT_STEP_MS)
+  if step >= GLINT_STEPS then return 0 end
+  local cycle = math.floor(time / interval)
+  local spot = (seed % 97 * 31 + cycle * 5 + cycle * cycle % 11) % GLINT_SPOTS
+  return 1 + spot * GLINT_STEPS + step
 end
 
 -- The ground controller owns this parentless widget. Tile draws and projects it,
 -- so it never needs a screen-space overlay or an extra animation event.
-function createGroundHalo()
+function createGroundGlint()
   local widget = g_ui.createWidget('UIWidget')
   widget:setPhantom(true)
   widget:setFocusable(false)
-  widget:setImageSource(HALO_IMAGE)
-  placeGroundHalo(widget, groundScale())
-  widget:setOpacity(0)
+  widget:setImageSource(GLINT_IMAGE)
+  widget:setImageClip(glintClip(1, 0))
+  widget.antigasRarityGlintFrame = 100
+  placeGroundGlint(widget, groundScale())
   return widget
 end
 
-function paintGroundHalo(widget, tier, opacity)
+function paintGroundGlint(widget, tier, now, seed)
   if not alive(widget) then return end
-  placeGroundHalo(widget, groundScale())
-  local color = AURA_COLORS[tierNumber(tier)] or AURA_COLORS[1]
-  if widget.antigasRarityHaloColor ~= color then
-    widget:setImageColor(color)
-    widget.antigasRarityHaloColor = color
+  placeGroundGlint(widget, groundScale())
+  tier = math.max(1, tierNumber(tier))
+  local frame = getGroundGlintFrame(tier, now, seed)
+  local key = tier * 100 + frame
+  if widget.antigasRarityGlintFrame ~= key then
+    widget:setImageClip(glintClip(tier, frame))
+    widget.antigasRarityGlintFrame = key
   end
-  widget:setOpacity(math.max(0, math.min(1, opacity)))
 end
 
 local function paintSlot(widget, entry, now)

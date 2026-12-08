@@ -30,6 +30,11 @@ class House;
 class BedItem;
 class Player;
 
+// Furniture built from a furniture kit (data/lib/custom/furniture.lua): the main piece
+// carries FURNITURE_ACTIONID_BASE + kit id, the other pieces FURNITURE_PIECE_ACTIONID.
+static constexpr int32_t FURNITURE_ACTIONID_BASE = 40000;
+static constexpr int32_t FURNITURE_PIECE_ACTIONID = 39999;
+
 class AccessList
 {
 	public:
@@ -113,6 +118,8 @@ class HouseTransferItem final : public Item
 {
 	public:
 		static HouseTransferItem* createHouseTransferItem(House* house);
+		// false when item is a house document that receiver may not own (any more)
+		static bool canBeReceivedBy(const Item* item, Player* receiver);
 
 		explicit HouseTransferItem(House* house) : Item(0), house(house) {}
 
@@ -214,6 +221,8 @@ class House
 		}
 
 		void addBed(BedItem* bed);
+		void removeBed(BedItem* bed); // furniture kits can wrap a bed again
+		static uint16_t furnitureKitOf(const Item* item); // kit a piece of furniture was built from, 0 if none
 		const HouseBedItemList& getBeds() const {
 			return bedsList;
 		}

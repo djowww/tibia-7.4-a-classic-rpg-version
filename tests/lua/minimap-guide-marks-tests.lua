@@ -81,7 +81,8 @@ assert(#settings.Minimap.flags == 1 and settings.Minimap.flags[1].description ==
 map.scale = 0.25
 map:onZoomChange(-2)
 runEvents()
-assert(count(14) + count(15) == 0 and count(5) >= 1 and count(13) == 1)
+-- Icon 13 (coins) is the money changer and, since the shop marks, the jeweller too.
+assert(count(14) + count(15) == 0 and count(5) >= 1 and count(13) >= 1)
 print('Thais, zoom afastado: ' .. count() .. ' marks')
 
 -- Walking away replaces the widgets instead of piling them up.

@@ -29,6 +29,7 @@ local clock = os.time({year = 2026, month = 12, day = 3, hour = 12})
 local realTime = os.time
 os.time = function(t) if t then return realTime(t) end return clock end
 
+dofile("data/lib/custom/economy.lua")
 dofile("data/lib/custom/taskBoard.lua")
 dofile("data/lib/custom/dailyRewards.lua")
 local D, T = DailyRewards, TaskBoard
@@ -127,12 +128,13 @@ assert(last(p).seals[3].value == 0)
 p.storage[S.WEEK] = 6
 p.storage[T.STORAGE.DAY] = T.dayKey()
 D.onGainExperience(p, 20000)
-local before = #p.items
+local before, inBags = #p.items, p.inBackpack or 0
 D.claim(p, 1) D.claim(p, 2) D.claim(p, 3)
 assert(p.storage[S.WEEK] == 0)
 assert(#p.items == before + 2 + 4 + 2 + 2, "the chest adds platinum and a bonus item")
 assert(p.messages[#p.messages]:find("Weekly chest opened", 1, true))
-assert(p.inBackpack == 1, "the ring or amulet of the chest goes inside the backpack")
+-- Bags first: Player:addItemEx alone would wield coins and runes in an empty hand.
+assert(p.inBackpack == inBags + 2 + 4 + 2 + 2, "the rewards and the ring or amulet of the chest go inside the backpack")
 
 -- Without room the rewards go to the depot.
 clock = clock + 86400

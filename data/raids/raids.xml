@@ -28,7 +28,6 @@
 	<raid name="edronorshabaal" repeat="false" margin="0" interval2="31104000" file="edronorshabaal.xml"/>
 	<raid name="edronskunks" repeat="true" margin="0" interval2="2592000" file="edronskunks.xml"/>
 	<raid name="foldayetis" repeat="true" margin="0" interval2="2592000" file="foldayetis.xml"/>
-	<raid name="ferumbras" repeat="true" margin="0" interval2="31104000" file="ferumbras.xml"/>
 	<raid name="horses" repeat="true" margin="0" interval2="86400" file="horses.xml"/>
 	<raid name="panther" repeat="true" margin="0" interval2="86400" file="panther.xml"/>
 	<raid name="halloweenhare" repeat="true" margin="0" interval2="1130763600" file="halloweenhare.xml"/>

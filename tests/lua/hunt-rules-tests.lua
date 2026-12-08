@@ -27,6 +27,7 @@ local function makePlayer(guid, level)
 			setBankBalance = function(self, value) self.bank = value end,
 			getMoney = function(self) return self.money end,
 			removeMoney = function(self, n) self.money = self.money - n return true end,
+			addMoney = function(self, n) self.money = self.money + n return true end,
 			save = function(self) self.saved = (self.saved or 0) + 1 return true end,
 		}
 		return own[k] or Player[k]
@@ -62,11 +63,12 @@ assert(q:applyHuntRules(1000, rat) == 1000, "fatigue must recover in 8 hours")
 clock = clock + 3600
 assert(#q:getHuntFatigueList() == 0, "recovered fatigue is not listed")
 
--- Recompensa: cobra do banco e depois da mochila.
+-- Recompensa: cobra do dinheiro carregado (7.4 nao tem banco).
 local killer = makePlayer(3, 40)
 killer.bank, killer.money = 3000, 5000
 assert(killer:chargeBounty(40 * BOUNTY_GOLD_PER_LEVEL) == 4000, "charges the full bounty")
-assert(killer.bank == 0 and killer.money == 4000, "bank first, then carried gold")
+assert(killer.bank == 3000 and killer.money == 1000, "only carried gold is charged, never a bank")
+killer.money = 4000
 local poor = makePlayer(4, 40)
 assert(poor:chargeBounty(4000) == 0, "nothing to charge from a broke player")
 
@@ -78,7 +80,7 @@ onDeath(victim, nil, killer, killer, true, true)
 assert(killer:getBounty() == 4000, "unjustified kill puts the murderer's gold on his head")
 local hunter = makePlayer(6, 60)
 onDeath(killer, nil, hunter, hunter, false, false)
-assert(hunter.bank == 4000 and killer:getBounty() == 0, "hunter collects the bounty in the bank")
+assert(hunter.money == 4000 and hunter.bank == 0 and killer:getBounty() == 0, "hunter collects the bounty in the backpack")
 assert((hunter.saved or 0) >= 1, "hunter is saved right after collecting the bounty")
 
 print("hunt-rules-tests: ok")

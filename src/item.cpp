@@ -736,8 +736,10 @@ void Item::serializeAttr(PropWriteStream& propWriteStream) const
 		propWriteStream.write<uint16_t>(charges);
 	}
 
-	if (it.moveable) {
-		uint16_t actionId = getActionId();
+	// Furniture built from a kit (action id 39999 or 40001-45999, see house.h) is not
+	// moveable but has to keep its action id to be wrapped again after a restart.
+	uint16_t actionId = getActionId();
+	if (it.moveable || (actionId >= 39999 && actionId < 46000)) {
 		if (actionId != 0) {
 			propWriteStream.write<uint8_t>(ATTR_ACTION_ID);
 			propWriteStream.write<uint16_t>(actionId);

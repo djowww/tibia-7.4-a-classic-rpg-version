@@ -41,7 +41,10 @@ class BedItem final : public Item
 		void serializeAttr(PropWriteStream& propWriteStream) const final;
 
 		bool canRemove() const final {
-			return house == nullptr;
+			// Map beds belong to the house; beds built from a furniture kit (action id 39999
+			// or 40000 + kit id, see house.h) can be wrapped again.
+			const uint16_t actionId = getActionId();
+			return house == nullptr || actionId == 39999 || (actionId > 40000 && actionId < 46000);
 		}
 
 		uint32_t getSleeper() const {

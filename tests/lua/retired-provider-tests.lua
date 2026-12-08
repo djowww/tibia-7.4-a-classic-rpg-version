@@ -34,6 +34,8 @@ local function check(name, fn)
  print('PASS: '..name)
 end
 dofile('data/lib/core/json.lua')
+-- Market collect asks Economy for the depot town; the real library is loaded further down.
+Economy={depotTown=function() return {getId=function() return 1 end,getName=function() return 'Thais' end} end}
 local requests,storage={},{}
 local player={getAccountId=function() return 1 end,getGuid=function() return 1 end,
  getStorageValue=function(_,k) return storage[k] or -1 end,setStorageValue=function(_,k,v) storage[k]=v end}
@@ -48,8 +50,10 @@ check('shop catalogs omit retired offers and empty categories; original offers r
  end
  upvalue(onExtendedOpcode,'init')()
  assert(onExtendedOpcode(player,201,json.encode({action='init',data={}})))
- local categories=requests.categories
- assert(#categories==3,'Premium Points, Regeneration Items and Utilities must have offers')
+ -- the client gets a copy without server-only fields; the checks look at the server table
+ assert(requests.categories and #requests.categories==5 and requests.categories[1].offers[1].itemId==nil,'the client copy of the offers carries no itemId')
+ local categories=upvalue(onExtendedOpcode,'SHOP_CATEGORIES')
+ assert(#categories==5,'Premium Points, Utilities, Backpacks, Music and Toys and For Your Home must have offers')
  local found={}
  local premium
  for _,cat in ipairs(categories) do
@@ -62,11 +66,11 @@ check('shop catalogs omit retired offers and empty categories; original offers r
  assert(premium and premium.item==5130,'Premium Points category must use the active Coin icon')
  assert(found[5130] and found[5130].cost==2,'Antigas Coin Store offer must remain at 2 Shop points')
  assert(not found[5128],'retired Antigas Ticket offer must stay hidden')
- assert(found[3549] and found[3549].cost==50,'existing original boots offer/cost must stay')
+ assert(not found[3549],'soft boots are no longer sold in the Shop')
  assert(found[3725] and found[3725].count==100 and found[3725].cost==5,'existing original mushroom offer/count/cost must stay')
 end)
 check('shop direct retired purchase never reads or debits points',function()
- local categories=requests.categories
+ local categories=upvalue(onExtendedOpcode,'SHOP_CATEGORIES')
  categories[1].offers[1].itemId=3157 -- simulate an old cached offer.
  local shopProcessBuy=upvalue(onExtendedOpcode,'processBuy')
  replaceUpvalue(shopProcessBuy,'getPoints',function() error('retired purchases must reject before reading/debiting funds') end)
@@ -257,6 +261,15 @@ check('retired saved request status uses only an owned read and never replays a 
  replaceUpvalue(onExtendedOpcode,'allowed',function(_,mutation) assert(not mutation,'status must be a read');return true end)
  db={query=function() error('status must never mutate') end,escapeString=function(s) return "'"..s.."'" end}
  player.marketTransaction=function() error('status must never start a mutation') end
+ -- The Market answers only inside a protection zone.
+ local inZone=false
+ TILESTATE_PROTECTIONZONE=1
+ player.getPosition=function() return {x=1,y=1,z=7} end
+ Tile=function() return {hasFlag=function() return inZone end} end
+ assert(onExtendedOpcode(player,202,json.encode({action='requestStatus',data={requestId='old-request'}})))
+ assert(requests.market.action=='message' and requests.market.data.pz==true and requests.market.data.requestId==nil and queries==0,
+  'outside a protection zone the Market reads nothing and keeps the pending request')
+ inZone=true
  for _,committed in ipairs({false,true}) do
   found=committed
   assert(onExtendedOpcode(player,202,json.encode({action='requestStatus',data={requestId='old-request'}})))

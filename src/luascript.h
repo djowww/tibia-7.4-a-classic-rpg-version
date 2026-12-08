@@ -1101,6 +1101,9 @@ class LuaScriptInterface
 		static int luaItemTypeIsChest(lua_State* L);
 		static int luaItemTypeIsFluidContainer(lua_State* L);
 		static int luaItemTypeIsMovable(lua_State* L);
+		static int luaItemTypeIsPickupable(lua_State* L);
+		static int luaItemTypeIsHangable(lua_State* L);
+		static int luaItemTypeIsBed(lua_State* L);
 		static int luaItemTypeIsRune(lua_State* L);
 		static int luaItemTypeIsStackable(lua_State* L);
 		static int luaItemTypeIsReadable(lua_State* L);

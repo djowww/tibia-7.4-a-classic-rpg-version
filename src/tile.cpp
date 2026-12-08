@@ -30,6 +30,8 @@
 #include "monster.h"
 #include "movement.h"
 #include "teleport.h"
+#include "bed.h"
+#include "house.h"
 
 extern Game g_game;
 extern MoveEvents* g_moveEvents;
@@ -1010,6 +1012,19 @@ void Tile::removeThing(Thing* thing, uint32_t count)
 	int32_t index = getThingIndex(item);
 	if (index == -1) {
 		return;
+	}
+
+	// Beds of furniture kits come and go: the house must not keep a pointer to a removed bed.
+	if (BedItem* bed = item->getBed()) {
+		if (House* house = bed->getHouse()) {
+			house->removeBed(bed);
+		}
+		// ...nor the sleepers map: a removed bed (GM /r on a kit bed in use) would be
+		// woken up through a dangling pointer when its sleeper logs in.
+		const uint32_t sleeperGuid = bed->getSleeper();
+		if (sleeperGuid != 0 && g_game.getBedBySleeper(sleeperGuid) == bed) {
+			g_game.removeBedSleeper(sleeperGuid);
+		}
 	}
 
 	if (item == ground) {

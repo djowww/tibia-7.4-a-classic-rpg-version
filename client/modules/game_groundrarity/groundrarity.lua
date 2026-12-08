@@ -2,23 +2,13 @@
 -- Bind immediately to actual Item objects; sprite IDs alone are not identity.
 local OPCODE, MAX_TILES, CHECK_MS = 129, 256, 150
 local MAX_HALOS, HALO_PERIOD_MS = 24, 3000
-local fallbackTints = {'#BDD3C3', '#B9CADD', '#CCBFDA', '#DED1AB', '#DBBAB5'}
 local tiles, tileCount, sequence = {}, 0, 0
 local checkEvent, helloEvent, ready, helloAttempts, lastSnapshotRequest
 
-local function colorize(mark, now, force)
-  local visuals = modules.game_rarityvisuals
-  local color = visuals and visuals.getWorldTint
-    and visuals.getWorldTint(mark.tier, now or g_clock.millis(), mark.seed, 'ground')
-    or fallbackTints[mark.tier]
-  if force or color ~= mark.lastColor then
-    g_map.colorizeThing(mark.item, color)
-    mark.lastColor = color
-  end
-end
-
+-- The rare item keeps its original sprite colors: the only ground mark is the
+-- small glint frame of its tile widget.
 local function itemSeed(position, itemId, stackpos)
-  -- Stable for this snapshot's native object; nearby items breathe out of phase.
+  -- Stable for this snapshot's native object; nearby items glint out of phase.
   return (position.x * 31 + position.y * 131 + position.z * 17 + itemId * 7 + stackpos * 53) % 65521
 end
 
@@ -73,6 +63,59 @@ local function haloMark(tile, entry)
   end
 end
 
+-- Tile widgets are drawn above the whole map, so the glint must follow the
+-- floors the client actually shows (same rule as MapView::calcFirstVisibleFloor):
+-- never through a roof or an upper floor the player cannot see past.
+-- OTClient binds isDontHide and blockProjectile on ThingType, not on Thing.
+local function typeFlag(thing, name)
+  local method = thing[name]
+  if method then return method(thing) end
+  if not thing:isItem() then return false end
+  local thingType = g_things.getThingType(thing:getId(), ThingCategoryItem)
+  method = thingType and thingType[name]
+  return method and method(thingType) or false
+end
+
+local function limitsView(tile, freeView)
+  local first = tile and tile:getThing(0)
+  if not first or typeFlag(first, 'isDontHide') then return false end
+  if first:isGround() then return true end
+  return first:isOnBottom() and (freeView or typeFlag(first, 'blockProjectile'))
+end
+
+local function firstVisibleFloor(camera)
+  local first = camera.z > 7 and math.max(camera.z - 2, 8) or 0
+  for ix = -1, 1 do
+    for iy = -1, 1 do
+      if first >= camera.z then return first end
+      local pos = {x=camera.x + ix, y=camera.y + iy, z=camera.z}
+      local free = g_map.isLookPossible(pos)
+      if (ix == 0 and iy == 0) or (math.abs(ix) ~= math.abs(iy) and free) then
+        local upper = {x=pos.x, y=pos.y, z=pos.z}
+        local covered = {x=pos.x, y=pos.y, z=pos.z}
+        while upper.z > 0 and upper.z - 1 >= first do
+          upper.z = upper.z - 1
+          covered = {x=covered.x + 1, y=covered.y + 1, z=covered.z - 1}
+          if limitsView(g_map.getTile(upper), not free) then first = upper.z + 1; break end
+          if limitsView(g_map.getTile(covered), free) then first = covered.z + 1; break end
+        end
+      end
+    end
+  end
+  return first
+end
+
+local function haloVisible(position, firstFloor)
+  -- A ground on any shown floor above, at the spot drawn over this tile, hides it.
+  local pos = {x=position.x, y=position.y, z=position.z}
+  while pos.z > firstFloor do
+    pos = {x=pos.x + 1, y=pos.y + 1, z=pos.z - 1}
+    local tile = g_map.getTile(pos)
+    if tile and tile:getGround() then return false end
+  end
+  return true
+end
+
 local function updateHalos(candidates, now)
   local visuals = modules.game_rarityvisuals
   local selected, chosen = {}, {}
@@ -97,24 +140,16 @@ local function updateHalos(candidates, now)
       widget = nil
     end
     if not widget and not tile:getWidget() then
-      widget = visuals.createGroundHalo()
+      widget = visuals.createGroundGlint()
       if widget then
         entry.haloWidget, entry.haloTile, entry.haloItem = widget, tile, mark.item
         tile:setWidget(widget)
       end
     end
     if widget then
-      -- A slow, steady breath; the halo never disappears completely.
-      local wave = (1 - math.cos((now + mark.seed) % HALO_PERIOD_MS / HALO_PERIOD_MS * math.pi * 2)) * 0.5
-      visuals.paintGroundHalo(widget, mark.tier, 0.45 + wave * 0.30)
+      visuals.paintGroundGlint(widget, mark.tier, now, mark.seed)
     end
   end
-end
-
-local function clearMark(entry)
-  -- Native sprite color and cursor/corpse marks are separate render layers.
-  g_map.removeThingColor(entry.item)
-  entry.lastColor = nil
 end
 
 local function removeTile(key)
@@ -122,7 +157,6 @@ local function removeTile(key)
   if not entry then return end
   tiles[key], tileCount = nil, tileCount - 1
   clearHalo(entry)
-  for _, item in ipairs(entry.items) do clearMark(item) end
 end
 
 local function clearTiles()
@@ -142,18 +176,15 @@ local function requestSnapshot()
   end
 end
 
--- The sprite keeps its rarity color independently of cursor highlight marks.
+-- Cursor highlight and loot code ask whether a ground rare item is tracked.
+-- There is no sprite color to put back any more.
 function restoreMark(item)
   local pos = item and item:getPosition()
   local entry = pos and tiles[positionKey(pos)]
   if not entry then return false end
   local tile = g_map.getTile(entry.position)
   for _, mark in ipairs(entry.items) do
-    if mark.item == item and containsItem(tile, mark, entry.position) then
-      -- A different render owner may have cleared the color since the last tick.
-      colorize(mark, g_clock.millis(), true)
-      return true
-    end
+    if mark.item == item and containsItem(tile, mark, entry.position) then return true end
   end
   return false
 end
@@ -165,23 +196,22 @@ function updateMarks()
   local missingNativeItem = false
   local candidates = {}
   local visuals = modules.game_rarityvisuals
-  local halosEnabled = visuals and visuals.createGroundHalo and visuals.paintGroundHalo
+  local halosEnabled = visuals and visuals.createGroundGlint and visuals.paintGroundGlint
   local player = g_game.getLocalPlayer and g_game.getLocalPlayer()
   local playerPosition = player and player:getPosition()
+  local firstFloor = playerPosition and firstVisibleFloor(playerPosition)
   for key, entry in pairs(tiles) do
     local tile = g_map.getTile(entry.position)
     for index = #entry.items, 1, -1 do
       local mark = entry.items[index]
       if not containsItem(tile, mark, entry.position) then
         table.remove(entry.items, index)
-        clearMark(mark)
         missingNativeItem = true
-      else
-        colorize(mark, now)
       end
     end
     if #entry.items == 0 then removeTile(key)
-    elseif halosEnabled and (not playerPosition or playerPosition.z == entry.position.z) then
+    elseif halosEnabled and playerPosition and playerPosition.z == entry.position.z
+        and haloVisible(entry.position, firstFloor) then
       local mark = haloMark(tile, entry)
       if mark then candidates[#candidates + 1] = {entry=entry, tile=tile, mark=mark, key=key} end
     end
@@ -231,10 +261,10 @@ local function applySnapshot(data)
     removeTile(oldestKey)
   end
   tiles[key], tileCount = entry, tileCount + 1
-  for _, mark in ipairs(entry.items) do
-    colorize(mark)
-  end
-  if not checkEvent then checkEvent = scheduleEvent(updateMarks, CHECK_MS) end
+  -- The periodic replay rebinds every tile: repaint in this same cycle, so the
+  -- glint of an unchanged item does not blink until the next check.
+  if checkEvent then removeEvent(checkEvent) end
+  checkEvent = scheduleEvent(updateMarks, 0)
 end
 
 function onOpcode(protocol, opcode, buffer)

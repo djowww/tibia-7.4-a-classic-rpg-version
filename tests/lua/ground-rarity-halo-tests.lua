@@ -26,12 +26,25 @@ local itemMethods = {
   isItem=function() return true end,
   getId=function(self) return states[self].id end,
   getPosition=function(self) return states[self].position end,
-  isLyingCorpse=function(self) return states[self].corpse or false end
+  isLyingCorpse=function(self) return states[self].corpse or false end,
+  isGround=function(self) return states[self].ground or false end,
+  isOnBottom=function(self) return states[self].bottom or false end
 }
+-- Like the real client: isDontHide and blockProjectile exist on ThingType only.
+ThingCategoryItem=0
+local typeMethods = {
+  isDontHide=function(self) return self.id==2 end,
+  blockProjectile=function(self) return self.id==3 end
+}
+g_things={getThingType=function(id) return setmetatable({id=id},{__index=typeMethods}) end}
 local tileMethods = {
   getThings=function(self) return states[self].items end,
   getThing=function(self, stack) return states[self].items[stack+1] end,
   getWidget=function(self) return states[self].widget end,
+  getGround=function(self)
+    local first=states[self].items[1]
+    return first and states[first].ground and first or nil
+  end,
   setWidget=function(self, value) states[self].widget = value end,
   removeWidget=function(self)
     local state = states[self]
@@ -46,10 +59,13 @@ local function put(x, options)
   return position, item, tile
 end
 local protocol = {sendExtendedOpcode=function() end}
+local playerPos={x=100,y=100,z=7}
+local localPlayer={getPosition=function() return playerPos end}
 g_game={isOnline=function() return true end, getProtocolGame=function() return protocol end,
-  getFeature=function() return true end}
+  getFeature=function() return true end, getLocalPlayer=function() return localPlayer end}
 g_clock={millis=function() return now end}
 g_map={getTile=function(pos) return nativeTiles[key(pos)] end,
+  isLookPossible=function() return true end,
   colorizeThing=function(item, color) states[item].color=color end,
   removeThingColor=function(item) states[item].color=nil end}
 GameExtendedOpcode=1
@@ -63,10 +79,11 @@ local callback
 ProtocolGame={registerExtendedOpcode=function(_, fn) callback=fn end,
   unregisterExtendedOpcode=function() callback=nil end}
 NetworkData={decode=function() return true, packet end}
-modules={game_rarityvisuals={createGroundHalo=widget,
-  paintGroundHalo=function(value, tier, opacity)
+modules={game_rarityvisuals={createGroundGlint=widget,
+  paintGroundGlint=function(value, tier, time, seed)
     assert(not value:isDestroyed(), 'Painting never uses destroyed userdata')
-    local state=states[value]; state.opacity=opacity; state.tier=tier; state.painted=true
+    local state=states[value]; state.opacity=1; state.tier=tier; state.painted=true
+    state.time=time; state.seed=seed
   end}}
 dofile('client/modules/game_groundrarity/groundrarity.lua')
 init()
@@ -92,6 +109,7 @@ rare(pos); updateMarks()
 check(tile:getWidget()~=nil, 'A valid native rare item receives an owned halo')
 local first=tile:getWidget()
 check(states[first].tier==3, 'Halo receives the item rarity tier')
+check(states[item].color==nil, 'A ground rare item keeps its original sprite colors')
 now=100; updateMarks()
 check(tile:getWidget()==first, 'Controller reuses its existing tile decoration')
 
@@ -133,6 +151,25 @@ local topHalo=stackTile:getWidget()
 states[stackTile].items={bottomRare}; updateMarks()
 check(topHalo:isDestroyed() and states[stackTile:getWidget()].tier==5, 'Picking up the top item transfers the halo to the remaining rare item')
 receive({event='reset'})
+-- A roof (ground one floor up, drawn over the tile) hides the halo while the
+-- player stands outside; under the same roof the floor above is not drawn.
+local roofed,_,roofedTile=put(110)
+rare(roofed); updateMarks()
+check(roofedTile:getWidget()~=nil, 'Uncovered rare item on the player floor shows its halo')
+local roofPos={x=111,y=101,z=6}
+nativeTiles[key(roofPos)]=native({items={native({id=1,position=roofPos,ground=true},itemMethods)}},tileMethods)
+now=now+150; updateMarks()
+check(roofedTile:getWidget()==nil, 'Halo is never drawn through a roof the player sees from outside')
+playerPos={x=110,y=100,z=7}
+nativeTiles[key({x=110,y=100,z=6})]=native({items={native({id=1,position={x=110,y=100,z=6},ground=true},itemMethods)}},tileMethods)
+now=now+150; updateMarks()
+check(roofedTile:getWidget()~=nil, 'Under the same roof the upper floor is hidden and the halo returns')
+nativeTiles[key(roofPos)]=nil; nativeTiles[key({x=110,y=100,z=6})]=nil
+playerPos={x=100,y=100,z=6}
+now=now+150; updateMarks()
+check(roofedTile:getWidget()==nil, 'Halo is not drawn for items on another floor')
+playerPos={x=100,y=100,z=7}
+receive({event='reset'})
 local corpsePos,_,corpseTile=put(101,{corpse=true})
 rare(corpsePos); updateMarks()
 check(corpseTile:getWidget()==nil, 'Corpse marks do not add the item halo')
@@ -143,7 +180,7 @@ for index=1,40 do
   local densePos, denseItem=put(1000+index)
   rare(densePos, (index%5)+1); seen[denseItem]=false
 end
-local maxOwned, low, high=0,1,0
+local maxOwned=0
 for time=0,3000*8,150 do
   now=time; updateMarks()
   local count,active=owned()
@@ -152,14 +189,12 @@ for time=0,3000*8,150 do
   for _,denseTile in pairs(nativeTiles) do
     local value=denseTile:getWidget()
     if value then
-      local opacity=states[value].opacity
-      check(opacity>=0.45 and opacity<=0.75, 'Halo breathes inside its restrained opacity range')
-      low=math.min(low,opacity); high=math.max(high,opacity)
+      check(states[value].time==time and type(states[value].seed)=='number', 'Glint is painted with the controller clock and the item seed')
       seen[states[denseTile].items[1]]=true
     end
   end
 end
-check(maxOwned==24 and high-low>0.2, 'Halo opacity visibly breathes over its slow cycle')
+check(maxOwned==24, 'Dense viewport fills the bounded glint set')
 for _,shown in pairs(seen) do check(shown, 'Deterministic rotation reaches every dense rare item') end
 local pending=0
 for _,event in ipairs(events) do if not event.removed then pending=pending+1 end end

@@ -187,12 +187,15 @@ end
 -- To the backpack; without room or capacity, to the depot of the home town.
 -- Returns whether it was delivered and whether it went to the depot.
 local function deliver(player, item)
-	if player:addItemEx(item) == RETURNVALUE_NOERROR then
+	if Economy.addToBags(player, item) == RETURNVALUE_NOERROR then
 		return true, false
 	end
-	local depot = player:getDepotChest(player:getTown():getId(), true)
-	if depot and depot:addItemEx(item) == RETURNVALUE_NOERROR then
+	if Economy.itemToDepot(player, item) then
 		return true, true
+	end
+	-- No depot to reach (Rookgaard, unknown town): at the feet, never lost.
+	if player:addItemEx(item, true) == RETURNVALUE_NOERROR then
+		return true, false
 	end
 	item:remove()
 	return false, false
@@ -285,7 +288,7 @@ function D.claim(player, index)
 		player:setStorageValue(S.WEEK, week)
 	end
 	if anyDepot then
-		message = message .. " What did not fit was sent to your depot in " .. player:getTown():getName() .. "."
+		message = message .. " What did not fit was sent to your depot in " .. Economy.depotTown(player):getName() .. "."
 	end
 	player:sendTextMessage(MESSAGE_EVENT_ADVANCE, message)
 	player:getPosition():sendMagicEffect(CONST_ME_MAGIC_GREEN)

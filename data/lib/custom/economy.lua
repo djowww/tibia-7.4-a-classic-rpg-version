@@ -1,4 +1,4 @@
--- One player's inventory/bank and SQL commit together. No yielding/notifications
+-- One player's inventory and SQL commit together. No yielding/notifications
 -- inside work(). Detached clones are temporary script items, released by TFS.
 Economy = Economy or {}
 function Economy.integer(n,low,high)
@@ -39,6 +39,29 @@ function Economy.inventory(player)
     end
     return out
 end
+-- Player:addItemEx takes the first empty hand or ammunition slot before any
+-- bag: change of the Market, a Store item or a reward ended up wielded, and the
+-- Market (which only counts the backpack) no longer saw those coins. Bags
+-- first, the backpack before the bags inside it; the old rule comes last.
+function Economy.addToBags(player,item,flags)
+    flags=flags or 0
+    -- FLAG_NOLIMIT (no capacity check) also lifts the size of a bag: a full
+    -- backpack would take a 21st item. Such an item needs an empty slot.
+    local unlimited=flags~=0 and math.floor(flags/FLAG_NOLIMIT)%2==1
+    local todo,next={player:getSlotItem(CONST_SLOT_BACKPACK)},1
+    while todo[next] and next<=200 do
+        local bag=todo[next];next=next+1
+        if bag:isContainer() then
+            local ret=(not unlimited or bag:getEmptySlots(false)>0) and bag:addItemEx(item,INDEX_WHEREEVER,flags)
+            if ret==RETURNVALUE_NOERROR or ret==RETURNVALUE_NOTENOUGHCAPACITY then return ret end
+            for i=0,bag:getSize()-1 do
+                local child=bag:getItem(i)
+                if child and child:isContainer() then todo[#todo+1]=child end
+            end
+        end
+    end
+    return player:addItemEx(item,false,INDEX_WHEREEVER,flags)
+end
 function Economy.run(player,work)
     if not player.marketTransaction then return false end
     local ctx={player=player,bank=player:getBankBalance(),removed={},added={},attributes={}}
@@ -70,7 +93,7 @@ function Economy.run(player,work)
             local n=stackable and math.min(100,count) or 1
             local item=Game.createItem(id,ItemType(id):isFluidContainer() and FLUID_NONE or n)
             if not item then return false end
-            if self.player:addItemEx(item,false,INDEX_WHEREEVER,FLAG_IGNOREAUTOSTACK)~=RETURNVALUE_NOERROR then item:remove();return false end
+            if Economy.addToBags(self.player,item,FLAG_IGNOREAUTOSTACK)~=RETURNVALUE_NOERROR then item:remove();return false end
             self.added[#self.added+1]=item;count=count-n
         end
         return true
@@ -109,4 +132,53 @@ function Economy.redeemPoints(player,item,points)
         player:getPosition():sendMagicEffect(13)
     else player:sendCancelMessage('Keep the coin in your inventory. If the service is unavailable, nothing is consumed.') end
     return true
+end
+
+-- Tibia 7.4 has no bank. Gold owed to a player goes to the depot of a town as
+-- coins, the biggest first. Returns the gold actually placed.
+function Economy.goldToDepot(player,amount,townId)
+    local depot=player:getDepotChest(townId,true)
+    if not depot or not Economy.integer(amount,1,9007199254740991) then return 0 end
+    local placed=0
+    for _,coin in ipairs({{3043,10000},{3035,100},{3031,1}}) do
+        local n=math.floor((amount-placed)/coin[2])
+        while n>0 do
+            local k=math.min(100,n)
+            local item=Game.createItem(coin[1],k)
+            if not item then return placed end
+            if depot:addItemEx(item,INDEX_WHEREEVER,FLAG_NOLIMIT)~=RETURNVALUE_NOERROR then item:remove();return placed end
+            placed=placed+k*coin[2];n=n-k
+        end
+    end
+    return placed
+end
+-- Gold left in the old bank balance (Market sales, tasks, bounties) moves to the
+-- depot of the player's town once, at login. The house rent does the same.
+-- Rookgaard has no depot on the map: gold placed there could never be taken
+-- out. The balance waits until the character reaches the mainland.
+function Economy.depotTown(player)
+    local town=player:getTown()
+    if not town or town:getName()=="Rookgaard" then return nil end
+    return town
+end
+-- An item owed to a player (task bonus, daily reward) that did not fit in the
+-- bags. FLAG_NOLIMIT: the 30 slots of a locker must not destroy a reward.
+-- Returns the town of the depot, or nil when the character has no depot to
+-- reach (Rookgaard, unknown town): the caller keeps the item.
+function Economy.itemToDepot(player,item)
+    local town=Economy.depotTown(player)
+    local depot=town and player:getDepotChest(town:getId(),true)
+    if depot and depot:addItemEx(item,INDEX_WHEREEVER,FLAG_NOLIMIT)==RETURNVALUE_NOERROR then return town end
+    return nil
+end
+function Economy.moveOldBank(player)
+    local bank=player:getBankBalance()
+    local town=Economy.depotTown(player)
+    if bank<=0 or not town then return end
+    local placed=Economy.goldToDepot(player,bank,town:getId())
+    if placed<=0 then return end
+    player:setBankBalance(bank-placed)
+    player:save()
+    player:sendTextMessage(MESSAGE_EVENT_ADVANCE,string.format(
+        "There are no banks in Tibia 7.4: the %d gold of your old bank balance is now in your depot in %s.",placed,town:getName()))
 end

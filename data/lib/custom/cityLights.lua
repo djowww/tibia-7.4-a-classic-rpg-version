@@ -77,6 +77,9 @@ function CityLights.blocksUse(player, item)
 	if not CityLights.get(item:getPosition()) then
 		return false
 	end
+	if Furniture and Furniture.isBuilt(item) then
+		return false -- a lamp of a furniture kit, hung on the outer wall of a house
+	end
 	return not (player and player:getGroup():getAccess())
 end
 
@@ -97,7 +100,8 @@ local function switchLight(light, lit)
 		return
 	end
 	local item = tile:getItemById(from)
-	if item then
+	-- (a wall lamp of a furniture kit belongs to its house, not to the city)
+	if item and not (Furniture and Furniture.isBuilt(item)) then
 		item:transform(to)
 	end
 end

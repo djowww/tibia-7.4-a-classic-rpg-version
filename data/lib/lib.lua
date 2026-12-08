@@ -42,6 +42,7 @@ dofile('data/lib/custom/gmCommands.lua')
 
 -- House list and the Buy house / Leave house options of the door menu.
 dofile('data/lib/custom/houseMenu.lua')
+dofile('data/lib/custom/furniture.lua')
 
 -- Info window: world time, rates, frags, bounties, fatigue (the old "!" commands).
 dofile('data/lib/custom/infoPanel.lua')

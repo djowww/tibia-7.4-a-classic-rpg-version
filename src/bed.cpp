@@ -68,6 +68,13 @@ Attr_ReadValue BedItem::readAttr(AttrTypes_t attr, PropStream& propStream)
 
 void BedItem::serializeAttr(PropWriteStream& propWriteStream) const
 {
+	// a bed built from a furniture kit keeps its action id (see house.h)
+	const uint16_t actionId = getActionId();
+	if (actionId >= 39999 && actionId < 46000) {
+		propWriteStream.write<uint8_t>(ATTR_ACTION_ID);
+		propWriteStream.write<uint16_t>(actionId);
+	}
+
 	if (sleeperGUID != 0) {
 		propWriteStream.write<uint8_t>(ATTR_SLEEPERGUID);
 		propWriteStream.write<uint32_t>(sleeperGUID);

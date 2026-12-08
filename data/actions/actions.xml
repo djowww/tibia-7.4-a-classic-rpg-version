@@ -102,9 +102,12 @@
 	<action actionid="2280" script="main/2280.lua" />
 
 	<!-- main Default Actions -->
-	<!-- Furniture Parcels -->
-	<!-- Tibia 7.4 CIP-327:  -->
-	<!-- Tibia 7.4 CIP-327:  -->
+	<!-- Furniture packages (kits) from the furniture shops: unwrap inside your own house -->
+	<action fromid="2775" toid="2812" script="custom/furniture_package.lua" />
+	<action fromid="5086" toid="5088" script="custom/furniture_package.lua" />
+	<action fromid="5285" toid="5289" script="custom/furniture_package.lua" />
+	<action fromid="5092" toid="5096" script="custom/furniture_package.lua" />
+	<action fromid="5104" toid="5111" script="custom/furniture_package.lua" />
 
 	<!-- Exploration chests: one action id per region -->
 	<action fromaid="47101" toaid="47110" script="custom/exploration_chest.lua" />

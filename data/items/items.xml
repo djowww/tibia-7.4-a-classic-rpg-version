@@ -6626,197 +6626,195 @@
 		<attribute key="disguise" value="1" />
 		<attribute key="disguisetarget" value="2928" />
 	</item>
-	<item id="2775" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a red cushioned chair" />
+	<item id="2775" article="a" name="red cushioned chair kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the red cushioned chair." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2776" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a green cushioned chair" />
+	<item id="2776" article="a" name="green cushioned chair kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the green cushioned chair." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2777" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a wooden chair" />
+	<item id="2777" article="a" name="wooden chair kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the wooden chair." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2778" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a rocking chair" />
+	<item id="2778" article="a" name="rocking chair kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the rocking chair." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2779" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a sofa chair" />
+	<item id="2779" article="a" name="sofa chair kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the sofa chair." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2780" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a tusk chair" />
+	<item id="2780" article="a" name="tusk chair kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the tusk chair." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2781" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a ivory chair" />
+	<item id="2781" article="an" name="ivory chair kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the ivory chair." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2782" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a small table" />
+	<item id="2782" article="a" name="small table kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the small table." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2783" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a round table" />
+	<item id="2783" article="a" name="round table kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the round table." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2784" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a square table" />
+	<item id="2784" article="a" name="square table kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the square table." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2785" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a big table" />
+	<item id="2785" article="a" name="big table kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the big table." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2786" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a stone table" />
+	<item id="2786" article="a" name="stone table kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the stone table." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2787" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a tusk table" />
+	<item id="2787" article="a" name="tusk table kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the tusk table." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2788" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a bamboo table" />
+	<item id="2788" article="a" name="bamboo table kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the bamboo table." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2789" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a drawer" />
+	<item id="2789" article="a" name="drawers kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the drawers." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2790" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a dresser" />
+	<item id="2790" article="a" name="dresser kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the dresser." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2791" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a locker" />
+	<item id="2791" article="a" name="locker kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the locker." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2792" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a trough" />
+	<item id="2792" article="a" name="trough kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the trough." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2793" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a barrel" />
+	<item id="2793" article="a" name="barrel kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the barrel." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2794" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a trunk" />
+	<item id="2794" article="a" name="trunk kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the trunk." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2795" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a bamboo drawer" />
+	<item id="2795" article="a" name="bamboo drawer kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the bamboo drawer." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2796" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a birdcage" />
+	<item id="2796" article="a" name="birdcage kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the birdcage." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2797" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a globe" />
+	<item id="2797" article="a" name="globe kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the globe." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2798" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a table lamp" />
+	<item id="2798" article="a" name="table lamp kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the table lamp." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2799" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a telescope" />
+	<item id="2799" article="a" name="telescope kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the telescope." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2800" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a rocking horse" />
+	<item id="2800" article="a" name="rocking horse kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the rocking horse." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2801" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a pendulum clock" />
+	<item id="2801" article="a" name="pendulum clock kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the pendulum clock." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2802" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a knight statue" />
+	<item id="2802" article="a" name="knight statue kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the knight statue." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2803" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a minotaur statue" />
+	<item id="2803" article="a" name="minotaur statue kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the minotaur statue." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2804" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a goblin statue" />
+	<item id="2804" article="a" name="goblin statue kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the goblin statue." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2805" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a large amphora" />
+	<item id="2805" article="a" name="large amphora kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the large amphora." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2806" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a coal basin" />
+	<item id="2806" article="a" name="coal basin kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the coal basin." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2807" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a piano" />
+	<item id="2807" article="a" name="piano kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the piano." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2808" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a harp" />
+	<item id="2808" article="a" name="harp kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the harp." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2809" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a trunk chair" />
+	<item id="2809" article="a" name="trunk chair kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the trunk chair." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2810" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a trunk table" />
+	<item id="2810" article="a" name="trunk table kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the trunk table." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2811" article="a" name="furniture package">
-		<attribute key="description" value="It contains an indoor plant" />
+	<item id="2811" article="an" name="indoor plant kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the indoor plant." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="2812" article="a" name="furniture package">
-		<attribute key="description" value="It contains a christmas tree" />
+	<item id="2812" article="a" name="dustbin kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the dustbin." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
-		<attribute key="decayto" value="0" />
-		<attribute key="duration" value="21600" />
+		<attribute key="weight" value="500" />
 	</item>
 	<item id="2813" article="a" name="blank paper">
 		<attribute key="description" value="It is rewriteable" />
@@ -15757,20 +15755,20 @@
 	<item id="5085" article="an" name="open door">
 		<attribute key="type" value="door" />
 	</item>
-	<item id="5086" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a monkey statue" />
+	<item id="5086" article="a" name="bed kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the bed." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5087" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a monkey statue" />
+	<item id="5087" article="a" name="cot kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the cot." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5088" article="a" name="furniture package">
-		<attribute key="description" value="It contains a construction kit for a monkey statue" />
+	<item id="5088" article="a" name="red carpet kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the red carpet." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2500" />
+		<attribute key="weight" value="500" />
 	</item>
 	<item id="5089" article="a" name="daily reward chest" />
 	<item id="5090" article="a" name="flamming bow">
@@ -15791,25 +15789,30 @@
 		<attribute key="ammotype" value="bolt" />
 		<attribute key="hitchance" value="2" />
 	</item>
-	<item id="5092" article="a" name="dice">
+	<item id="5092" article="a" name="bookcase kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the bookcase." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5093" article="a" name="dice">
+	<item id="5093" article="a" name="wardrobe kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the wardrobe." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5094" article="a" name="dice">
+	<item id="5094" article="a" name="bamboo wardrobe kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the bamboo wardrobe." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5095" article="a" name="dice">
+	<item id="5095" article="an" name="oven kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the oven." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2000" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5096" article="a" name="dice">
+	<item id="5096" article="a" name="bench kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the bench." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="2000" />
+		<attribute key="weight" value="500" />
 	</item>
 	<item id="5097" article="a" name="dice">
 		<attribute key="useevent" value="1" />
@@ -15853,59 +15856,45 @@
 		<attribute key="managain" value="2" />
 		<attribute key="transformdeequipto" value="5102" />
 	</item>
-	<item id="5104" article="a" name="red hat">
-		<attribute key="description" value="+2 magic level" />
-		<attribute key="weight" value="700" />
-		<attribute key="magicboost" value="2" />
-		<attribute key="slottype" value="head" />
-		<attribute key="armor" value="5" />
+	<item id="5104" article="a" name="wall lamp kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the wall lamp." />
+		<attribute key="useevent" value="1" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5105" article="a" name="red robe">
-		<attribute key="description" value="+1 magic level" />
-		<attribute key="weight" value="2500" />
-		<attribute key="slottype" value="body" />
-		<attribute key="magicboost" value="1" />
-		<attribute key="armor" value="14" />
+	<item id="5105" article="a" name="water cask kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the water cask." />
+		<attribute key="useevent" value="1" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5106" name="blue legs">
-		<attribute key="weight" value="1800" />
-		<attribute key="slottype" value="legs" />
-		<attribute key="armor" value="8" />
+	<item id="5106" article="a" name="dragon flag kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the dragon flag." />
+		<attribute key="useevent" value="1" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5107" article="a" name="warmaster armor">
-		<attribute key="description" value="+2 skill mele" />
-		<attribute key="weight" value="11000" />
-		<attribute key="clubboost" value="2" />
-		<attribute key="swordboost" value="2" />
-		<attribute key="axeboost" value="2" />
-		<attribute key="slottype" value="body" />
-		<attribute key="armor" value="16" />
+	<item id="5107" article="a" name="flag of Tibia kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the flag of Tibia." />
+		<attribute key="useevent" value="1" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5108" article="a" name="zarec armor">
-		<attribute key="description" value="+10 speed" />
-		<attribute key="weight" value="9500" />
-		<attribute key="speedboost" value="10" />
-		<attribute key="slottype" value="body" />
-		<attribute key="armor" value="13" />
+	<item id="5108" article="a" name="throne kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the throne." />
+		<attribute key="useevent" value="1" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5109" article="a" name="paladin armor">
-		<attribute key="description" value="+2 distance skill" />
-		<attribute key="weight" value="6500" />
-		<attribute key="distanceboost" value="2" />
-		<attribute key="slottype" value="body" />
-		<attribute key="armor" value="12" />
+	<item id="5109" article="a" name="home depot kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the home depot." />
+		<attribute key="useevent" value="1" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5110" article="a" name="backpack">
-		<attribute key="type" value="container" />
-		<attribute key="containersize" value="20" />
-		<attribute key="slottype" value="backpack" />
-		<attribute key="weight" value="1800" />
+	<item id="5110" article="a" name="mailbox kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the mailbox." />
+		<attribute key="useevent" value="1" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5111" article="a" name="backpack">
-		<attribute key="type" value="container" />
-		<attribute key="containersize" value="20" />
-		<attribute key="slottype" value="backpack" />
-		<attribute key="weight" value="1800" />
+	<item id="5111" article="a" name="blackboard kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the blackboard." />
+		<attribute key="useevent" value="1" />
+		<attribute key="weight" value="500" />
 	</item>
 	<item id="5112" article="a" name="backpack">
 		<attribute key="type" value="container" />
@@ -16620,30 +16609,30 @@
 	<item id="5284" article="a" name="skill trainer">
 		<attribute key="description" value="Use this statue to train your magic level and shielding skill offline" />
 	</item>
-	<item id="5285" article="a" name="furniture package">
-		<attribute key="description" value="It contains a statue of club fighting" />
+	<item id="5285" article="an" name="oriental carpet kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the oriental carpet." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5286" article="a" name="furniture package">
-		<attribute key="description" value="It contains a statue of axe fighting" />
+	<item id="5286" article="a" name="brown bear rug kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the brown bear rug." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5287" article="a" name="furniture package">
-		<attribute key="description" value="It contains a statue of sword fighting" />
+	<item id="5287" article="a" name="polar bear rug kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the polar bear rug." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5288" article="a" name="furniture package">
-		<attribute key="description" value="It contains a statue of distance fighting" />
+	<item id="5288" article="a" name="straw mat kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the straw mat." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
-	<item id="5289" article="a" name="furniture package">
-		<attribute key="description" value="It contains a statue of magic level" />
+	<item id="5289" article="a" name="grass mat kit">
+		<attribute key="description" value="Use it inside your own house to unwrap the grass mat." />
 		<attribute key="useevent" value="1" />
-		<attribute key="weight" value="3500" />
+		<attribute key="weight" value="500" />
 	</item>
 	<item id="5290" article="an" name="enchanted spear">
 		<attribute key="weapontype" value="distance" />

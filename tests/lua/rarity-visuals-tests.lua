@@ -8,7 +8,7 @@ local function check(value, message)
 end
 assert(type(newproxy) == 'function', 'This lifetime suite requires LuaJIT newproxy userdata')
 
-local SLOT, AURA, HALO = '/images/ui/item', '/images/ui/rarity_aura', '/images/ui/rarity_halo'
+local SLOT, AURA, GLINT = '/images/ui/item', '/images/ui/rarity_aura', '/images/ui/rarity_glint'
 local FRAMES = {1, 1, 1, 16, 32}
 
 local methods = {}
@@ -106,7 +106,7 @@ local function sandbox()
   end
   env.removeEvent = function(token) timers[token] = nil end
   env.g_ui = {createWidget = function(style, parent)
-    check(style == 'UIWidget' and parent == nil, 'Only the parentless ground halo creates a widget')
+    check(style == 'UIWidget' and parent == nil, 'Only the parentless ground glint creates a widget')
     created = created + 1
     return wrap(nativeWidget('UIWidget'))
   end, getRootWidget = function() return env.rootWidget end}
@@ -282,38 +282,59 @@ do
   collect()
 end
 
--- Catches a halo that blocks clicks, loses its tier color, or leaves alpha range.
+-- Catches a glint that blocks clicks, tints the sprite, never rests, or leaves its sheet.
 do
   local visual, clock = sandbox()
-  local halo = visual.createGroundHalo()
-  local native = wrapperNatives[halo]
-  check(native.phantom == true and native.focusable == false, 'Ground halo cannot intercept pointer or focus input')
-  check(native.image == HALO and native.opacity == 0, 'Ground halo starts invisible with its own image')
-  local colors = {}
+  local glint = visual.createGroundGlint()
+  local native = wrapperNatives[glint]
+  check(native.phantom == true and native.focusable == false, 'Ground glint cannot intercept pointer or focus input')
+  check(native.image == GLINT and native.clip.x == 0 and native.imageColor == nil, 'Ground glint starts on the empty frame of its own sheet, untinted')
+  local intervals = {2800, 2000, 1400, 750, 650}
   for tier = 1, 5 do
-    visual.paintGroundHalo(halo, tier, 0.6)
-    check(native.opacity == 0.6 and not colors[native.imageColor], 'Each tier tints the halo with its own color')
-    colors[native.imageColor] = true
+    local lit, spots, last = 0, {}, nil
+    for time = 0, intervals[tier] * 40 - 1, 50 do
+      local frame = visual.getGroundGlintFrame(tier, time, 0)
+      check(frame == math.floor(frame) and frame >= 0 and frame <= 24, 'Glint frame stays inside the sheet')
+      if frame > 0 then
+        lit = lit + 1
+        spots[math.floor((frame - 1) / 4)] = true
+        check(time % intervals[tier] < 600, 'A glint lasts four 150 ms steps at the start of its interval')
+        if last and last > 0 and math.floor((last - 1) / 4) == math.floor((frame - 1) / 4) then
+          check(frame >= last, 'Star steps play forward')
+        end
+      end
+      last = frame
+    end
+    check(lit == 40 * 12, 'Tier ' .. tier .. ' glints once per interval and rests in between')
+    local used = 0
+    for _ in pairs(spots) do used = used + 1 end
+    check(used >= 4, 'Glints move around the tile')
+    visual.paintGroundGlint(glint, tier, 0, 0)
+    check(native.clip.y == (tier - 1) * 32 and native.clip.width == 32 and native.clip.height == 32, 'Each tier paints from its own row')
   end
-  visual.paintGroundHalo(halo, 5, 7)
-  check(native.opacity == 1, 'Halo opacity is clamped')
+  check(visual.getGroundGlintFrame(0, 0, 0) == 0 and visual.getGroundGlintFrame('x', 0, 0) == 0, 'Unknown tiers never glint')
+  local writes = native.clipWrites
+  visual.paintGroundGlint(glint, 5, 0, 0)
+  check(native.clipWrites == writes, 'Unchanged frame does not rewrite the clip')
+  visual.paintGroundGlint(glint, 5, 300, 0)
+  check(native.clipWrites == writes + 1, 'A new star step rewrites the clip once')
   native.destroyed = true
-  visual.paintGroundHalo(halo, 2, 0.5)
-  check(native.opacity == 1, 'Destroyed halo is never painted')
-  check(clock.timerCount() == 0, 'Ground halo adds no timer of its own')
-  -- Catches a halo that ignores the map zoom and drifts off its tile.
-  local plain = wrapperNatives[visual.createGroundHalo()]
-  check(plain.size.width == 44 and plain.size.height == 22 and plain.marginLeft == -16 and plain.marginTop == -9, 'Unscaled map centers the halo low on the tile')
+  visual.paintGroundGlint(glint, 2, 0, 0)
+  check(native.clipWrites == writes + 1, 'Destroyed glint is never painted')
+  check(clock.timerCount() == 0, 'Ground glint adds no timer of its own')
+  -- Catches a glint that ignores the map zoom and drifts off its tile.
+  local plain = wrapperNatives[visual.createGroundGlint()]
+  check(plain.size.width == 32 and plain.size.height == 32 and plain.marginLeft == -16 and plain.marginTop == -16, 'Unscaled map lays the glint over its tile')
   local panel = {getVisibleDimension = function() return {width = 15, height = 11} end,
     getWidth = function() return 960 end, getHeight = function() return 704 end}
   visual.modules = {game_interface = {getMapPanel = function() return panel end}}
-  local zoomed = visual.createGroundHalo()
+  local zoomed = visual.createGroundGlint()
   local zoomedNative = wrapperNatives[zoomed]
-  check(zoomedNative.size.width == 88 and zoomedNative.size.height == 44, 'Halo grows with a 2x map')
-  check(zoomedNative.marginLeft == 0 and zoomedNative.marginTop == 14, 'Halo offset follows a 2x map')
+  check(zoomedNative.size.width == 64 and zoomedNative.size.height == 64, 'Glint grows with a 2x map')
+  check(zoomedNative.marginLeft == 0 and zoomedNative.marginTop == 0, 'Glint offset follows a 2x map')
   panel.getHeight = function() return 352 end
-  visual.paintGroundHalo(zoomed, 1, 0.5)
-  check(zoomedNative.size.width == 44 and zoomedNative.marginLeft == -16, 'Halo follows a resized map on the next paint')
+  visual.paintGroundGlint(zoomed, 1, 0, 0)
+  check(zoomedNative.size.width == 32 and zoomedNative.marginLeft == -16, 'Glint follows a resized map on the next paint')
 end
 
 -- Catches a tooltip that keeps the rare look, colors the wrong line, or styles while dragging.

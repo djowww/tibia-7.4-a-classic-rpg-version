@@ -55,26 +55,32 @@ bool Map::loadMap(const std::string& identifier, bool loadHouses)
 
 bool Map::save()
 {
-	bool saved = false;
+	bool infoSaved = false;
 	for (uint32_t tries = 0; tries < 3; tries++) {
 		if (IOMapSerialize::saveHouseInfo()) {
-			saved = true;
+			infoSaved = true;
 			break;
 		}
 	}
 
-	if (!saved) {
-		return false;
+	if (!infoSaved) {
+		std::cout << "[Error - Map::save] House owners and access lists were not saved." << std::endl;
 	}
 
-	saved = false;
+	// The items are saved even when the house info failed: giving up here left
+	// every house of the server unsaved for as long as one access list was bad.
+	bool itemsSaved = false;
 	for (uint32_t tries = 0; tries < 3; tries++) {
 		if (IOMapSerialize::saveHouseItems()) {
-			saved = true;
+			itemsSaved = true;
 			break;
 		}
 	}
-	return saved;
+
+	if (!itemsSaved) {
+		std::cout << "[Error - Map::save] House items were not saved." << std::endl;
+	}
+	return infoSaved && itemsSaved;
 }
 
 Tile* Map::getTile(uint16_t x, uint16_t y, uint8_t z) const
@@ -1024,8 +1030,19 @@ uint32_t Map::clean() const
 						}
 
 						++tiles;
+						// What a house owner hung on the wall west or north of a house tile
+						// (pictures, tapestries) is saved with the house and goes to the depot
+						// with it (IOMapSerialize::saveTile, House::transferToDepot), but such a
+						// wall is often neither a house tile nor protection zone.
+						bool houseWall = false;
+						if (tile->hasFlag(TILESTATE_SUPPORTS_HANGABLE)) {
+							const Position& pos = tile->getPosition();
+							houseWall = dynamic_cast<const HouseTile*>(getTile(pos.x + 1, pos.y, pos.z)) != nullptr ||
+								dynamic_cast<const HouseTile*>(getTile(pos.x, pos.y + 1, pos.z)) != nullptr;
+						}
+
 						for (Item* item : *itemList) {
-							if (item->isCleanable()) {
+							if (item->isCleanable() && !(houseWall && item->isHangable())) {
 								toRemove.push_back(item);
 							}
 						}

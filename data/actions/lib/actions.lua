@@ -21,6 +21,17 @@ function doDestroyItem(target)
 		return false
 	end
 
+	-- Furniture packages never lie on the floor outside a house: a box that holds
+	-- one is only broken inside a house.
+	if target:isContainer() and Furniture and not parent:getHouse() then
+		for i = 0, target:getSize() - 1 do
+			local inside = target:getItem(i)
+			if inside and Furniture.isKit(inside:getId()) then
+				return false
+			end
+		end
+	end
+
 	if math.random(1,10) <= 3 then
 		-- Like the original game, the contents fall to the floor instead of
 		-- vanishing together with the container.

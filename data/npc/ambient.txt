@@ -257,7 +257,7 @@ night: This jungle is a taste of hell. <hicks> Especially at night.
 [briasol]
 I exchange money and craft jewels. Thais pays well for them.
 I mourn humans. As soon as you get to know one, he's dead.
-night: Coins sleep safely in the bank. Your pockets, not so much.
+night: Heavy pockets at night? Change your gold to crystal before you leave.
 
 [brodrosch]
 All aboard the steamship! Kazordoon to Cormaya, beneath the earth!
@@ -477,9 +477,9 @@ night: Knights don't sleep before a good fight, jawoll.
 Woof! Woof!
 night: *yawns*
 [ebenizer]
-The Royal Bank of Edron. Your gold is safe with me.
+The Royal Bank of Edron. I change gold, platinum and crystal coins.
 The riches of our isle are its mineral resources.
-night: Gold in the bank does not get stolen on the way home.
+night: Crystal coins are lighter to carry home than a heap of gold.
 
 [edala]
 The suns bless those who seek wisdom, not power.
@@ -545,7 +545,7 @@ night: Great power brings great responsibility, young one.
 
 [eva]
 The bank of Carlin. I can change your money.
-Deposit your gold before you go hunting!
+Change your gold to platinum before you go hunting, it weighs less!
 night: Carry less gold at night. Thieves are about.
 
 [fahradin]
@@ -1060,7 +1060,7 @@ night: Magic does not need daylight. Study, apprentice.
 [muzir]
 I watch over the caliph's fortune. I can change money for you too.
 Wealth must not taint the soul. Mine is still clean, I hope.
-night: Deposit your gold. The desert has thieves.
+night: Carry crystal, not heaps of gold. The desert has thieves.
 
 [myra]
 The academy of Edron sent me here. Not by choice.
@@ -1282,7 +1282,7 @@ night: Don't go near the amazon camp at night.
 
 [rokyn]
 I change money. Gold, platinum, crystal.
-Venore's bank keeps your coins safe.
+Venore's bank changes your coins in a blink.
 night: Leave your gold here before the night hunt.
 
 [romella]
@@ -1425,8 +1425,8 @@ night: No visitors at this hour.
 
 [suzy]
 The bank of Thais. I can change money for you.
-Deposit your gold before going out!
-night: A thief can't steal what's in the bank.
+Change your gold before going out, platinum weighs less!
+night: Crystal coins are light. Leave the heavy gold behind.
 
 [sylvester]
 Keep the peace, citizen. Venore is watching.
@@ -1456,7 +1456,7 @@ night: Gems from the night hunt? I buy them.
 [tezila]
 Glittering gems, precious pearls and jolly jewels! I exchange money too.
 Fine dwarfish wedding rings and ruby necklaces!
-night: Bank your gold before the night hunt, jawoll.
+night: Change your gold before the night hunt, jawoll.
 
 [thanita]
 Green orcish raiders come in hundreds. My job is one of the toughest.

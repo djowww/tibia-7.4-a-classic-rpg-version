@@ -8,9 +8,22 @@ TaskBoardTab < Button
 
 TaskPosterText < Label
   font: verdana-11px-rounded
-  color: #3A2410
+  color: #FFFFFF
+  background-color: #2a1a0cc8
   text-align: center
   phantom: true
+
+TaskTracker < Label
+  font: verdana-11px-rounded
+  color: #FFFFFF
+  background-color: #16130fe0
+  border-width: 1
+  border-color: #8a7030
+  text-auto-resize: true
+  padding: 2 5 2 5
+  margin-top: 4
+  phantom: true
+  visible: false
 
 TaskPoster < UIWidget
   size: 176 196
@@ -124,7 +137,7 @@ WantedCard < UIWidget
     anchors.right: name.right
     height: 14
     text-align: left
-    color: #5A3C18
+    color: #E8D8B0
 
   UIItem
     id: coin
@@ -143,7 +156,7 @@ WantedCard < UIWidget
     margin-left: 1
     text-auto-resize: true
     text-align: left
-    color: #A02818
+    color: #FF9A80
 
 MainWindow
   id: taskBoardWindow

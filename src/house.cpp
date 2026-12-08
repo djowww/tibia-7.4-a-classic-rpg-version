@@ -52,6 +52,18 @@ void House::setOwner(uint32_t guid, bool updateDatabase/* = true*/, Player* play
 		return;
 	}
 
+	// A house document that is still being traded (!sellhouse) was issued by
+	// the owner who is losing the house here. Finishing that trade later would
+	// hand the house to the buyer although it has meanwhile been left, lost or
+	// bought by somebody else, so the trade ends with the ownership.
+	if (transferItem) {
+		Player* seller = g_game.getPlayerByGUID(owner);
+		if (seller && seller->getTradeItem() == transferItem) {
+			g_game.internalCloseTrade(seller);
+		}
+		resetTransferItem();
+	}
+
 	isLoaded = true;
 
 	if (owner != 0) {
@@ -220,6 +232,23 @@ bool House::transferToDepot() const
 	return true;
 }
 
+uint16_t House::furnitureKitOf(const Item* item)
+{
+	// Furniture built from a kit carries FURNITURE_ACTIONID_BASE + kit id (data/lib/custom/furniture.lua).
+	const int32_t actionId = item->getActionId();
+	if (actionId <= FURNITURE_ACTIONID_BASE || actionId > FURNITURE_ACTIONID_BASE + 0xFFFF) {
+		return 0;
+	}
+	const uint16_t kitId = static_cast<uint16_t>(actionId - FURNITURE_ACTIONID_BASE);
+	const ItemType& kit = Item::items[kitId];
+	const std::string suffix = " kit";
+	if (kit.id == 0 || !kit.pickupable || kit.name.size() <= suffix.size() ||
+			kit.name.compare(kit.name.size() - suffix.size(), suffix.size(), suffix) != 0) {
+		return 0;
+	}
+	return kitId;
+}
+
 bool House::transferToDepot(Player* player) const
 {
 	if (townId == 0 || owner == 0) {
@@ -227,6 +256,7 @@ bool House::transferToDepot(Player* player) const
 	}
 
 	ItemList moveItemList;
+	ItemList furnitureList; // built from furniture kits: goes back to the depot as the kit
 	for (HouseTile* tile : houseTiles) {
 		if (const TileItemVector* items = tile->getItemList()) {
 			for (Item* item : *items) {
@@ -239,13 +269,59 @@ bool House::transferToDepot(Player* player) const
 							moveItemList.push_back(containerItem);
 						}
 					}
+					if (furnitureKitOf(item) != 0 || item->getActionId() == FURNITURE_PIECE_ACTIONID) {
+						furnitureList.push_back(item);
+					}
 				}
 			}
 		}
 	}
 
+	// Hanging furniture (wall lamps, blackboards) lives on the walls around the house tiles.
+	for (HouseTile* tile : houseTiles) {
+		const Position& pos = tile->getPosition();
+		// a vertical wall to the west holds lamps 2907/2908 and blackboard 2605, a horizontal wall to the north 2909/2910 and 2598
+		for (int side = 0; side < 2; ++side) {
+			Tile* wall = g_game.map.getTile(side == 0 ? pos.x - 1 : pos.x, side == 0 ? pos.y : pos.y - 1, pos.z);
+			if (!wall || dynamic_cast<HouseTile*>(wall)) {
+				continue;
+			}
+			if (const TileItemVector* items = wall->getItemList()) {
+				for (Item* item : *items) {
+					const uint16_t id = item->getID();
+					const bool facesHouse = side == 0 ? (id == 2907 || id == 2908 || id == 2605) : (id == 2909 || id == 2910 || id == 2598);
+					if (facesHouse && furnitureKitOf(item) != 0 && std::find(furnitureList.begin(), furnitureList.end(), item) == furnitureList.end()) {
+						furnitureList.push_back(item);
+					} else if (item->isHangable() && item->isCleanable() && wall->hasProperty(side == 0 ? CONST_PROP_ISVERTICAL : CONST_PROP_ISHORIZONTAL)
+							&& std::find(moveItemList.begin(), moveItemList.end(), item) == moveItemList.end()) {
+						// a picture or a tapestry the owner hung on this wall (not one of the map)
+						moveItemList.push_back(item);
+					}
+				}
+			}
+		}
+	}
+
+	DepotLocker* depot = player->getDepotLocker(getTownId(), true);
 	for (Item* item : moveItemList) {
-		g_game.internalMoveItem(item->getParent(), player->getDepotLocker(getTownId(), true), INDEX_WHEREEVER, item, item->getItemCount(), nullptr, FLAG_NOLIMIT);
+		g_game.internalMoveItem(item->getParent(), depot, INDEX_WHEREEVER, item, item->getItemCount(), nullptr, FLAG_NOLIMIT);
+	}
+
+	for (Item* item : furnitureList) {
+		const uint16_t kitId = furnitureKitOf(item);
+		if (BedItem* bed = item->getBed()) {
+			if (bed->getSleeper() != 0) {
+				bed->wakeUp(nullptr);
+			}
+		}
+		// the package is only handed out once the piece really left the house
+		if (g_game.internalRemoveItem(item) != RETURNVALUE_NOERROR || kitId == 0) {
+			continue;
+		}
+		Item* kit = Item::CreateItem(kitId);
+		if (kit && g_game.internalAddItem(depot, kit, INDEX_WHEREEVER, FLAG_NOLIMIT) != RETURNVALUE_NOERROR) {
+			delete kit;
+		}
 	}
 
 	return true;
@@ -293,8 +369,15 @@ void House::removeDoor(Door* door)
 
 void House::addBed(BedItem* bed)
 {
-	bedsList.push_back(bed);
+	if (std::find(bedsList.begin(), bedsList.end(), bed) == bedsList.end()) {
+		bedsList.push_back(bed);
+	}
 	bed->setHouse(this);
+}
+
+void House::removeBed(BedItem* bed)
+{
+	bedsList.remove(bed);
 }
 
 Door* House::getDoorByNumber(uint32_t doorId) const
@@ -367,6 +450,18 @@ HouseTransferItem* HouseTransferItem::createHouseTransferItem(House* house)
 	return transferItem;
 }
 
+bool HouseTransferItem::canBeReceivedBy(const Item* item, Player* receiver)
+{
+	if (!item || dynamic_cast<const HouseTransferItem*>(item) == nullptr) {
+		return true;
+	}
+
+	// Same rules as Commands::sellHouse, which only looked at them when the
+	// trade began: the buyer can have bought another house since.
+	return receiver->isPremium() && !g_game.map.houses.getHouseByPlayerId(receiver->getGUID()) &&
+	       !IOLoginData::hasBiddedOnHouse(receiver->getGUID());
+}
+
 void HouseTransferItem::onTradeEvent(TradeEvents_t event, Player* owner)
 {
 	if (event == ON_TRADE_TRANSFER) {
@@ -388,8 +483,10 @@ bool House::executeTransfer(HouseTransferItem* item, Player* newOwner)
 		return false;
 	}
 
-	setOwner(newOwner->getGUID());
+	// No longer pending: the change of owner below is this very transfer, and
+	// House::setOwner cancels any document that is still being traded.
 	transferItem = nullptr;
+	setOwner(newOwner->getGUID());
 	return true;
 }
 
@@ -625,8 +722,15 @@ void Houses::payHouses(RentPeriod_t rentPeriod) const
 			continue;
 		}
 
-		if (player.getBankBalance() >= rent) {
-			player.setBankBalance(player.getBankBalance() - rent);
+		// Tibia 7.4 has no bank: the rent comes from the depot of the house's town,
+		// as it always did. Gold left in the old bank balance moves to that depot first.
+		DepotLocker* depot = player.getDepotLocker(house->getTownId(), true);
+		if (depot && player.getBankBalance() > 0) {
+			g_game.addMoney(depot, player.getBankBalance(), FLAG_NOLIMIT);
+			player.setBankBalance(0);
+		}
+
+		if (depot && g_game.removeMoney(depot, rent, FLAG_NOLIMIT)) {
 
 			time_t paidUntil = currentTime;
 			switch (rentPeriod) {

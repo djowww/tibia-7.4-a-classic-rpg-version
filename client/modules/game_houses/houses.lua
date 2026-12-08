@@ -11,6 +11,7 @@ local doorIndex = {} -- "x,y,z" -> house id
 local myHouse = 0
 local myPaidUntil, myWarnings = 0, 0
 local refreshWindow -- set below; redraws the Houses window when data changes
+local townPending = false -- the window opened before the list: its town is still to be chosen
 
 local window
 local pending -- {action = 'buy'|'leave', house = h, pos = position}
@@ -69,10 +70,12 @@ end
 
 local function onOpcode(protocol, opcode, buffer)
   if type(buffer) ~= 'string' then return end
+  local listChanged = false
   for line in buffer:gmatch('[^\n]+') do
     local fields = {}
     for field in (line .. '|'):gmatch('([^|]*)|') do table.insert(fields, field) end
     local kind = fields[1]
+    if kind == 'R' or kind == 'T' or kind == 'H' then listChanged = true end
     if kind == 'R' then
       reset()
       readMine(fields)
@@ -92,7 +95,7 @@ local function onOpcode(protocol, opcode, buffer)
       if myHouse > 0 and houses[myHouse] then houses[myHouse].owned = true end
     end
   end
-  if refreshWindow then refreshWindow() end
+  if refreshWindow then refreshWindow(listChanged) end
   if modules.game_wiki and modules.game_wiki.onHousesChanged then modules.game_wiki.onHousesChanged() end
 end
 
@@ -176,15 +179,29 @@ local function canLeave(menuPosition, lookThing, useThing)
   return h ~= nil and h.id == myHouse
 end
 
+local syncEvent
+
 local function sync()
   reset()
-  scheduleEvent(function() send('sync') end, 300)
+  if syncEvent then removeEvent(syncEvent) end
+  syncEvent = scheduleEvent(function()
+    syncEvent = nil
+    send('sync')
+  end, 300)
+end
+
+-- A named function: terminate has to take it off g_game again.
+local function offline()
+  if syncEvent then removeEvent(syncEvent); syncEvent = nil end
+  hide()
+  closeWindow()
+  reset()
 end
 
 function init()
   window = g_ui.displayUI('houses')
   window:hide()
-  connect(g_game, {onGameStart = sync, onGameEnd = function() hide(); closeWindow(); reset() end})
+  connect(g_game, {onGameStart = sync, onGameEnd = offline})
   ProtocolGame.registerExtendedOpcode(OPCODE, onOpcode, true)
   local gi = modules.game_interface
   gi.addMenuHook(MENU, tr('Buy house'), function(menuPosition, lookThing, useThing)
@@ -204,8 +221,9 @@ function init()
 end
 
 function terminate()
+  if syncEvent then removeEvent(syncEvent); syncEvent = nil end
   terminateWindow()
-  disconnect(g_game, {onGameStart = sync})
+  disconnect(g_game, {onGameStart = sync, onGameEnd = offline})
   ProtocolGame.unregisterExtendedOpcode(OPCODE)
   local gi = modules.game_interface
   if gi then gi.removeMenuHook(MENU) end
@@ -304,7 +322,8 @@ local function rebuildMarkers()
     end
   end
   if state.selected and houses[state.selected] and houses[state.selected].entry.z == camera.z then
-    map:setCrossPosition(houses[state.selected].entry)
+    local entry = houses[state.selected].entry
+    map:setCrossPosition({x = entry.x, y = entry.y, z = entry.z}) -- the minimap writes into it
   elseif map.cross then
     map.cross:destroy()
     map.cross = nil
@@ -463,8 +482,41 @@ local function fillTowns()
   filling = false
 end
 
-refreshWindow = function()
+-- The town of the player's house, or of the house nearest to the player; nil
+-- while no house is known.
+local function nearestTown()
+  local player = g_game.getLocalPlayer()
+  local pos = player and player:getPosition()
+  if myHouse > 0 and houses[myHouse] then return houses[myHouse].town end
+  local best, bestDistance, any
+  for _, h in pairs(houses) do
+    any = any or h.town
+    if pos then
+      local d = math.abs(h.entry.x - pos.x) + math.abs(h.entry.y - pos.y)
+      if not bestDistance or d < bestDistance then best, bestDistance = h.town, d end
+    end
+  end
+  return best or any
+end
+
+refreshWindow = function(listChanged)
   if not houseWindow or not houseWindow:isVisible() then return end
+  -- The window can open before the list arrives (it comes in several packets
+  -- after the login): the towns are filled, and one is chosen, as they come.
+  if listChanged then
+    fillTowns()
+    if townPending and next(houses) ~= nil then
+      local town = nearestTown()
+      if town ~= state.town then
+        state.town = town
+        local pos = townCenter(town)
+        if pos then houseWindow.mapPanel.map:setCameraPosition(pos) end
+      end
+      filling = true
+      houseWindow.townBox:setCurrentOptionByData(town, true)
+      filling = false
+    end
+  end
   fillFilters()
   fillList()
   fillCard()
@@ -489,6 +541,7 @@ end
 function selectHouse(id, fromMap)
   local h = houses[id]
   if not h or not houseWindow then return end
+  townPending = false
   state.selected = id
   if not state.show[statusOf(h)] then state.show[statusOf(h)] = true end
   local map = houseWindow.mapPanel.map
@@ -497,20 +550,6 @@ function selectHouse(id, fromMap)
   end
   if not fromMap then map:setCameraPosition(h.entry) end
   refreshWindow()
-end
-
-local function nearestTown()
-  local player = g_game.getLocalPlayer()
-  local pos = player and player:getPosition()
-  if myHouse > 0 and houses[myHouse] then return houses[myHouse].town end
-  local best, bestDistance
-  for _, h in pairs(houses) do
-    if pos then
-      local d = math.abs(h.entry.x - pos.x) + math.abs(h.entry.y - pos.y)
-      if not bestDistance or d < bestDistance then best, bestDistance = h.town, d end
-    end
-  end
-  return best or 1
 end
 
 function openWindow(houseId)
@@ -524,14 +563,16 @@ function openWindow(houseId)
   if houseId and houses[houseId] then
     state.town = houses[houseId].town
     selectHouse(houseId, false)
-  elseif not state.town then
+  elseif not state.town and nearestTown() then
     setTown(nearestTown(), true)
   else
+    townPending = not state.town
     refreshWindow()
   end
 end
 
 function closeWindow()
+  townPending = false
   if houseWindow then houseWindow:hide() end
   if houseButton then houseButton:setOn(false) end
   clearMarkers()
@@ -594,6 +635,7 @@ function initWindow()
   map.onZoomChange = function() end
   houseWindow.townBox.onOptionChange = function(widget, text, data)
     if not filling and data then
+      townPending = false
       state.selected = nil
       setTown(data, true)
     end

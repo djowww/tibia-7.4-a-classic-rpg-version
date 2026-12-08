@@ -22,6 +22,7 @@
 
 #include "actions.h"
 #include "bed.h"
+#include "house.h"
 #include "configmanager.h"
 #include "container.h"
 #include "game.h"
@@ -291,7 +292,14 @@ ReturnValue Actions::internalUseItem(Player* player, const Position& pos, uint8_
 
 			//depot container
 			if (DepotLocker* depot = container->getDepotLocker()) {
-				DepotLocker* myDepotLocker = player->getDepotLocker(depot->getDepotId(), true);
+				uint32_t depotId = depot->getDepotId();
+				if (depotId == 0) {
+					// A home depot (furniture kit) opens the depot of the town the house belongs to.
+					if (HouseTile* houseTile = dynamic_cast<HouseTile*>(depot->getTile())) {
+						depotId = houseTile->getHouse()->getTownId();
+					}
+				}
+				DepotLocker* myDepotLocker = player->getDepotLocker(depotId, true);
 				myDepotLocker->setParent(depot->getParent()->getTile());
 				openContainer = myDepotLocker;
 			} else {

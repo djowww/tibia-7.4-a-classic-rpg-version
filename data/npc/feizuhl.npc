@@ -50,7 +50,7 @@ VANISH,!               -> "Good bye."
 "palace"       -> "The palace is located in the centre of our city, south of the arena."
 "temple"       -> "Look for the temple in the south-eastern section of Ankrahmun."
 
-"offer"           -> "I sell flowers, pillows, pottery, decoration, tapestries and containers."
+"offer"           -> "I sell statues, tables, chairs, flowers, pillows, pottery, instruments, decoration, tapestries, containers and things for your home."
 "goods"           -> *
 "do","you","sell" -> *
 "do","you","have" -> *
@@ -65,6 +65,7 @@ VANISH,!               -> "Good bye."
 @"gen-t-furniture-pottery-s.ndb"
 @"gen-t-furniture-instruments-s.ndb"
 @"gen-t-furniture-decoration-s.ndb"
+@"gen-t-furniture-home-s.ndb"
 @"gen-t-furniture-tapestries-s.ndb"
 @"gen-t-furniture-containers-s.ndb"
 }

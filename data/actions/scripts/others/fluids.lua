@@ -34,7 +34,8 @@ local messages = {
 }
 
 function onUse(player, item, fromPosition, target, toPosition)
-	if not target then
+	-- A plain "Use" (no crosshair) comes without a target, as a plain table.
+	if not target or type(target.isCreature) ~= "function" then
 		return false
 	end
 

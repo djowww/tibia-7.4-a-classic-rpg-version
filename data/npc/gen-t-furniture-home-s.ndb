@@ -1,0 +1,38 @@
+# GIMUD - Graphical Interface Multi User Dungeon
+# gen-t-furniture-home-s.ndb: furniture for your home (beds, rugs, cupboards, lamps, flags), sold as kits
+# Topics used: 81
+
+"home"                 -> "For your home I have beds, cots, rugs, bookcases, wardrobes, benches, ovens, dustbins, lamps, candelabra, water casks, flags, mailboxes, blackboards and even a throne."
+"bed"                  -> Type=5086, Amount=1, Price=80, "Do you want to buy a bed for %P gold? It is delivered as a kit, unwrap it in your house.", Topic=81
+"cot"                  -> Type=5087, Amount=1, Price=40, "Do you want to buy a cot for %P gold?", Topic=81
+"rug"                  -> "I have red carpets, oriental carpets, brown bear rugs, polar bear rugs, straw mats and grass mats."
+"carpet"               -> *
+"red", "carpet"        -> Type=5088, Amount=1, Price=60, "Do you want to buy a red carpet for %P gold? It covers three by three tiles.", Topic=81
+"oriental", "carpet"   -> Type=5285, Amount=1, Price=80, "Do you want to buy an oriental carpet for %P gold? It covers three by two tiles.", Topic=81
+"brown", "bear"        -> Type=5286, Amount=1, Price=50, "Do you want to buy a brown bear rug for %P gold?", Topic=81
+"polar", "bear"        -> Type=5287, Amount=1, Price=60, "Do you want to buy a polar bear rug for %P gold?", Topic=81
+"mat"                  -> "Do you want a straw mat or a grass mat?"
+"straw", "mat"         -> Type=5288, Amount=1, Price=10, "Do you want to buy a straw mat for %P gold?", Topic=81
+"grass", "mat"         -> Type=5289, Amount=1, Price=10, "Do you want to buy a grass mat for %P gold?", Topic=81
+"bookcase"             -> Type=5092, Amount=1, Price=50, "Do you want to buy a bookcase for %P gold? It needs three free tiles in a row.", Topic=81
+"wardrobe"             -> Type=5093, Amount=1, Price=50, "Do you want to buy a wardrobe for %P gold?", Topic=81
+"bamboo", "wardrobe"   -> Type=5094, Amount=1, Price=45, "Do you want to buy a bamboo wardrobe for %P gold?", Topic=81
+"oven"                 -> Type=5095, Amount=1, Price=60, "Do you want to buy an oven for %P gold?", Topic=81
+"bench"                -> Type=5096, Amount=1, Price=20, "Do you want to buy a bench for %P gold?", Topic=81
+"dustbin"              -> Type=2812, Amount=1, Price=25, "Do you want to buy a dustbin for %P gold? Whatever you throw in is gone for good.", Topic=81
+"trash"                -> *
+"lamp"                 -> "I sell wall lamps, table lamps and candelabra."
+"wall", "lamp"         -> Type=5104, Amount=1, Price=25, "Do you want to buy a wall lamp for %P gold? Unwrap it next to a wall.", Topic=81
+"candelabr"            -> Type=2911, Amount=1, Price=30, "Do you want to buy a candelabrum for %P gold?", Topic=81
+"water", "cask"        -> Type=5105, Amount=1, Price=40, "Do you want to buy a water cask for %P gold?", Topic=81
+"flag"                 -> "I have dragon flags and flags of Tibia."
+"dragon", "flag"       -> Type=5106, Amount=1, Price=50, "Do you want to buy a dragon flag for %P gold?", Topic=81
+"flag", "tibia"        -> Type=5107, Amount=1, Price=50, "Do you want to buy a flag of Tibia for %P gold?", Topic=81
+"mailbox"              -> Type=5110, Amount=1, Price=150, "Do you want to buy a mailbox for %P gold? Letters and parcels sent from it travel like from any post office.", Topic=81
+"blackboard"           -> Type=5111, Amount=1, Price=40, "Do you want to buy a blackboard for %P gold? You can write on it. Unwrap it next to a wall.", Topic=81
+"throne"               -> Type=5108, Amount=1, Price=1000, "A throne fit for a king! Do you want to buy it for %P gold?", Topic=81
+
+Topic=81,"yes",Premium,CountMoney>=Price -> "Here you are.", DeleteMoney, Create(Type)
+Topic=81,"yes",CountMoney>=Price         -> "I'm sorry, but you need a premium account if you want to buy furniture."
+Topic=81,"yes"                           -> "Come back, when you have enough money."
+Topic=81                                 -> "Hmm, but I'm sure, it would fit nicely into your house."

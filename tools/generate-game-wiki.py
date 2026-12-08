@@ -142,6 +142,7 @@ def read_monsters(root):
         for item in node.iter("item"):
             loot.append((int(item.get("id")), int(item.get("chance", 0)), int(item.get("countmax", 1))))
         description = node.get("nameDescription", "")
+        defenses = node.find("defenses")
         monsters[node.get("name").lower()] = {
             "name": title(node.get("name")),
             "unique": not re.match(r"an? ", description),
@@ -153,6 +154,8 @@ def read_monsters(root):
             "attackable": flags.get("attackable", "1") == "1",
             "hostile": flags.get("hostile", "1") == "1",
             "ranged": ranged,
+            "speed": int(node.get("speed", 0)),
+            "armor": int(defenses.get("armor", 0)) if defenses is not None else 0,
             "look": {key: int(look.get(key, 0)) for key in ("type", "head", "body", "legs", "feet")} if look is not None else None,
             "loot": loot,
         }
@@ -397,6 +400,7 @@ def build(root):
             "name": monster["name"], "health": monster["health"], "experience": monster["exp"],
             "manacost": monster["manacost"] if monster["summonable"] or monster["convinceable"] else 0,
             "summon": monster["summonable"], "convince": monster["convinceable"],
+            "speed": monster["speed"], "armor": monster["armor"],
             "look": monster["look"], "total": len(spawns[key]), "places": len(cells), "spots": spots, "loot": loot,
         })
     bestiary.sort(key=lambda entry: entry["name"])

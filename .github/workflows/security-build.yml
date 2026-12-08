@@ -199,6 +199,9 @@ jobs:
       - name: Run Achievements UI regression tests
         run: luajit tests/lua/achievements-ui-tests.lua
 
+      - name: Run Store window regression tests
+        run: luajit tests/lua/shop-store-tests.lua
+
       - name: Run rarity visuals regression tests
         run: luajit tests/lua/rarity-visuals-tests.lua
 

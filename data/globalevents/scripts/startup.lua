@@ -1,4 +1,9 @@
 function onStartup()
+	-- Old map objects whose ids are furniture kits now (see data/lib/custom/furniture.lua).
+	if Furniture then
+		Furniture.onStartup()
+	end
+
 	math.randomseed(os.mtime())
 	
 	db.query("TRUNCATE TABLE `players_online`")

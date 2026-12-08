@@ -1,6 +1,12 @@
 local SHOP_EXTENDED_OPCODE = 201
 local SHOP_CALLBACKS = {}
 local SHOP_CATEGORIES = nil
+local SHOP_WIRE = nil -- what the client gets: the offers without server-only fields
+-- NetworkMessage.addString cuts a string at 8192 bytes; a cut JSON never
+-- reaches the client module and the Store would silently stop opening.
+local SHOP_MAX_STRING = 8192
+local SHOP_CHUNK = 8000
+local SHOP_HISTORY_BYTES = 7400
 local SHOP_BUY_URL = "https://tibia74.tech/coins.php"
 local SHOP_AD = { -- can be nil
 	image = "https://tibia74.tech/antigas-shop-banner.png",
@@ -13,6 +19,8 @@ local SHOP_AD = { -- can be nil
 -- silently overwritten by (or overwrite) unrelated code.
 local init, addCategory, getPoints, getStatus, sendJSON, sendMessage
 local processBuy, sendHistory
+local inProtectionZone
+local SHOP_PZ_TEXT = "You can only use the Store inside a protection zone."
 local defaultItemBuyAction
 
 -- Request throttling lives in memory. Player storages are persisted to the
@@ -61,7 +69,6 @@ function init()
 		name="Regeneration Items"
 	})
 	regenerationCategory.addItem(80, 5102, 1, "Antigas Ring", "Eternal Light, + 1HP/2s + 2MP/3s.")
-	regenerationCategory.addItem(50, 3549, 1, "Pair Of Soft Boots", "INFINITE Regen + 1 HP/MP per 2 second.")
    
 	local scrollsCategory = addCategory({
 		type="item",
@@ -91,8 +98,73 @@ function init()
 	toolsCategory.addItem(10, 5154, 1, "Old Backpack", "Weighs 18.00 oz and 20 Slots.")
 	toolsCategory.addItem(10, 5132, 1, "Check Blessing", "Click in this item to check your blessings.")
 	toolsCategory.addItem(5, 3725, 100, "100 X Brown Mushroom", "So as not to be hungry.")
+	-- Everyday tools every shopkeeper sells for a few gold coins: a convenience,
+	-- never an advantage.
+	toolsCategory.addItem(2, 3003, 1, "Rope", "Climb out of holes and pull things up.")
+	toolsCategory.addItem(2, 3457, 1, "Shovel", "Dig open loose stone piles and holes.")
+	toolsCategory.addItem(3, 3456, 1, "Pick", "Break through fragile cave floors.")
+	toolsCategory.addItem(3, 3308, 1, "Machete", "Cut your way through jungle grass.")
+	toolsCategory.addItem(2, 3453, 1, "Scythe", "Harvest wheat in the fields.")
+	toolsCategory.addItem(4, 3483, 1, "Fishing Rod", "Catch fish in any water. No worms needed.")
+	toolsCategory.addItem(1, 2873, 1, "Bucket", "Carry water and other liquids.")
+	toolsCategory.addItem(3, 2906, 1, "Watch", "Tells the time of the day.")
+	toolsCategory.addItem(1, 2920, 5, "5 X Torch", "Light for caves and dark nights.")
+	toolsCategory.addItem(1, 3293, 1, "Sickle", "Cut sugar cane and wheat.")
+	toolsCategory.addItem(1, 3455, 1, "Hoe", "A farmer's tool.")
+	toolsCategory.addItem(1, 3452, 1, "Rake", "A farmer's tool.")
+	toolsCategory.addItem(1, 3454, 1, "Broom", "Keep your house clean.")
+	toolsCategory.addItem(1, 3466, 1, "Pan", "For the kitchen of your house.")
+	toolsCategory.addItem(1, 3473, 1, "Rolling Pin", "For the kitchen of your house.")
+	toolsCategory.addItem(1, 3472, 1, "Oven Spatula", "For the kitchen of your house.")
+	toolsCategory.addItem(2, 3503, 1, "Parcel", "Send items to a friend through any mailbox.")
+	toolsCategory.addItem(1, 3507, 1, "Label", "Write the receiver and the town of a parcel.")
+	toolsCategory.addItem(1, 3505, 1, "Letter", "Write to a friend and drop it in a mailbox.")
 	toolsCategory.addItem(5, 5097, 1, "Dice", "Often used as a way of gambling, usually called casinos.")
 	toolsCategory.addItem(40, 5336, 1, "universe scale mail", "armor defence.")
+	-- Colours only: every one of them holds what the plain bag or backpack holds.
+	local bagsCategory = addCategory({
+		type="item",
+		item=ItemType(2869):getId(),
+		name="Backpacks"
+	})
+	bagsCategory.addItem(2, 2854, 1, "Backpack", "Holds 20 items.")
+	for _, bag in ipairs({{2865, "Green", 6}, {2866, "Yellow", 6}, {2867, "Red", 7}, {2868, "Purple", 8}, {2869, "Blue", 7}, {2870, "Grey", 5}, {2871, "Golden", 10}}) do
+		bagsCategory.addItem(bag[3], bag[1], 1, bag[2] .. " Backpack", "Holds 20 items. Only the colour is different.")
+	end
+	bagsCategory.addItem(1, 2853, 1, "Bag", "Holds 8 items.")
+	for _, bag in ipairs({{2857, "Green", 3}, {2858, "Yellow", 3}, {2859, "Red", 3}, {2860, "Purple", 4}, {2861, "Blue", 3}, {2862, "Grey", 2}, {2863, "Golden", 5}}) do
+		bagsCategory.addItem(bag[3], bag[1], 1, bag[2] .. " Bag", "Holds 8 items. Only the colour is different.")
+	end
+
+	local funCategory = addCategory({
+		type="item",
+		item=ItemType(2949):getId(),
+		name="Music and Toys"
+	})
+	funCategory.addItem(5, 2949, 1, "Lyre", "Play a tune for your friends.")
+	funCategory.addItem(5, 2950, 1, "Lute", "Play a tune for your friends.")
+	funCategory.addItem(3, 2948, 1, "Wooden Flute", "Play a tune for your friends.")
+	funCategory.addItem(4, 2953, 1, "Panpipes", "Play a tune for your friends.")
+	funCategory.addItem(4, 2952, 1, "Drum", "Play a rhythm for your friends.")
+	funCategory.addItem(6, 2954, 1, "Simple Fanfare", "Announce yourself in style.")
+	funCategory.addItem(3, 2991, 1, "Doll", "A toy for your house.")
+
+	-- Things for the house. The kits are the furniture packages of the
+	-- furniture shops: light, and unwrapped with Use inside your own house.
+	-- A kit the server does not have yet is skipped by addItem.
+	local homeCategory = addCategory({
+		type="item",
+		item=ItemType(2639):getId(),
+		name="House"
+	})
+	homeCategory.addItem(6, 2639, 1, "Picture (Landscape)", "Hang it on a wall of your house.")
+	homeCategory.addItem(6, 2640, 1, "Picture (Still Life)", "Hang it on a wall of your house.")
+	homeCategory.addItem(8, 2641, 1, "Picture (Portrait)", "Hang it on a wall of your house.")
+	homeCategory.addItem(5, 2812, 1, "Dustbin Kit", "A dustbin for your house: what you throw in is gone.")
+	homeCategory.addItem(7, 5111, 1, "Blackboard Kit", "A board for your wall. Write on it whatever you like.")
+	homeCategory.addItem(12, 5110, 1, "Mailbox Kit", "Send letters and parcels without leaving home.")
+	homeCategory.addItem(15, 5109, 1, "Home Depot Kit", "A locker for your house that opens your depot of this town.")
+
 	-- Keep original offers and callback indexes together; retired-only categories
 	-- have no products and must not advertise a blank custom icon.
 	for index = #SHOP_CATEGORIES, 1, -1 do
@@ -103,6 +175,22 @@ function init()
 		elseif category.type == 'item' and ItemType(category.item):isRetired() then
 			category.item = category.offers[1].item or ItemType(3460):getId()
 		end
+	end
+
+	SHOP_WIRE = {}
+	for index, category in ipairs(SHOP_CATEGORIES) do
+		local copy = {offers = {}}
+		for key, value in pairs(category) do
+			if key ~= 'offers' then copy[key] = value end
+		end
+		for offerIndex, offer in ipairs(category.offers) do
+			local wire = {}
+			for key, value in pairs(offer) do
+				if key ~= 'itemId' then wire[key] = value end
+			end
+			copy.offers[offerIndex] = wire
+		end
+		SHOP_WIRE[index] = copy
 	end
 end
 
@@ -150,7 +238,7 @@ function getStatus(player)
   return status
 end
 
-function sendJSON(player, action, data, forceStatus)
+function sendJSON(player, action, data, forceStatus, open)
 	local status = nil
 	local throttle, now = throttleOf(player)
 	if not throttle.status or throttle.status + STATUS_INTERVAL < now or forceStatus then
@@ -158,11 +246,28 @@ function sendJSON(player, action, data, forceStatus)
 	end
 	throttle.status = now
 
-	local msg = NetworkMessage()
-	msg:addByte(50)
-	msg:addByte(SHOP_EXTENDED_OPCODE)
-	msg:addString(json.encode({action = action, data = data, status = status}))
-	msg:sendToPlayer(player)
+	-- open: true only on the answer to the Store button, so a late answer to the
+	-- login request never opens the window by itself (outside a protection zone).
+	local buffer = json.encode({action = action, data = data, status = status, open = open})
+	local parts = {buffer}
+	if #buffer > SHOP_MAX_STRING then
+		-- Too long for one string: the JSON opcodes of the client join the parts
+		-- marked S(tart), P(art) and E(nd).
+		parts = {}
+		for i = 1, #buffer, SHOP_CHUNK do
+			parts[#parts + 1] = buffer:sub(i, i + SHOP_CHUNK - 1)
+		end
+		for i = 1, #parts do
+			parts[i] = (i == 1 and 'S' or i == #parts and 'E' or 'P') .. parts[i]
+		end
+	end
+	for _, part in ipairs(parts) do
+		local msg = NetworkMessage()
+		msg:addByte(50)
+		msg:addByte(SHOP_EXTENDED_OPCODE)
+		msg:addString(part)
+		msg:sendToPlayer(player)
+	end
 end
 
 function sendMessage(player, title, msg, forceStatus)
@@ -182,27 +287,42 @@ function onExtendedOpcode(player, opcode, buffer)
 
 	local action = json_data['action']
 	local data = json_data['data']
-	-- At most one purchase and one other request per second.
-	local throttle, now = throttleOf(player)
-	local key = action == 'buy' and 'buy' or 'read'
-	if throttle[key] == now then return false end
-	throttle[key] = now
 	if not action or not data then
 		return false
 	end
+	local opening = action == 'init' and type(data) == 'table' and data.open == true
+	-- At most one request of each kind per second. One shared counter dropped
+	-- the History or the Store button pressed in the second of another request:
+	-- an empty history, or a window that only opened with a later answer.
+	local throttle, now = throttleOf(player)
+	local key = action == 'buy' and 'buy' or action == 'history' and 'list' or opening and 'open' or 'read'
+	if throttle[key] == now then return false end
+	throttle[key] = now
 
 	if SHOP_CATEGORIES == nil then
 		init()    
 	end
 
+	-- The login request only caches the offers. Opening the window, buying and
+	-- the history are for protection zones only, like a shop counter in town.
+	if (opening or action == 'buy' or action == 'history') and not inProtectionZone(player) then
+		sendJSON(player, "message", {title = "Error!", msg = SHOP_PZ_TEXT, pz = true})
+		return true
+	end
+
 	if action == 'init' then
-		sendJSON(player, "categories", SHOP_CATEGORIES)
+		sendJSON(player, "categories", SHOP_WIRE, opening, opening)
 	elseif action == 'buy' then
 		processBuy(player, data)
 	elseif action == "history" then
 		sendHistory(player)
 	end
 return true
+end
+
+function inProtectionZone(player)
+	local tile = Tile(player:getPosition())
+	return tile ~= nil and tile:hasFlag(TILESTATE_PROTECTIONZONE)
 end
 
 function processBuy(player, data)
@@ -216,7 +336,7 @@ function processBuy(player, data)
   local offer = category and offerId and category.offers[offerId]
   local callback = callbacks and offerId and callbacks[offerId]
   if not offer or not callback or data["title"] ~= offer["title"] or data["cost"] ~= offer["cost"] then
-    sendJSON(player, "categories", SHOP_CATEGORIES) -- refresh categories, maybe invalid
+    sendJSON(player, "categories", SHOP_WIRE, false, false) -- refresh categories, maybe invalid
     return sendMessage(player, "Error!", "Invalid offer")      
   end
   if offer.type == 'item' and ItemType(offer.itemId):isRetired() then
@@ -236,7 +356,10 @@ function processBuy(player, data)
     if not ctx:give(offer.itemId,offer.count) then return false end
     return db.query('INSERT INTO shop_history (account,player,date,title,cost,details) VALUES ('..player:getAccountId()..','..player:getGuid()..',NOW(),'..db.escapeString(offer.title)..','..offer.cost..','..db.escapeString(json.encode(offer))..')')
   end)
-  if ok then return sendMessage(player,'Success!','You bought '..offer.title..'!',true) end
+  if ok then
+    throttleOf(player).history = nil -- the next History shows this purchase
+    return sendMessage(player,'Success!','You bought '..offer.title..'!',true)
+  end
   return sendMessage(player,'Error!','Purchase not completed. Check inventory space; your points were not charged.',true)
 end
 
@@ -247,7 +370,7 @@ function sendHistory(player)
   end
   throttle.history = now
 
-  local history = {}
+  local history, bytes = {}, 0
 	local resultId = db.storeQuery("SELECT `details`, `title`, `cost`, `date` FROM `shop_history` WHERE `account` = " .. player:getAccountId() .. " order by `id` DESC LIMIT 50")
 
 	if resultId ~= false then
@@ -261,8 +384,15 @@ function sendHistory(player)
           cost = result.getDataInt(resultId, "cost")
         }
       end
-      table.insert(history, json_data)
-      history[#history]["description"] = "Bought on " .. result.getDataString(resultId, "date") .. " for " .. result.getDataInt(resultId, "cost") .. " points."
+      json_data["itemId"] = nil
+      json_data["description"] = "Bought on " .. result.getDataString(resultId, "date") .. " for " .. result.getDataInt(resultId, "cost") .. " points."
+      -- Newest first; what does not fit in one string is left out.
+      local ok, encoded = pcall(json.encode, json_data)
+      if ok then
+        bytes = bytes + #encoded + 1
+        if bytes > SHOP_HISTORY_BYTES then break end
+        table.insert(history, json_data)
+      end
     until not result.next(resultId)
     result.free(resultId)
 	end
