@@ -1,6 +1,6 @@
 -- Guardian: the launcher writes its session token to guardian.session before
 -- it starts the client. After login the token goes to the server (opcode 136,
--- data/lib/custom/guardian.lua), which links this character to the launcher
+-- data/custom/guardian/lib.lua), which links this character to the launcher
 -- session. Without the file nothing is sent and the server notes that the
 -- client was opened without the launcher.
 local OPCODE = 136

@@ -68,6 +68,14 @@ HallBonus < UIWidget
     text-align: left
     phantom: true
 
+HallRoom < Button
+  size: 34 20
+  font: verdana-11px-rounded
+  color: #AAA99E
+  $on:
+    color: #e2bd55
+    border: 1 #e2bd55
+
 HallPlaque < Panel
   anchors.top: parent.top
   anchors.left: parent.left
@@ -140,6 +148,36 @@ MainWindow
     text: Connect to the game to view your achievement progress.
     text-align: left
     phantom: true
+
+  Panel
+    id: rooms
+    anchors.top: parent.top
+    anchors.horizontalCenter: hall.horizontalCenter
+    margin-top: 8
+    size: 110 20
+    visible: false
+    layout:
+      type: horizontalBox
+      spacing: 4
+      fit-children: false
+
+    HallRoom
+      id: room1
+      text: I
+      tooltip: Hall I: level, skills and hunting
+      @onClick: modules.game_achievements.selectRoom(1)
+
+    HallRoom
+      id: room2
+      text: II
+      tooltip: Hall II: travel, quests and the Bestiary
+      @onClick: modules.game_achievements.selectRoom(2)
+
+    HallRoom
+      id: room3
+      text: III
+      tooltip: Hall III: tasks, houses, trade and training
+      @onClick: modules.game_achievements.selectRoom(3)
 
   Panel
     id: bonuses

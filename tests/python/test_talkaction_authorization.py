@@ -29,6 +29,7 @@ EXPECTED_POLICIES = {
     
      
     "!online": ("access", None), 
+    "!commands": ("access", "gamemaster"),
     "/worldtime": ("access", None), 
      
      
@@ -50,9 +51,9 @@ class TalkActionAuthorizationTests(unittest.TestCase):
             actual[command] = (policy, minimum)
             script = action.get("script")
             self.assertTrue(script, f"missing script for {command}")
-            self.assertTrue((SCRIPT_ROOT / script).is_file(), f"missing script for {command}: {script}")
+            self.assertTrue((ROOT / script if script.startswith("data/") else SCRIPT_ROOT / script).is_file(), f"missing script for {command}: {script}")
 
-            source = (SCRIPT_ROOT / script).read_text(encoding="utf-8-sig")
+            source = (ROOT / script if script.startswith("data/") else SCRIPT_ROOT / script).read_text(encoding="utf-8-sig")
             if policy == "access":
                 self.assertIn("getGroup():getAccess()", source, f"retain script-side access check for {command}")
             elif policy == "account":

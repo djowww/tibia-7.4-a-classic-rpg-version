@@ -1,4 +1,4 @@
--- Tournament Camp (server: data/lib/custom/campTraining.lua, extended opcode 141).
+-- Tournament Camp (server: data/custom/camp/lib.lua, extended opcode 141).
 -- "W" opens the window of the straw mats, "R" is the report of an offline
 -- training shown at login and "D" is one hit on a training dummy.
 local OPCODE = 141

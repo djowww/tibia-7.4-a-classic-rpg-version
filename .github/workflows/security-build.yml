@@ -153,7 +153,7 @@ jobs:
           done < <(git ls-files -z -- '*.lua')
 
       - name: Lint Lua scripts for undefined names and leaked globals
-        run: python3 tools/check_lua_lint.py
+        run: python3 tools/lint/check_lua_lint.py
 
       - name: Run map tile teleport and quest flag tests
         run: luajit tests/lua/map-tiles-tests.lua

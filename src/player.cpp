@@ -492,12 +492,85 @@ void Player::deEquipItemRarity(slots_t slot, const Item* item)
 	refreshItemRarityBonuses();
 }
 
+// Caps of the rarity bonuses of a character, whatever it wears (09/12, ricardo:
+// small bonuses, no magic level, no high speed).
+static constexpr int32_t RARITY_MAX_STAT_PERCENT = 10;
+static constexpr int32_t RARITY_MAX_RESISTANCE_PERCENT = 10;
+static constexpr int32_t RARITY_MAX_SKILL = 3;
+static constexpr int32_t RARITY_MAX_SPEED = 10;
+
+// A rare item only gives bonuses in its own slot: weapons and shields in the
+// hands, the rest where it is worn (never held in a hand or in the arrow slot).
+static bool isRarityBonusSlot(slots_t slot, const Item* item)
+{
+	const ItemType& it = Item::items[item->getID()];
+	if (it.weaponType != WEAPON_NONE && it.weaponType != WEAPON_AMMO) {
+		return slot == CONST_SLOT_LEFT || slot == CONST_SLOT_RIGHT;
+	}
+	switch (slot) {
+		case CONST_SLOT_HEAD: return (it.slotPosition & SLOTP_HEAD) != 0;
+		case CONST_SLOT_NECKLACE: return (it.slotPosition & SLOTP_NECKLACE) != 0;
+		case CONST_SLOT_ARMOR: return (it.slotPosition & SLOTP_ARMOR) != 0;
+		case CONST_SLOT_LEGS: return (it.slotPosition & SLOTP_LEGS) != 0;
+		case CONST_SLOT_FEET: return (it.slotPosition & SLOTP_FEET) != 0;
+		case CONST_SLOT_RING: return (it.slotPosition & SLOTP_RING) != 0;
+		default: return false;
+	}
+}
+
+int32_t Player::getItemRarityResistance(CombatType_t combatType) const
+{
+	const size_t combatIndex = combatTypeToIndex(combatType);
+	int32_t percent = 0;
+	for (int32_t slot = CONST_SLOT_FIRST; slot <= CONST_SLOT_LAST; ++slot) {
+		const Item* item = itemRarityItems[slot];
+		if (!item || inventory[slot] != item || !isRarityBonusSlot(static_cast<slots_t>(slot), item)) continue;
+		const uint8_t tier = static_cast<uint8_t>(item->getRarityTier());
+		for (uint8_t index = 0; index < item->getRarityBonusCount(); ++index) {
+			ItemRarityBonus_t type;
+			uint8_t value, subtype;
+			if (item->getRarityBonus(index, type, value, subtype) && type == ITEM_RARITY_BONUS_RESISTANCE && subtype == combatIndex) {
+				percent += Item::getRarityAppliedValue(type, subtype, tier);
+			}
+		}
+	}
+	return std::min<int32_t>(RARITY_MAX_RESISTANCE_PERCENT, percent);
+}
+
 void Player::refreshItemRarityBonuses()
 {
 	int32_t stats[STAT_LAST + 1] = {};
 	int32_t skills[SKILL_LAST + 1] = {};
 	int32_t speed = 0;
-	// Strict audited rules retain rarity metadata, without numerical bonuses.
+	int32_t healthPercent = 0, manaPercent = 0;
+	for (int32_t slot = CONST_SLOT_FIRST; slot <= CONST_SLOT_LAST; ++slot) {
+		const Item* item = itemRarityItems[slot];
+		if (!item || !isRarityBonusSlot(static_cast<slots_t>(slot), item)) continue;
+		const uint8_t tier = static_cast<uint8_t>(item->getRarityTier());
+		for (uint8_t index = 0; index < item->getRarityBonusCount(); ++index) {
+			ItemRarityBonus_t type;
+			uint8_t value, subtype;
+			if (!item->getRarityBonus(index, type, value, subtype)) continue;
+			const int32_t applied = Item::getRarityAppliedValue(type, subtype, tier);
+			switch (type) {
+				case ITEM_RARITY_BONUS_MAX_HEALTH_PERCENT: healthPercent += applied; break;
+				case ITEM_RARITY_BONUS_MAX_MANA_PERCENT: manaPercent += applied; break;
+				case ITEM_RARITY_BONUS_SPEED_PERCENT: speed += applied; break;
+				case ITEM_RARITY_BONUS_SKILL:
+					if (subtype <= SKILL_LAST && subtype < SKILL_MAGLEVEL) skills[subtype] += applied;
+					break;
+				default: break; // attack/defense live on the item, resistance in blockHit
+			}
+		}
+	}
+	healthPercent = std::min<int32_t>(RARITY_MAX_STAT_PERCENT, healthPercent);
+	manaPercent = std::min<int32_t>(RARITY_MAX_STAT_PERCENT, manaPercent);
+	stats[STAT_MAXHITPOINTS] = healthMax * healthPercent / 100;
+	stats[STAT_MAXMANAPOINTS] = manaMax * manaPercent / 100;
+	speed = std::min<int32_t>(RARITY_MAX_SPEED, speed);
+	for (int32_t skill = SKILL_FIRST; skill <= SKILL_LAST; ++skill) {
+		skills[skill] = std::min<int32_t>(RARITY_MAX_SKILL, skills[skill]);
+	}
 
 	bool statsChanged = false;
 	for (int32_t stat = STAT_FIRST; stat <= STAT_LAST; ++stat) {
@@ -1537,6 +1610,7 @@ void Player::addExperience(Creature* source, uint64_t exp, bool sendText/* = fal
 	}
 
 	if (prevLevel != level) {
+		refreshItemRarityBonuses(); // percentages of the new maximum health and mana
 		updateBaseSpeed();
 		setBaseSpeed(getBaseSpeed());
 
@@ -1587,8 +1661,9 @@ void Player::removeExperience(uint64_t exp)
 	}
 
 	if (oldLevel != level) {
-		health = healthMax;
-		mana = manaMax;
+		refreshItemRarityBonuses();
+		health = getMaxHealth();
+		mana = getMaxMana();
 
 		updateBaseSpeed();
 		setBaseSpeed(getBaseSpeed());
@@ -1662,6 +1737,11 @@ BlockType_t Player::blockHit(Creature* attacker, CombatType_t combatType, int32_
 {
  const BlockType_t result = Creature::blockHit(attacker, combatType, damage, checkDefense, checkArmor, field);
  if (attacker) sendCreatureSquare(attacker, SQ_COLOR_BLACK);
+ // Rarity resistance of the worn items, at most 10% per element.
+ if (damage > 0) {
+  const int32_t resistance = getItemRarityResistance(combatType);
+  if (resistance > 0) damage -= damage * resistance / 100;
+ }
  return result;
 }
 

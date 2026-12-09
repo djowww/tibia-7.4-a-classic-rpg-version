@@ -65,8 +65,13 @@ bool BaseEvents::loadFromXml()
 
 		pugi::xml_attribute scriptAttribute = node.attribute("script");
 		if (scriptAttribute) {
-			std::string scriptFile = "scripts/" + std::string(scriptAttribute.as_string());
-			success = event->checkScript(basePath, scriptsName, scriptFile) && event->loadScript(basePath + scriptFile);
+			// "data/..." is a path from the server folder (the project's own systems in
+			// data/custom/<system>/); anything else is relative to <type>/scripts/.
+			std::string scriptFile = scriptAttribute.as_string();
+			if (scriptFile.compare(0, 5, "data/") != 0) {
+				scriptFile = basePath + "scripts/" + scriptFile;
+			}
+			success = event->checkScript(basePath, scriptsName, scriptFile) && event->loadScript(scriptFile);
 		} else {
 			success = event->loadFunction(node.attribute("function"));
 		}
@@ -104,7 +109,7 @@ bool Event::checkScript(const std::string& basePath, const std::string& scriptsN
 		return false;
 	}
 
-	if (testInterface->loadFile(basePath + scriptFile) == -1) {
+	if (testInterface->loadFile(scriptFile) == -1) {
 		std::cout << "[Warning - Event::checkScript] Can not load script: " << scriptFile << std::endl;
 		std::cout << testInterface->getLastLuaError() << std::endl;
 		return false;

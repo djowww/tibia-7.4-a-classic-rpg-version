@@ -735,7 +735,7 @@ void WeaponWand::configureWeapon(const ItemType& it)
 
 int32_t WeaponWand::getWeaponDamage(const Player*, const Creature*, const Item* item, bool maxDamage /*= false*/) const
 {
-	const int32_t rarityAttack = 0;
+	const int32_t rarityAttack = item ? item->getRarityAttackBonus(ITEM_RARITY_BONUS_ATTACK) : 0;
 	if (maxDamage) {
 		return -(maxChange + rarityAttack);
 	}

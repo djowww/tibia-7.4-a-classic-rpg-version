@@ -12,8 +12,11 @@ function onUse(player, item, fromPosition, target, toPosition)
 	
 	local playerCapacity = player:getFreeCapacity()
 
+	-- A few map chests (quests 292, 294, 295, 298, 319, 324, 328 and 331, and the
+	-- three of quest 2006 in Edron) held only items from later Tibia versions,
+	-- which this 7.4 server retired. They stay on the map as ordinary empty chests.
 	if item:getSize() <= 0 then
-		player:sendTextMessage(MESSAGE_INFO_DESCR, "The chest is empty. This is a bug, report it to a gamemaster.")
+		player:sendTextMessage(MESSAGE_INFO_DESCR, "The " .. item:getName() .. " is empty.")
 		return true
 	end
 	
@@ -61,6 +64,7 @@ function onUse(player, item, fromPosition, target, toPosition)
 	player:sendTextMessage(MESSAGE_INFO_DESCR, "You have found " .. rewardName .. ".")
 	if not getPlayerFlagValue(player, PlayerFlag_HasInfiniteCapacity) then
 		player:setStorageValue(chestQuestNumber, 1)
+		if AntigasDeeds then AntigasDeeds.checkQuests(player) end
 	end
 	return true
 end

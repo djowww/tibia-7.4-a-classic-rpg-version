@@ -17,7 +17,7 @@ Copie também `client.version` ao integrar o snapshot: o launcher consulta esse 
 O arquivo é gerado a partir do mapa do servidor e do `Tibia.dat` do cliente 7.72, com as mesmas cores, bloqueios e velocidades que o cliente gravaria ao explorar cada tile:
 
 ```sh
-python3 tools/generate-minimap.py --dat caminho/para/data/things/772/Tibia.dat --out client/data/minimap.otmm
+python3 tools/generate/generate-minimap.py --dat caminho/para/data/things/772/Tibia.dat --out client/data/minimap.otmm
 ```
 
 Gere de novo sempre que `data/world/map.otbm` mudar. O pacote local inclui o arquivo automaticamente; ao montar a distribuição de produção, copie-o para a pasta `data/` do cliente.
@@ -40,7 +40,7 @@ Gere de novo sempre que `data/world/map.otbm` mudar. O pacote local inclui o arq
 As posições saem dos dados do servidor (mapa, scripts de troca de andar, arquivos dos NPCs e `items.otb`/`items.xml`):
 
 ```sh
-python3 tools/generate-minimap-markers.py
+python3 tools/generate/generate-minimap-markers.py
 ```
 
 Gere de novo quando o mapa ou os NPCs mudarem. O cliente lê o arquivo em [uiminimap.lua](../client/modules/gamelib/ui/uiminimap.lua) e cria só as marcações próximas da câmera, no andar atual. As setas aparecem a partir do zoom normal; lojas, bancos, templos e quests continuam visíveis com o mapa mais afastado. Elas não são gravadas nas configurações do jogador, então as marcações criadas por ele continuam funcionando como antes, e o menu do botão direito no minimapa tem a opção de esconder ou mostrar as marcações prontas. Ao montar a distribuição de produção, copie o arquivo para a pasta `data/` do cliente junto com o `minimap.otmm`.

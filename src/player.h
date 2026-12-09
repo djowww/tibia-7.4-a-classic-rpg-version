@@ -442,6 +442,7 @@ class Player final : public Creature, public Cylinder
 		void equipItemRarity(slots_t slot, const Item* item);
 		void deEquipItemRarity(slots_t slot, const Item* item);
 		void refreshItemRarityBonuses();
+		int32_t getItemRarityResistance(CombatType_t combatType) const;
 
 		void setVarSkill(skills_t skill, int32_t modifier) {
 			varSkills[skill] += modifier;

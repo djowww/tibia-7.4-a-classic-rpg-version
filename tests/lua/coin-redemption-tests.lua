@@ -67,7 +67,7 @@ db = {
 }
 result = {getDataInt=function(id,field) assert(id==31 and field=='n'); return changed end,
     free=function(id) assert(id==31) end}
-dofile('data/lib/custom/economy.lua')
+dofile('data/custom/economy/lib.lua')
 dofile('data/actions/scripts/others/olderac.lua')
 
 local p = playerWithCoin(2)

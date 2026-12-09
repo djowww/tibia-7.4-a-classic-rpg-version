@@ -1,6 +1,6 @@
 # GIMUD - Graphical Interface Multi User Dungeon
 # cityguard.npc: guarda das cidades (Antigas 7.4). Ataca monstros que entram na cidade
-# (ver data/lib/custom/cityGuards.lua). Posicoes em data/world/spawns.xml.
+# (ver data/custom/cityguards/lib.lua). Posicoes em data/world/spawns.xml.
 
 Name = "City Guard"
 Outfit = (131,76-38-76-95)

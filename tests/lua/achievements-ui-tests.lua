@@ -127,13 +127,19 @@ for _, id in ipairs({'speed','attack','pvp','death'}) do
 end
 window.plaque.bigFrame=widget('bigFrame'); window.plaque.bigFrame.bigItem=widget('bigItem')
 for _, id in ipairs({'trackName','bar','reward'}) do window.plaque[id]=widget(id) end
+window.rooms = widget('rooms')
+for index = 1, 3 do
+	local button = widget('HallRoom')
+	function button:setOn(value) self.on = value end
+	window.rooms['room'..index] = button
+end
 window.tiers.tierRow = widget('tierRow')
 for tier=1,5 do
 	local box=widget('HallTier'); box.slot=widget('slot'); box.slot.item=widget('item'); box.caption=widget('caption')
 	window.tiers.tierRow['tier'..tier]=box
 end
 for _, id in ipairs({'hall','rankIcon','rankName','rankBar','message','bonuses','speed','attack','pvp','death','icon','value','claimButton','plaque','tiers','bigFrame','bigItem',
-	'trackName','bar','reward','tierRow','tier1','tier5','slot','item','caption'}) do
+	'trackName','bar','reward','tierRow','tier1','tier5','slot','item','caption','rooms','room1','room2','room3'}) do
 	assert(otui:find('id: '..id..'\n',1,true), 'the OTUI must declare '..id)
 end
 
@@ -290,11 +296,11 @@ assert(window.plaque.trackName.text=='Monsters defeated' and window.plaque.bar.t
 assert(window.plaque.reward.text=='' and window.plaque.bigFrame.tooltip=='', 'rank progress needs no reward text')
 spots()[1].onClick()
 assert(window.plaque.trackName.text=='Steps walked' and window.plaque.bar.text=='14,382 / 100,000' and window.plaque.reward.text=='+4 speed'
-	and window.plaque.bigFrame.tooltip=='Steel boots')
+	and window.plaque.bigFrame.tooltip=='Trophy: Steel boots')
 local row=window.tiers.tierRow
 assert(row.tier1.caption.text=='100' and row.tier4.caption.text=='100k' and row.tier5.caption.text=='1M')
 assert(row.tier3.caption.color=='#8fbf7a' and row.tier4.caption.color=='#DDD8C6' and row.tier5.caption.color=='#8f8e84')
-assert(row.tier4.tooltip=='Walk 100,000 steps\nBoots of haste\n+4 speed\n85,618 to go' and row.tier5.tooltip:find('Locked',1,true))
+assert(row.tier4.tooltip=='Walk 100,000 steps\nTrophy: Boots of haste\nReward: +4 speed\n85,618 to go' and row.tier5.tooltip:find('Locked',1,true))
 assert(row.tier3.slot.item.clip.x==64 and row.tier4.slot.item.clip.x==256, 'earned tiers are lit, the others are silhouettes')
 local frames={}
 for _,child in ipairs(window.hall.children) do if child.class=='HallFrame' then frames[#frames+1]=child end end
@@ -325,7 +331,7 @@ assert(sent[#sent].action=='markSeen' and unread==0)
 receiveAll(today)
 assert(window.rankName.text=='Veteran', 'obsolete and completed duplicate snapshots are ignored')
 spots()[9].onClick()
-assert(window.plaque.bar.text:find(' / 100',1,true) and window.plaque.bigFrame.tooltip=='Two handed sword')
+assert(window.plaque.bar.text:find(' / 100',1,true) and window.plaque.bigFrame.tooltip=='Trophy: Two handed sword')
 
 -- Timeouts keep the last complete hall.
 advance(10000)
@@ -349,7 +355,7 @@ receiveAll(catalog(15,{1e6,200,1e6,1e4,1e4,120,120,120,120,120,120,120},{unread=
 assert(window.rankName.text=='Legend' and window.rankBar.text=='60 / 60' and window.rankBar.percent==100)
 local glows=hallWidgets('/images/achievements/hall_glow')
 assert(#glows==12 and glows[1].visible and glows[12].visible and window.plaque.bar.text=='120')
-assert(window.plaque.bar.percent==100 and window.plaque.bigFrame.tooltip=='Magic sword')
+assert(window.plaque.bar.percent==100 and window.plaque.bigFrame.tooltip=='Trophy: Magic sword')
 assert(hallWidgets('/images/achievements/hall_ranks')[6].clip.y==0 and hallWidgets('/images/achievements/hall_statue')[1].clip.x==800)
 
 -- Hidden updates highlight the menu button; pending item rewards can be claimed.
@@ -382,6 +388,42 @@ assert(window.rankBar.text=='4 / 6', 'ready must be a boolean when provided')
 callbacks[126](nil,126,json.encode({action='seen'}))
 assert(unread==0)
 
+-- Rooms II and III: shown once the server sends its deeds (variable tiers).
+assert(not window.rooms.visible, 'a server without deeds keeps the single room')
+assert(sent[#sent].deeds==true, 'the client tells the server it can show the deeds')
+local function withDeeds(id)
+	local pages=catalog(id,{0,20,0,0,0,0,10,10,10,10,10,10},{unread=0})
+	local extra={
+		{id='deed_wayfarer_1',title='Wayfarer',category='Wayfarer',reward='+0.1% XP, whole account',progress=10,target=10,completed=true},
+		{id='deed_oldSalt_1',title='Old Salt',category='Old Salt',reward='Trophy',progress=3,target=8,completed=false},
+		{id='deed_treasure_1',title='Treasure Seeker',category='Treasure Seeker',reward='+0.1% XP, whole account',progress=1,target=1,completed=true},
+		{id='deed_treasure_2',title='Treasure Seeker',category='Treasure Seeker',reward='+0.1% XP, whole account',progress=4,target=5,completed=false},
+		{id='deed_treasure_3',title='Treasure Seeker',category='Treasure Seeker',reward='+0.1% XP, whole account',progress=4,target=10,completed=false},
+		{id='deed_angler_1',title='Patient Angler',category='Patient Angler',reward='water cask kit',progress=12,target=1000,completed=false},
+	}
+	for _,page in ipairs(pages) do page.pages=6 end
+	pages[6]={action='progress',snapshotId=id,page=6,pages=6,entries=extra,unread=0,bonuses=pages[1].bonuses}
+	return pages
+end
+receiveAll(withDeeds(30))
+assert(window.rooms.visible and window.rooms.room1.on and not window.rooms.room2.on)
+assert(window.rankBar.text:find('/',1,true))
+selectRoom(2)
+assert(window.rooms.room2.on and not window.rooms.room1.on)
+local items2=hallWidgets('/images/achievements/hall_items')
+assert(items2[1].clip.y==12*32 and items2[1].clip.x==0, 'pedestal 1 of room II shows the first deed, lit')
+assert(items2[4].clip.y==15*32 and items2[4].clip.x==0, 'treasure seeker: first tier lit')
+selectPedestal(4)
+assert(window.plaque.trackName.text=='Treasure Seeker' and window.plaque.bar.text=='4 / 5')
+assert(window.tiers.tierRow.tier3.visible and not window.tiers.tierRow.tier4.visible, 'three tiers: boxes 4 and 5 hidden')
+selectPedestal(1)
+assert(window.plaque.bar.text=='10' and window.plaque.bar.percent==100, 'a one-tier deed done shows its target')
+selectRoom(3)
+assert(window.rooms.room3.on and hallWidgets('/images/achievements/hall_items')[12].clip.y==35*32)
+assert(window.rooms.marginTop==(window.hall.width==1200 and 8 or 294), 'the room buttons never cover the bonuses')
+receiveAll(catalog(31,{}))
+assert(not window.rooms.visible and window.rooms.room1.on, 'a server that stops sending deeds brings back room I')
+
 online=false; gameEvents.onGameEnd()
 assert(not window.visible and unread==0 and next(events)==nil and not window.claimButton.enabled
 	and window.rankBar.text=='' and not window.bonuses.visible
@@ -397,4 +439,4 @@ assert(window.destroyed and callbacks[126]==nil and next(events)==nil and next(g
 advance(20000)
 assert(#sent==beforeStartup+1, 'terminated timers cannot send subsequent requests')
 
-print('PASS Achievements UI: trophy hall with 12 pedestals, tiers, light, rank trophies, plaque selection, both zooms, pending claim/cooldown/timeouts, stable pagination, real OTUI anchors, old-server compatibility and timer cleanup')
+print('PASS Achievements UI: rooms II and III of the deeds, trophy hall with 12 pedestals, tiers, light, rank trophies, plaque selection, both zooms, pending claim/cooldown/timeouts, stable pagination, real OTUI anchors, old-server compatibility and timer cleanup')

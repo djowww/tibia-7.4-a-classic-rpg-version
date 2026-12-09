@@ -25,7 +25,7 @@ local SLOT_SIZE = 34
 -- bottom notches (one per tier) already painted, so the sprite stays on top.
 local AURA_IMAGE = '/images/ui/rarity_aura'
 local AURA_FRAMES = {1, 1, 1, 16, 32}
--- rarity_glint.png (tools/generate-rarity-glint.py): one row per tier, 32x32
+-- rarity_glint.png (tools/generate/generate-rarity-glint.py): one row per tier, 32x32
 -- columns. Column 0 is empty; then six spots, four 150 ms star steps each.
 local GLINT_IMAGE = '/images/ui/rarity_glint'
 local GLINT_SIZE, GLINT_SPOTS, GLINT_STEPS, GLINT_STEP_MS = 32, 6, 4, 150

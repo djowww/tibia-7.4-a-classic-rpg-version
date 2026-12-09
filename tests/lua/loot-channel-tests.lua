@@ -5,7 +5,7 @@ local player = {
     denied = denied + 1
   end
 }
-dofile('data/chatchannels/scripts/custom/loot.lua')
+dofile('data/custom/loot/chatchannel.lua')
 for speakType = 1, 32 do
   assert(onSpeak(player, speakType, 'synthetic private test') == false)
 end
@@ -13,7 +13,7 @@ assert(denied == 32)
 local file = assert(io.open('data/chatchannels/chatchannels.xml', 'rb'))
 local channels = file:read('*a')
 file:close()
-assert(channels:find('<channel id="10" name="Loot" script="custom/loot.lua" />', 1, true))
+assert(channels:find('<channel id="10" name="Loot" script="data/custom/loot/chatchannel.lua" />', 1, true))
 file = assert(io.open('data/creaturescripts/scripts/login.lua', 'rb'))
 local login = file:read('*a')
 file:close()

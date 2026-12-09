@@ -145,7 +145,7 @@ bool IOMapSerialize::saveHouseItems()
 	return success;
 }
 
-// Furniture built from a furniture kit (data/lib/custom/furniture.lua) is not part of the
+// Furniture built from a furniture kit (data/custom/furniture/lib.lua) is not part of the
 // map: it has to be stored and created again even when it cannot be moved.
 static bool isKitFurniture(const Item* item)
 {

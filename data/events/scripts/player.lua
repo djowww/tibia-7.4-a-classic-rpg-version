@@ -100,6 +100,7 @@ function Player:onMoveItem(item, count, fromPosition, toPosition, fromCylinder, 
 			table.insert(dropAnalyzer, count)
 				table.insert(dropAnalyzer, item:getId())
 			self:addAnalyzerDrop(dropAnalyzer)
+			if AntigasDeeds then AntigasDeeds.onLoot(self, item) end
 		end
 	end
 	
@@ -193,12 +194,14 @@ function Player:onGainExperience(source, exp, rawExp)
   soulCondition:setParameter(CONDITION_PARAM_SOULTICKS, vocation:getSoulGainTicks() * 1000)
   self:addCondition(soulCondition)
  end
- -- Online bonus and completed bestiaries add their percentage to monster kills.
+ -- Online bonus, completed bestiaries and account achievements add their percentage to monster kills.
  if source and not source:isPlayer() then
   exp = self:applyHuntRules(exp, source)
   exp = exp + self:applyOnlineStayBonus(exp, ONLINE_STAY_BONUS_XP_REMAINDER_STORAGE) + self:applyBestiaryExperienceBonus(exp)
+   + (AntigasAchievements and AntigasAchievements.applyExperienceBonus(self, exp) or 0)
    + (GlobalBoost and GlobalBoost.extra("exp", exp) or 0)
   if DailyRewards then DailyRewards.onGainExperience(self, exp) end
+  if AntigasAchievements and exp > 0 then AntigasAchievements.onHuntExperience(self) end
  end
  self:addAnalyzerExp(exp, math.max(0, getExpForLevel(self:getLevel() + 1) - self:getExperience() - exp))
  return exp

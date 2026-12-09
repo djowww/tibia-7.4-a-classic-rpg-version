@@ -96,7 +96,7 @@ local containerModule = clientSandbox('client/modules/game_containers/containers
 globals.UIItem = {}
 globals.g_mouse = {popCursor = function() end}
 clientSandbox('client/modules/gamelib/ui/uiitem.lua')
-local server = loadSandbox('data/creaturescripts/scripts/custom/rarity.lua', {CONST_SLOT_HEAD = 1, CONST_SLOT_AMMO = 10})
+local server = loadSandbox('data/custom/rarity/creature.lua', {CONST_SLOT_HEAD = 1, CONST_SLOT_AMMO = 10})
 local player = {
   getSlotItem = function(_, slot) return equipment[slot] end,
   getContainerById = function(_, id) return serverContainers[id] end,
@@ -147,7 +147,7 @@ roundtrip()
 for tier = 1, 5 do
   local w = invWidgets['slot' .. tier]
   check(w.borderColor == colors[tier] and w.borderWidth == 1, 'Inventory rarity color ' .. tier)
-  check(w.tooltip:find('+' .. tier .. ' attack', 1, true), 'Tooltip value ' .. tier)
+  check(w.tooltip:find('+' .. math.ceil(tier / 2) .. ' attack', 1, true), 'Tooltip shows the attack really applied ' .. tier)
 end
 
 local mythicExtras = 1 + 2 * 32 + 3 * 1024 + 6 * 32768
@@ -155,7 +155,7 @@ equipment[1] = item(5, 6, 5, 0)
 inventory.onInventoryChange(nil, 1, equipment[1])
 callback(protocol, 127, 'P|I|1|3004,1,0,5,6,5,0,' .. mythicExtras)
 check(invWidgets.slot1.tooltip:find('+5% maximum health', 1, true), 'Same-packet inventory push includes extra status tooltip')
-check(invWidgets.slot1.tooltip:find('+10% speed', 1, true), 'Packed speed status scales with tier')
+check(invWidgets.slot1.tooltip:find('+5 speed', 1, true) and not invWidgets.slot1.tooltip:find('% speed', 1, true), 'Packed speed status is a flat +tier')
 check(globals.CONST_SLOT_HEAD == nil and globals.CONST_SLOT_AMMO == nil,
   'Client rarity pushes use native inventory bounds without server-only constants')
 local validPushTooltip = invWidgets.slot1.tooltip
@@ -245,7 +245,7 @@ check(not replacement.widgets.item0.rarityTier, 'Reused container ID rejects old
 roundtrip()
 local lockedWidget = replacement.widgets.item0
 check(lockedWidget.borderColor == '#ff0000' and lockedWidget.rarityTier == 4, 'Locked container retains lock border and rarity metadata')
-check(lockedWidget.tooltip:find('+4 magic level', 1, true), 'Skill tooltip decoded')
+check(not lockedWidget.tooltip:find('magic level', 1, true), 'Magic level from rarity never applies and is not shown')
 globals.UIItem.onDragLeave(lockedWidget)
 check(lockedWidget.borderWidth == 1 and lockedWidget.borderColor == '#ff0000', 'Global UIItem resolves sandbox API on drag end')
 replacement.locked = false

@@ -12,7 +12,7 @@ local ranks = {
 }
 local rankTrophies = {'Deer trophy', 'Wolf trophy', 'Orc trophy', 'Cyclops trophy', 'Dragon lord trophy', 'Demon trophy'}
 
--- The trophy hall. Every number here mirrors tools/generate-achievement-hall.py,
+-- The trophy hall. Every number here mirrors tools/generate/generate-achievement-hall.py,
 -- which draws the pictures: tile (0, 0) of the room sits at pixel (40, 48) of
 -- the 600 x 320 picture and the pedestals stand on the columns and rows below.
 local HALL_WIDTH, HALL_HEIGHT, ORIGIN_X, ORIGIN_Y = 600, 320, 40, 48
@@ -66,8 +66,50 @@ local tracks = {
     items={'Wooden shield', 'Steel shield', 'Dragon shield', 'Demon shield', 'Mastermind shield'}}
 }
 
+-- Rooms II and III: the deeds of the server (data/custom/achievements/deeds.lua),
+-- one pedestal each, with one to three tiers. Same order as the rows of
+-- hall_items.png after the twelve tracks above.
+local function deed(key, name, title, items)
+  return {prefix='deed_' .. key .. '_', name=name, short=name, title=title, items=items}
+end
+local function count(text) return function(target) return string.format(text, commas(target)) end end
+local deeds = {
+  deed('wayfarer', 'Wayfarer', count('Visit the temple of %s towns'), {'Ankh'}),
+  deed('oldSalt', 'Old Salt', count('Arrive by boat or carpet at %s ports'), {'Bottle'}),
+  deed('rookie', 'Rookie No More', function() return 'Leave Rookgaard at level 8' end, {'Club'}),
+  deed('treasure', 'Treasure Seeker', count('Find the treasure of %s regions'), {'White pearl', 'Chest', 'Treasure chest'}),
+  deed('bookworm', 'Bookworm', count('Read %s different books'), {'Book', 'Purple tome'}),
+  deed('questor', 'Questor', count('Complete %s quests'), {'Letter', 'Scroll', 'Map'}),
+  deed('naturalist', 'Naturalist', count('Complete %s Bestiary journals'), {'Sling herb', 'Small ruby', 'Small diamond'}),
+  deed('demonbane', 'Demonbane', function() return 'Complete the Bestiary journal of the Demon' end, {'Demon armor'}),
+  deed('nightHunter', 'Night Hunter', count('Defeat %s monsters at night'), {'Lit torch'}),
+  deed('raidBreaker', 'Raid Breaker', count('Defeat raiders of %s different raids'), {'Dark armor', 'Golden armor'}),
+  deed('luckyFind', 'Lucky Find', function(target) return 'Loot ' .. ({'a rare', 'an epic', 'a legendary'})[target] .. ' item' end,
+    {'Blue gem', 'Violet gem', 'Phoenix egg'}),
+  deed('closeCall', 'Close Call', function() return 'Survive a monster with less than 5% health' end, {'Life ring'}),
+  deed('contractor', 'Contractor', count('Complete %s tasks of the Task Board'), {'Trap', 'Shovel', 'Rope'}),
+  deed('headhunter', 'Headhunter', count('Collect %s bounties'), {'Skull', 'Skull staff'}),
+  deed('faithful', 'Faithful', count('Open %s weekly reward chests'), {'Watch', 'Piggy bank', 'Lyre'}),
+  deed('annihilator', 'Annihilator', function() return 'Complete the Annihilator' end, {'Stonecutter axe'}),
+  deed('legend', 'Legend of 7.4', function() return 'Annihilator, Demon Helmet and Paradox Tower' end, {'Magic plate armor'}),
+  deed('homeowner', 'Homeowner', count('Keep a house for %s days'), {'Golden key'}),
+  deed('designer', 'Interior Designer', count('Build %s different furniture in your house'), {'Throne'}),
+  deed('trader', 'Trader', count('Sell %s times in the Market to other players'), {'Parcel'}),
+  deed('disciplined', 'Disciplined', count('Train %s times for an hour in the Tournament Camp'), {'Wooden shield', 'Steel shield'}),
+  deed('ironWill', 'Iron Will', count('Train %s hours offline'), {'Elven amulet'}),
+  deed('sharedSpoils', 'Shared Spoils', count('Defeat %s monsters in a party of the four vocations'), {'Present'}),
+  deed('angler', 'Patient Angler', count('Catch %s fish'), {'Fishing rod'}),
+}
+for _, track in ipairs(deeds) do tracks[#tracks + 1] = track end
+local ROOMS, PEDESTALS = {'I', 'II', 'III'}, 12
+local MAX_ENTRIES = 160
+local room = 1
+
 local hall = {scale=0, lights={}, glows={}, items={}, frames={}, dots={}, spots={}, trophies={}}
 local selected, userSelected = nil, false
+
+-- Track shown on pedestal `index` (1-12) of the current room.
+local function trackAt(index) return (room - 1) * PEDESTALS + index end
 
 local function cancel(event) if event then removeEvent(event) end end
 
@@ -82,7 +124,8 @@ local function send(action)
   if not g_game.isOnline() or not g_game.getFeature(GameExtendedOpcode) then return false end
   local protocol = g_game.getProtocolGame()
   if not protocol then return false end
-  protocol:sendExtendedOpcode(OPCODE, json.encode({action = action}))
+  -- deeds: this client shows rooms II and III, so the server may send them.
+  protocol:sendExtendedOpcode(OPCODE, json.encode({action = action, deeds = true}))
   return true
 end
 
@@ -119,8 +162,15 @@ local function itemClip(track, tier, lit)
 end
 
 function selectPedestal(index)
-  if not tracks[index] then return end
-  selected, userSelected = index, true
+  local track = trackAt(index)
+  if not tracks[track] then return end
+  selected, userSelected = track, true
+  render()
+end
+
+function selectRoom(index)
+  if not ROOMS[index] or index == room then return end
+  room, selected, userSelected = index, nil, false
   render()
 end
 
@@ -168,6 +218,9 @@ local function buildHall(scale)
   frame:setSize({width=big and 68 or 34, height=big and 68 or 34})
   frame.bigItem:setSize({width=big and 64 or 32, height=big and 64 or 32})
   for tier = 1, 5 do window.tiers.tierRow['tier' .. tier]:setWidth(big and 83 or 50) end
+  -- The room buttons sit at the top of the big room; in the small one the
+  -- bonuses take that space, so they go on the lower wall, over the doorway.
+  window.rooms:setMarginTop(big and 8 or HALL_HEIGHT - 26)
   for column, id in ipairs({'speed', 'attack', 'pvp', 'death'}) do
     window.bonuses[id].icon:setImageClip({x=(column - 1) * 32, y=0, width=32, height=32})
   end
@@ -179,15 +232,17 @@ local function trackStates()
   local byId, states = {}, {}
   for _, entry in ipairs(current and current.entries or {}) do byId[entry.id] = entry end
   for index, track in ipairs(tracks) do
-    local state = {track=track, tiers={}, done=0, known=true}
+    local state = {track=track, tiers={}, done=0, count=0}
     for tier = 1, 5 do
       local entry = byId[track.prefix .. tier]
-      if not entry then state.known = false; break end
-      state.tiers[tier] = entry
+      if not entry then break end
+      state.tiers[tier], state.count = entry, tier
       -- Tiers are earned in order, so the first open one is the next goal.
       if entry.completed and state.done == tier - 1 then state.done = tier end
     end
-    if not state.known then state.tiers, state.done = {}, 0 end
+    -- The tracks of room I always have five tiers; deeds have one to three.
+    state.known = state.count > 0 and (index > PEDESTALS or state.count == 5)
+    if not state.known then state.tiers, state.done, state.count = {}, 0, 0 end
     state.next = state.tiers[state.done + 1]
     state.ratio = state.next and state.next.progress / state.next.target or (state.known and 1 or 0)
     states[index] = state
@@ -237,7 +292,8 @@ local function renderPlaque(index, state)
   local track, plaque, tiers = state.track, window.plaque, window.tiers
   local shown = math.max(1, state.done)
   plaque.bigFrame.bigItem:setImageClip(itemClip(index, shown, state.done > 0))
-  plaque.bigFrame:setTooltip(state.done > 0 and track.items[state.done] or '')
+  -- The pictures are trophies of the hall, never items the player receives.
+  plaque.bigFrame:setTooltip(state.done > 0 and ('Trophy: ' .. track.items[math.min(state.done, #track.items)]) or '')
   plaque.trackName:setText(track.name)
   local goal = state.next
   if not state.known then
@@ -249,18 +305,21 @@ local function renderPlaque(index, state)
     plaque.reward:setText(reward ~= 'Rank progress' and reward or '')
     plaque.bar:setPercent(math.min(100, 100 * goal.progress / goal.target))
   else
-    plaque.bar:setText(commas(state.tiers[5].target)); plaque.reward:setText(''); plaque.bar:setPercent(100)
+    plaque.bar:setText(commas(state.tiers[state.count].target)); plaque.reward:setText(''); plaque.bar:setPercent(100)
   end
   plaque.bar:setBackgroundColor(state.known and not goal and '#c9a45c' or '#8E805E')
+  local shownTiers = state.known and state.count or (index <= PEDESTALS and 5 or #track.items)
   for tier = 1, 5 do
     local box, entry = tiers.tierRow['tier' .. tier], state.tiers[tier]
+    box:setVisible(tier <= shownTiers)
     local status = tier <= state.done and 'Completed' or 'Locked'
     box.slot.item:setImageClip(itemClip(index, tier, tier <= state.done))
     box.caption:setText(entry and short(entry.target) or '-')
     box.caption:setColor(tier <= state.done and '#8fbf7a' or (tier == state.done + 1 and '#DDD8C6' or '#8f8e84'))
     if entry and tier == state.done + 1 then status = commas(entry.target - entry.progress) .. ' to go' end
-    box:setTooltip(entry and string.format('%s\n%s\n%s\n%s', track.title(entry.target), track.items[tier], rewardText(entry), status)
-      or track.items[tier])
+    local trophy = track.items[math.min(tier, #track.items)]
+    box:setTooltip(entry and string.format('%s\nTrophy: %s\nReward: %s\n%s', track.title(entry.target), trophy, rewardText(entry), status)
+      or ('Trophy: ' .. trophy))
   end
 end
 
@@ -273,24 +332,37 @@ function render()
     if entry.completed then completed = completed + 1
     elseif entry.ready then readyCount = readyCount + 1 end
   end
-  -- Until the player picks a pedestal, the plaque follows the closest goal.
+  local hasDeeds = states[PEDESTALS + 1].known
+  if not hasDeeds and room > 1 then room, selected, userSelected = 1, nil, false end
+  window.rooms:setVisible(hasDeeds)
+  for index in ipairs(ROOMS) do window.rooms['room' .. index]:setOn(index == room) end
+  -- Until the player picks a pedestal, the plaque follows the closest goal of the room.
   if not userSelected or not selected then
-    selected = 1
+    selected = trackAt(1)
     local best = -1
-    for index, state in ipairs(states) do
-      if state.next and state.ratio > best then selected, best = index, state.ratio end
+    for index = 1, PEDESTALS do
+      local state = states[trackAt(index)]
+      if state and state.next and state.ratio > best then selected, best = trackAt(index), state.ratio end
     end
   end
   updateRank(completed, total)
-  for index, state in ipairs(states) do
+  for index = 1, PEDESTALS do
+    local track = trackAt(index)
+    local state = states[track]
     local done = state.done
     if hall.items[index] then
       hall.lights[index]:setVisible(done > 0)
-      if done > 0 then hall.lights[index]:setImageClip({x=(done - 1) * 128, y=(index - 1) * 128, width=128, height=128}) end
-      hall.glows[index]:setVisible(done == 5)
-      hall.items[index]:setImageClip(itemClip(index, math.max(1, done), done > 0))
-      hall.frames[index]:setVisible(index == selected)
-      for tier = 1, 5 do hall.dots[index][tier]:setBackgroundColor(tier <= done and '#e6b84a' or '#0c0c0c') end
+      -- The light grows with the share of tiers done (a deed of one tier shines fully).
+      local glow = state.count > 0 and math.max(1, math.floor(done * 5 / state.count + 0.5)) or done
+      if done > 0 then hall.lights[index]:setImageClip({x=(glow - 1) * 128, y=(index - 1) * 128, width=128, height=128}) end
+      hall.glows[index]:setVisible(done > 0 and done == state.count)
+      hall.items[index]:setImageClip(itemClip(track, math.max(1, done), done > 0))
+      hall.frames[index]:setVisible(track == selected)
+      local dots = state.known and state.count or (track <= PEDESTALS and 5 or #state.track.items)
+      for tier = 1, 5 do
+        hall.dots[index][tier]:setVisible(tier <= dots)
+        hall.dots[index][tier]:setBackgroundColor(tier <= done and '#e6b84a' or '#0c0c0c')
+      end
       hall.spots[index]:setTooltip(state.next and string.format('%s\n%s / %s', state.track.name,
         commas(state.next.progress), commas(state.next.target)) or state.track.name)
     end
@@ -299,6 +371,8 @@ function render()
   local b = current and current.bonuses
   if b then
     window.bonuses.speed.value:setText('+' .. (tonumber(b.speed) or 0))
+    -- Steps no longer give speed (only rank progress): the icon only shows on old servers.
+    window.bonuses.speed:setVisible((tonumber(b.speed) or 0) > 0)
     window.bonuses.attack.value:setText('+' .. (tonumber(b.attack) or 0) .. '%')
     window.bonuses.pvp.value:setText('+' .. (tonumber(b.pvp) or 0) .. '%')
     window.bonuses.death.value:setText('-' .. (tonumber(b.deathReduction) or 0) .. '%')
@@ -322,7 +396,7 @@ local function validEntry(entry)
 end
 
 local function acceptProgress(payload)
-  if type(payload.entries) ~= 'table' or #payload.entries > 60 then return end
+  if type(payload.entries) ~= 'table' or #payload.entries > MAX_ENTRIES then return end
   for _, entry in ipairs(payload.entries) do if not validEntry(entry) then return end end
   local id, page, pages = payload.snapshotId, payload.page, payload.pages
   if type(id) ~= 'number' or id < 1 or id > 2147483647 or id ~= math.floor(id)
@@ -342,7 +416,7 @@ local function acceptProgress(payload)
   local entries, ids = {}, {}
   for index = 1, pages do
     for _, entry in ipairs(incoming.parts[index]) do
-      if ids[entry.id] or #entries >= 60 then incoming=nil; return end
+      if ids[entry.id] or #entries >= MAX_ENTRIES then incoming=nil; return end
       ids[entry.id] = true
       entries[#entries + 1] = entry
     end

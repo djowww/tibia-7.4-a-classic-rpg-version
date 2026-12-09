@@ -59,7 +59,7 @@ Game = {
 	end,
 }
 
-dofile('data/lib/custom/cityLights.lua')
+dofile('data/custom/citylights/lib.lua')
 
 local player = {getGroup = function() return {getAccess = function() return false end} end}
 local gm = {getGroup = function() return {getAccess = function() return true end} end}

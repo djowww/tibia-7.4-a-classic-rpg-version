@@ -30,7 +30,7 @@ class House;
 class BedItem;
 class Player;
 
-// Furniture built from a furniture kit (data/lib/custom/furniture.lua): the main piece
+// Furniture built from a furniture kit (data/custom/furniture/lib.lua): the main piece
 // carries FURNITURE_ACTIONID_BASE + kit id, the other pieces FURNITURE_PIECE_ACTIONID.
 static constexpr int32_t FURNITURE_ACTIONID_BASE = 40000;
 static constexpr int32_t FURNITURE_PIECE_ACTIONID = 39999;

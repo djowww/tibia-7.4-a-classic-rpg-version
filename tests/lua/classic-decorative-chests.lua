@@ -9,6 +9,7 @@ assert(onUse(player,item)==false,'unbound chest must decline the quest handler')
 assert(storageCalls==0,'decoration must not read or create quest storage0')
 item.getAttribute=function() return 110 end
 item.getSize=function() return 0 end
+item.getName=function() return 'chest' end
 assert(onUse(player,item)==true,'registered quest chest must retain the quest handler')
 assert(storageCalls==1,'registered quest chest must still consult its quest storage')
 print('PASS: decoration declines quest rewards and active quests retain their handler')

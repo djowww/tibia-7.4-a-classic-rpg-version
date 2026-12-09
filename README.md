@@ -102,12 +102,13 @@ See the [local environment guide](local/README.md) for requirements, persistence
 | Path | Contents |
 | --- | --- |
 | `src/` | C++ core: world, combat, network, persistence and Lua APIs. |
-| `data/` | Lua scripts, NPCs, monsters, items, XML definitions and map. The project's own scripts live in the `custom/` subfolder of each type (for example `data/creaturescripts/scripts/custom/` and `data/lib/custom/`). |
+| `data/` | Base 7.4 Lua scripts, NPCs, monsters, items, XML definitions and map. |
+| `data/custom/` | The project's own systems, one folder each (`market/`, `taskboard/`, `achievements/`...) with its `lib.lua` and the scripts the XML files register. |
 | `data/sql/` | Market schema and migrations. |
 | `client/` | Modules, layouts, images and styles of the project's client, and the borderless window helper (`client/window`). Not a full OTClient distribution. |
 | `local/` and `compose.yaml` | Localhost environment: empty database, test accounts and client starter. |
 | `tests/` | Tests by language (`cpp/`, `lua/`, `python/`). |
-| `tools/` | Generators (Game Wiki, minimap, quest catalog, client sprites and pictures), and lint. |
+| `tools/` | `generate/`: Game Wiki, minimap, quest catalog, client sprites and pictures. `lint/`: Lua and script lint. |
 | `docs/` | Build, systems and component guides, and the screenshots of this page. |
 | `config.example.lua` | Configuration template for your own installation. |
 

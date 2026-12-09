@@ -20,8 +20,9 @@ Use uma instalação isolada para alterações que dependam do mundo, do banco o
 
 ## Onde colocar cada coisa
 
-- Scripts próprios do projeto ficam nas subpastas `custom/` de cada tipo em `data/` (por exemplo `data/talkactions/scripts/custom/` e `data/lib/custom/`), separados dos scripts herdados da base.
-- Novos arquivos Lua em `data/lib/custom/` usam camelCase sem prefixo (`explorationChests.lua`, `botDetector.lua`). Os arquivos antigos com prefixo `antigas` mantêm o nome.
+- Sistemas próprios do projeto ficam em `data/custom/<sistema>/`, uma pasta por sistema, separados dos scripts da base 7.4 (que ficam em `data/actions`, `data/creaturescripts` etc.). A pasta junta tudo do sistema: `lib.lua` (carregada por `data/custom/init.lua`) e os scripts que os XMLs registram, com o nome do tipo: `creature.lua`, `action.lua`, `globalevent.lua`, `talkaction.lua`.
+- Nos XMLs, um script de sistema próprio é registrado com o caminho a partir de `data/`, por exemplo `script="data/custom/market/creature.lua"`. Caminho sem `data/` continua relativo a `<tipo>/scripts/`.
+- Sistema novo: crie a pasta em `data/custom/`, adicione o `dofile` do `lib.lua` em `data/custom/init.lua` e registre os eventos no XML do tipo.
 - Testes vão na pasta da linguagem em [`tests/`](tests/README.md): `cpp/`, `lua/` ou `python/`.
 - Módulos do cliente ficam em `client/modules/`. O site e o launcher de produção não fazem parte deste repositório.
 - Registre mudanças visíveis para jogadores no [CHANGELOG](CHANGELOG.md).

@@ -1,9 +1,9 @@
 -- Run from the server root with LuaJIT or Lua 5.2. No server is needed.
--- Covers data/movements/lib/custom/map_tiles.lua and its movements.xml registrations.
+-- Covers data/custom/maptiles/lib.lua and its movements.xml registrations.
 local relocations, effects = {}, {}
 doRelocate = function(from, to) relocations[#relocations + 1] = {from = from, to = to} end
 Game = {sendMagicEffect = function(pos, effect) effects[#effects + 1] = {pos = pos, effect = effect} end}
-dofile('data/movements/lib/custom/map_tiles.lua')
+dofile('data/custom/maptiles/lib.lua')
 
 local function check(name, fn)
 	local ok, err = pcall(fn)
@@ -31,12 +31,13 @@ check('movements.xml registers every rule and only existing scripts', function()
 	file:close()
 	local registered = {teleport = {}, storage_flag = {}}
 	for attributes in xml:gmatch('<movevent ([^>]-)/>') do
-		local folder, script = attributes:match('script="(%a+)/([%w_]+)%.lua"')
-		if folder == 'main' or folder == 'custom' then
+		local path = attributes:match('script="([^"]+)"')
+		if path then
+			path = path:sub(1, 5) == 'data/' and path or ('data/movements/scripts/' .. path)
+			local script = path:match('([%w_]+)%.lua$')
 			local id = tonumber(attributes:match('movementid="(%d+)"'))
 			local event = attributes:match('event="(%a+)"')
-			local handle = assert(io.open('data/movements/scripts/' .. folder .. '/' .. script .. '.lua', 'rb'),
-				'missing script ' .. folder .. '/' .. script .. '.lua')
+			local handle = assert(io.open(path, 'rb'), 'missing script ' .. path)
 			handle:close()
 			if registered[script] then
 				registered[script][id] = registered[script][id] or {}

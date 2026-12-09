@@ -9,7 +9,7 @@ local clock = 1000000
 local realTime = os.time
 os.time = function() return clock end
 
-dofile("data/lib/custom/campTraining.lua")
+dofile("data/custom/camp/lib.lua")
 local C = CampTraining
 local S = C.STORAGE
 

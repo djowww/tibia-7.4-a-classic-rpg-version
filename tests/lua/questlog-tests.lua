@@ -1,5 +1,5 @@
 dofile('data/lib/core/json.lua')
-dofile('data/creaturescripts/scripts/custom/questlog.lua')
+dofile('data/custom/questlog/creature.lua')
 local now=1000
 os.time=function() return now end
 local function player(id,storage)
@@ -57,11 +57,11 @@ assert(request(b,{action='detail',id='postman'}).quest.total==1,'First mail-guil
 assert(request(b,{action='detail',id='explorers'}).quest.total==1,'Explorer initiation is discovered immediately')
 b.storage={}
 local c=player(3)
-for _,quest in ipairs(dofile('data/lib/custom/questCatalog.lua')) do
+for _,quest in ipairs(dofile('data/custom/questlog/catalog.lua')) do
     for _,rule in ipairs(quest.steps) do c.storage[rule.key]=math.max(c.storage[rule.key] or 0,rule.target) end
 end
 local full=request(c,{action='list'})
-assert(full.total==242 and full.pages==7)
+assert(full.total==233 and full.pages==7)
 local seen,count={},0
 for page=1,full.pages do
     for _,entry in ipairs(request(c,{action='list',page=page}).entries) do
@@ -90,4 +90,4 @@ assert(#b.sent-before==4,'Bounded per-character burst')
 request(a,{action='list'},false)
 now=now+200; request(b,{action='list'})
 assert(a.storage[203]==0 and a.storage[293]==18 and not next(b.storage),'No progress or reward mutations')
-print('PASS: discovered-only journal, hidden quests/steps/rewards/counts, early NPC discovery, access scrolls, resets, 242-entry pagination, isolation, validation and rate limits')
+print('PASS: discovered-only journal, hidden quests/steps/rewards/counts, early NPC discovery, access scrolls, resets, 233-entry pagination, isolation, validation and rate limits')

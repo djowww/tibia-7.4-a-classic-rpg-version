@@ -1035,6 +1035,37 @@ bool Item::getRarityBonus(uint8_t index, ItemRarityBonus_t& type, uint8_t& value
 	return true;
 }
 
+// Small bonuses (09/12): percentages of 1-5 by tier, +1 to +3 on skills, attack
+// and defense, flat +1 to +5 speed. Magic level never applies. The totals of a
+// character are capped in Player::refreshItemRarityBonuses.
+uint8_t Item::getRarityAppliedValue(ItemRarityBonus_t type, uint8_t subtype, uint8_t tier)
+{
+	tier = std::min<uint8_t>(tier, static_cast<uint8_t>(ITEM_RARITY_MYTHIC));
+	switch (type) {
+		case ITEM_RARITY_BONUS_MAX_HEALTH_PERCENT:
+		case ITEM_RARITY_BONUS_MAX_MANA_PERCENT:
+		case ITEM_RARITY_BONUS_RESISTANCE:
+		case ITEM_RARITY_BONUS_SPEED_PERCENT:
+			return tier;
+		case ITEM_RARITY_BONUS_SKILL:
+			if (subtype >= SKILL_MAGLEVEL) return 0;
+			return static_cast<uint8_t>((tier + 1) / 2);
+		case ITEM_RARITY_BONUS_ATTACK:
+		case ITEM_RARITY_BONUS_DEFENSE:
+			return static_cast<uint8_t>((tier + 1) / 2);
+		default:
+			return 0;
+	}
+}
+
+// Attack or defense of a weapon or shield: only its first bonus (the extras never
+// roll attack or defense).
+int32_t Item::getRarityAttackBonus(ItemRarityBonus_t type) const
+{
+	if (!hasAttribute(ITEM_ATTRIBUTE_RARITY) || !hasRarity() || getRarityBonusType() != type) return 0;
+	return getRarityAppliedValue(type, 0, static_cast<uint8_t>(getRarityTier()));
+}
+
 std::string Item::getRarityDescription() const
 {
 	if (!hasRarity()) {
@@ -1048,11 +1079,15 @@ std::string Item::getRarityDescription() const
 
 	std::ostringstream description;
 	description << "Rarity: " << rarityNames[std::min<uint8_t>(tier, static_cast<uint8_t>(ITEM_RARITY_MYTHIC))];
+	uint32_t shown = 0;
 	for (uint8_t index = 0; index < getRarityBonusCount(); ++index) {
 		ItemRarityBonus_t type;
 		uint8_t value, subtype;
 		if (!getRarityBonus(index, type, value, subtype)) continue;
-		description << "\nBonus " << static_cast<uint32_t>(index + 1) << ": ";
+		// Only what really applies is shown (magic level from rarity does not exist).
+		value = getRarityAppliedValue(type, subtype, tier);
+		if (value == 0) continue;
+		description << "\nBonus " << ++shown << ": ";
 		switch (type) {
 			case ITEM_RARITY_BONUS_MAX_HEALTH_PERCENT:
 				description << '+' << static_cast<uint32_t>(value) << "% maximum health";
@@ -1065,7 +1100,7 @@ std::string Item::getRarityDescription() const
 				description << (subtype < COMBAT_COUNT ? combatNames[subtype] : "unknown") << " resistance";
 				break;
 			case ITEM_RARITY_BONUS_SPEED_PERCENT:
-				description << '+' << static_cast<uint32_t>(value) << "% speed";
+				description << '+' << static_cast<uint32_t>(value) << " speed";
 				break;
 			case ITEM_RARITY_BONUS_SKILL:
 				description << '+' << static_cast<uint32_t>(value) << ' ';

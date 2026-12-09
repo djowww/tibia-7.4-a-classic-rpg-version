@@ -11,7 +11,7 @@ class DatabaseKeepaliveRegistration(unittest.TestCase):
         events = ET.parse(ROOT / 'data/globalevents/globalevents.xml').getroot()
         matches = [e for e in events if e.get('name') == 'DatabaseKeepalive']
         self.assertEqual(len(matches), 1, 'Database connections must not expire during an empty world')
-        self.assertEqual(matches[0].get('script'), 'custom/database_keepalive.lua')
+        self.assertEqual(matches[0].get('script'), 'data/custom/server/database_keepalive.lua')
         self.assertEqual(int(matches[0].get('interval')), 60000)
 
 

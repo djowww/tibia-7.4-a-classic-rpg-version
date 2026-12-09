@@ -234,7 +234,7 @@ bool House::transferToDepot() const
 
 uint16_t House::furnitureKitOf(const Item* item)
 {
-	// Furniture built from a kit carries FURNITURE_ACTIONID_BASE + kit id (data/lib/custom/furniture.lua).
+	// Furniture built from a kit carries FURNITURE_ACTIONID_BASE + kit id (data/custom/furniture/lib.lua).
 	const int32_t actionId = item->getActionId();
 	if (actionId <= FURNITURE_ACTIONID_BASE || actionId > FURNITURE_ACTIONID_BASE + 0xFFFF) {
 		return 0;

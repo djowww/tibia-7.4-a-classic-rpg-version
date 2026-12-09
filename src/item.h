@@ -410,6 +410,9 @@ class Item : virtual public Thing
 		uint8_t getRarityBonusCount() const;
 		bool getRarityBonus(uint8_t index, ItemRarityBonus_t& type, uint8_t& value, uint8_t& subtype) const;
 		static uint8_t getRarityBonusCode(ItemRarityBonus_t type, uint8_t subtype);
+		// What a bonus really gives in game for an item of that tier (0 = nothing, e.g. magic level).
+		static uint8_t getRarityAppliedValue(ItemRarityBonus_t type, uint8_t subtype, uint8_t tier);
+		int32_t getRarityAttackBonus(ItemRarityBonus_t type) const;
 		static bool getRarityBonusFromCode(uint8_t code, ItemRarityBonus_t& type, uint8_t& subtype);
 		static bool isValidRarityExtras(uint32_t rarityData, uint32_t extras);
 		ItemRarity_t getRarityTier() const {
@@ -616,7 +619,7 @@ class Item : virtual public Thing
 		}
 		int32_t getAttack() const {
 			const int32_t attack = hasAttribute(ITEM_ATTRIBUTE_ATTACK) ? getIntAttr(ITEM_ATTRIBUTE_ATTACK) : items[id].attack;
-			return attack;
+			return attack + getRarityAttackBonus(ITEM_RARITY_BONUS_ATTACK);
 		}
 		int32_t getArmor() const {
 			if (hasAttribute(ITEM_ATTRIBUTE_ARMOR)) {
@@ -626,7 +629,7 @@ class Item : virtual public Thing
 		}
 		int32_t getDefense() const {
 			const int32_t defense = hasAttribute(ITEM_ATTRIBUTE_DEFENSE) ? getIntAttr(ITEM_ATTRIBUTE_DEFENSE) : items[id].defense;
-			return defense;
+			return defense + getRarityAttackBonus(ITEM_RARITY_BONUS_DEFENSE);
 		}
 		int32_t getSlotPosition() const {
 			return items[id].slotPosition;

@@ -53,6 +53,9 @@ extern Vocations g_vocations;
 extern GlobalEvents* g_globalEvents;
 extern Events* g_events;
 
+// Storage the "Close Call" achievement reads (data/custom/achievements/deeds.lua).
+static constexpr uint32_t STORAGE_CLOSE_CALL = 18129;
+
 Game::Game() = default;
 
 Game::~Game()
@@ -3958,6 +3961,16 @@ bool Game::combatChangeHealth(Creature* attacker, Creature* target, CombatDamage
 		}
 
 		target->drainHealth(attacker, realDamage);
+		// "Close Call" achievement: a wild monster left the player alive below 5% health.
+		if (Player* hurtPlayer = target->getPlayer()) {
+			if (attacker && attacker->getMonster() && !attacker->isSummon() && hurtPlayer->getHealth() > 0
+					&& static_cast<int64_t>(hurtPlayer->getHealth()) * 20 < hurtPlayer->getMaxHealth()) {
+				int32_t closeCall;
+				if (!hurtPlayer->getStorageValue(STORAGE_CLOSE_CALL, closeCall) || closeCall <= 0) {
+					hurtPlayer->addStorageValue(STORAGE_CLOSE_CALL, 1);
+				}
+			}
+		}
 		if (list.empty()) {
 			map.getSpectators(list, targetPos, true, true);
 		}

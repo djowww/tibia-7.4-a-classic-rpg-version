@@ -38,32 +38,32 @@ def package(source, output):
         if p.is_file():
             files['modules/' + p.relative_to(root / 'client/modules').as_posix()] = p
     files['init.lua'] = root / 'client/init.lua'
-    # Fully explored minimap built by tools/generate-minimap.py. The client
+    # Fully explored minimap built by tools/generate/generate-minimap.py. The client
     # loads data/minimap.otmm before the player's own minimap file.
     files['data/minimap.otmm'] = root / 'client/data/minimap.otmm'
-    # Marks every player starts with, built by tools/generate-minimap-markers.py.
+    # Marks every player starts with, built by tools/generate/generate-minimap-markers.py.
     files['data/minimap-markers.txt'] = root / 'client/data/minimap-markers.txt'
-    # Character screen sceneries built by tools/generate-charselect-scenes.py.
+    # Character screen sceneries built by tools/generate/generate-charselect-scenes.py.
     for p in sorted((root / 'client/data/images/charselect').glob('*.png')):
         files['data/images/charselect/' + p.name] = p
-    # Character screen light, buttons and title font built by tools/generate-loading-images.py.
+    # Character screen light, buttons and title font built by tools/generate/generate-loading-images.py.
     for p in sorted((root / 'client/data/fonts').glob('*')):
         files['data/fonts/' + p.name] = p
     for p in sorted((root / 'client/data/images/charselect/fx').glob('*.png')):
         files['data/images/charselect/fx/' + p.name] = p
-    # Achievements trophy hall built by tools/generate-achievement-hall.py.
+    # Achievements trophy hall built by tools/generate/generate-achievement-hall.py.
     for p in sorted((root / 'client/data/images/achievements').glob('*.png')):
         files['data/images/achievements/' + p.name] = p
-    # Shop counter of the NPC trade window built by tools/generate-npcshop-counter.py.
+    # Shop counter of the NPC trade window built by tools/generate/generate-npcshop-counter.py.
     for p in sorted((root / 'client/data/images/npcshop').glob('*.png')):
         files['data/images/npcshop/' + p.name] = p
-    # Houses window pictures built by tools/generate-house-images.py.
+    # Houses window pictures built by tools/generate/generate-house-images.py.
     for p in sorted((root / 'client/data/images/houses').glob('*.png')):
         files['data/images/houses/' + p.name] = p
-    # Task board pictures built by tools/generate-taskboard-images.py.
+    # Task board pictures built by tools/generate/generate-taskboard-images.py.
     for p in sorted((root / 'client/data/images/taskboard').glob('*.png')):
         files['data/images/taskboard/' + p.name] = p
-    # Medals of the reward board built by tools/generate-wall-boards.py.
+    # Medals of the reward board built by tools/generate/generate-wall-boards.py.
     for p in sorted((root / 'client/data/images/dailyrewards').glob('*.png')):
         files['data/images/dailyrewards/' + p.name] = p
     files['NOTICE.md'] = root / 'NOTICE.md'

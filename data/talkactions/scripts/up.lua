@@ -5,6 +5,8 @@ function onSay(player, words, param)
 
 	local position = player:getPosition()
 	position.z = position.z - 1
-	player:teleportTo(position)
+	if not player:teleportTo(position) then
+		player:sendCancelMessage("You cannot teleport there.")
+	end
 	return false
 end

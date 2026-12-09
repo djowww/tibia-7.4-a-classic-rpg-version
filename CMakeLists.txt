@@ -97,7 +97,7 @@ if(TFS_BUILD_RETIRED_ITEM_TESTS)
 	enable_testing()
 	find_package(Python3 REQUIRED COMPONENTS Interpreter)
 	add_test(NAME retired-item-generated-ids COMMAND ${Python3_EXECUTABLE}
-		${CMAKE_CURRENT_SOURCE_DIR}/tools/generate-retired-items.py --check)
+		${CMAKE_CURRENT_SOURCE_DIR}/tools/generate/generate-retired-items.py --check)
 	add_executable(retired-item-tests tests/cpp/retired-item-tests.cpp)
 	target_link_libraries(retired-item-tests PRIVATE tfs_core)
 	add_executable(retired-map-tests tests/cpp/retired-map-tests.cpp)

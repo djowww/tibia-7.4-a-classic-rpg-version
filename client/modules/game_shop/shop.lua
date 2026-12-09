@@ -1,7 +1,7 @@
 -- Antigas Store: the points shop in three columns, like the classic Tibia
 -- Store. Categories on the left, the offers of the chosen category in the
 -- middle and the chosen offer with its Buy button on the right. The server
--- side is data/creaturescripts/scripts/custom/shop.lua and talks JSON over the
+-- side is data/custom/store/creature.lua and talks JSON over the
 -- extended opcode below.
 local SHOP_OPCODE = 201
 local CONFIRM_TIME = 3000

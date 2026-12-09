@@ -18,7 +18,7 @@ db = {
 }
 result = {getDataString = function(r, column) assert(column == 'value'); return r.value end, free = function() end}
 
-dofile('data/lib/custom/globalBoost.lua')
+dofile('data/custom/globalboost/lib.lua')
 assert(GlobalBoost.percent('exp') == 0 and GlobalBoost.extra('exp', 100) == 0, 'no boost by default')
 assert(GlobalBoost.set('exp', 50, now + 3600))
 assert(GlobalBoost.extra('exp', 100) == 50 and GlobalBoost.extra('exp', 3) == 2, '50% of 3 rounds to 2')
@@ -27,7 +27,7 @@ assert(not GlobalBoost.set('loot', 50, now + 3600), 'unknown kind refused')
 
 -- Restart: a fresh Lua state reads the row back.
 GlobalBoost = nil
-dofile('data/lib/custom/globalBoost.lua')
+dofile('data/custom/globalboost/lib.lua')
 assert(GlobalBoost.percent('exp') == 50, 'boost survives a restart')
 local before = queries
 GlobalBoost.percent('exp')

@@ -1,6 +1,6 @@
 Module
   name: game_gmcommands
-  description: F1 window with the staff commands (GM and GOD only)
+  description: Window with the staff commands, opened by !commands (GM and GOD only)
   author: Antigas
   sandboxed: true
   autoload: true

@@ -277,7 +277,11 @@ bool Chat::load()
 
 		pugi::xml_attribute scriptAttribute = channelNode.attribute("script");
 		if (scriptAttribute) {
-			if (scriptInterface.loadFile("data/chatchannels/scripts/" + std::string(scriptAttribute.as_string())) == 0) {
+			std::string scriptFile = scriptAttribute.as_string();
+			if (scriptFile.compare(0, 5, "data/") != 0) {
+				scriptFile = "data/chatchannels/scripts/" + scriptFile;
+			}
+			if (scriptInterface.loadFile(scriptFile) == 0) {
 				channel.onSpeakEvent = scriptInterface.getEvent("onSpeak");
 				channel.canJoinEvent = scriptInterface.getEvent("canJoin");
 				channel.onJoinEvent = scriptInterface.getEvent("onJoin");

@@ -13,7 +13,7 @@ db = {
     end
 }
 result = {free = function(id) assert(id == 41); freed = freed + 1 end}
-dofile('data/globalevents/scripts/custom/database_keepalive.lua')
+dofile('data/custom/server/database_keepalive.lua')
 assert(onThink(60000))
 assert(sync == 1 and async == 1 and freed == 1, 'both sessions must be kept alive and result freed')
 available = false

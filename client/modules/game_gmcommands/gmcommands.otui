@@ -73,7 +73,7 @@ MainWindow
       margin: 4 10 0 0
       height: 14
       color: #B4B4B4
-      text: Type them in the chat. Arguments in [ ] are optional. Press F1 to close.
+      text: Type them in the chat. Arguments in [ ] are optional. Say !commands to open it again.
 
   TextEdit
     id: search

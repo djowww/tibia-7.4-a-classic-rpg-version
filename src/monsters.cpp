@@ -97,8 +97,9 @@ static void applyItemRarity(Item* item)
 		bonusValue = uniform_random(2 * tier - 1, 2 * tier);
 	} else if (itemType.slotPosition & (SLOTP_NECKLACE | SLOTP_RING)) {
 		bonusType = ITEM_RARITY_BONUS_SKILL;
-		// Skills 0-6 are combat/fishing skills; 7 is magic level.
-		subtype = uniform_random(static_cast<uint8_t>(SKILL_FIST), static_cast<uint8_t>(SKILL_MAGLEVEL));
+		// Skills 0-6 are combat/fishing skills; magic level (7) never rolls: a knight
+		// could reach the magic level of runes like sudden death with rare jewelry.
+		subtype = uniform_random(static_cast<uint8_t>(SKILL_FIST), static_cast<uint8_t>(SKILL_FISHING));
 	} else if (itemType.slotPosition & (SLOTP_ARMOR | SLOTP_LEGS)) {
 		const uint8_t attributeRoll = uniform_random(0, 2);
 		if (attributeRoll == 0) {
@@ -118,7 +119,8 @@ static void applyItemRarity(Item* item)
 
 	item->setRarityData(rarity, bonusType, bonusValue, subtype);
 	const uint8_t primaryCode = Item::getRarityBonusCode(bonusType, subtype);
-	static const uint8_t extraCodes[] = {1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18};
+	// Code 18 (magic level) is left out: it would never apply.
+	static const uint8_t extraCodes[] = {1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17};
 	uint8_t candidates[sizeof(extraCodes) / sizeof(extraCodes[0])];
 	uint8_t candidateCount = 0;
 	for (uint8_t index = 0; index < sizeof(extraCodes) / sizeof(extraCodes[0]); ++index) {

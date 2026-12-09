@@ -1,6 +1,6 @@
 # GIMUD - Graphical Interface Multi User Dungeon
 # campherald.npc: herald of the Tournament Camp north of Thais (Antigas 7.4).
-# Explains the dummies and the offline training (data/lib/custom/campTraining.lua).
+# Explains the dummies and the offline training (data/custom/camp/lib.lua).
 
 Name = "Herald"
 Outfit = (130,79-105-105-95)

@@ -1,6 +1,6 @@
 -- Game Wiki: Bestiary (a discovery journal that opens with the kills), Itempedia, Hunting Guide and Houses.
 -- The Houses tab reads the live house list of game_houses (opcode 137).
--- The data files are generated from the server files by tools/generate-game-wiki.py.
+-- The data files are generated from the server files by tools/generate/generate-game-wiki.py.
 local catalog = dofile('/modules/game_wiki/data/monsters.lua')
 local monsters = catalog.monsters
 local items = dofile('/modules/game_wiki/data/items.lua')
@@ -125,7 +125,7 @@ local STAGES = {
 	{id = 'stageLoot', title = 'Loot', widgets = {'loot', 'lootScroll', 'lootEmpty'}},
 	{id = 'stageRare', title = 'Rare loot', widgets = {'rareLoot', 'rareScroll', 'rareEmpty', 'rareBonus'}},
 }
-local SHADOW_SIZE, SHADOW_COLUMNS = 48, 16 -- shadows.png, tools/generate-bestiary-shadows.py
+local SHADOW_SIZE, SHADOW_COLUMNS = 48, 16 -- shadows.png, tools/generate/generate-bestiary-shadows.py
 local CELL_COLUMNS, CELL_STEP, CELL_PITCH = 6, 88, 114 -- grid of wiki.otui: cells 108x82, spacing 6
 local NAME_LIMIT = 14
 local LOOT_VISIBLE = 6

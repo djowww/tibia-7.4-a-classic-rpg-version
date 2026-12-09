@@ -125,7 +125,7 @@ local function upvalue(fn, expected)
     error('Missing upvalue: ' .. expected)
 end
 
-dofile('data/creaturescripts/scripts/custom/market.lua')
+dofile('data/custom/market/creature.lua')
 local inventory = upvalue(upvalue(onExtendedOpcode, 'sendBalances'), 'inventory')
 local clean = upvalue(inventory, 'clean')
 local rarity = {tier = 5, kind = 6, value = 5, subtype = 0}

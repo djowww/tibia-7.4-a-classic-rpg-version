@@ -23,7 +23,12 @@ function onUse(player, item, fromPosition, target, toPosition)
     end
    
     if table.contains(ropeSpots, target:getId()) then
-        player:teleportTo(target:getPosition():moveRel(0, 1, -1))
+        local landing = player:getLandingPosition(target:getPosition():moveRel(0, 1, -1))
+        if not landing then
+            player:sendCancelMessage(RETURNVALUE_NOTPOSSIBLE)
+            return true
+        end
+        player:teleportTo(landing)
         return true
     elseif table.contains(holeSpots, target:getId()) or target:getId() == 435 then
         local below = Tile(target:getPosition():moveRel(0, 0, 1))

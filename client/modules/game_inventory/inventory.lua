@@ -71,13 +71,20 @@ local function boundedInteger(value, minimum, maximum)
   return number
 end
 
-local function getRarityBonusDescription(bonusType, bonusValue, subtype)
-  local value = tonumber(bonusValue) or 0
+-- What a bonus really gives, by tier (same rule as Item::getRarityAppliedValue on
+-- the server): 1-5% for health, mana and resistance, flat +1 to +5 speed, +1 to +3
+-- for skills, attack and defense; magic level gives nothing and is not shown.
+local function getRarityBonusDescription(bonusType, tier, subtype)
+  tier = math.min(5, math.max(0, tonumber(tier) or 0))
   local kind = tonumber(bonusType) or 0
+  local value = tier
+  if kind == 5 or kind == 6 or kind == 7 then value = math.ceil(tier / 2) end
+  if kind == 5 and (tonumber(subtype) or 0) >= 7 then return nil end
+  if value <= 0 then return nil end
   if kind == 1 then return string.format('+%d%% maximum health', value)
   elseif kind == 2 then return string.format('+%d%% maximum mana', value)
   elseif kind == 3 then return string.format('+%d%% %s resistance', value, itemRarityCombatNames[tonumber(subtype)] or 'elemental')
-  elseif kind == 4 then return string.format('+%d%% speed', value)
+  elseif kind == 4 then return string.format('+%d speed', value)
   elseif kind == 5 then return string.format('+%d %s', value, itemRaritySkillNames[tonumber(subtype)] or 'skill')
   elseif kind == 6 then return string.format('+%d attack', value)
   elseif kind == 7 then return string.format('+%d defense', value)
@@ -107,8 +114,9 @@ local function getItemRarityTooltip(tier, bonusType, bonusValue, subtype, extraB
   local rarityName = itemRarityNames[tier]
   if not rarityName then return nil end
 
-  local details = {getRarityBonusDescription(bonusType, bonusValue, subtype)}
-  if not details[1] then return rarityName end
+  local details = {}
+  if not getRarityBonusCode(bonusType, subtype) then return rarityName end
+  details[#details + 1] = getRarityBonusDescription(bonusType, tier, subtype)
 
   local packed = tonumber(extraBonuses) or 0
   local primaryCode = getRarityBonusCode(bonusType, subtype)
@@ -118,18 +126,20 @@ local function getItemRarityTooltip(tier, bonusType, bonusValue, subtype, extraB
       local code = math.floor(packed / (32 ^ index)) % 32
       if code == 0 or code == 4 or code == 5 or code == primaryCode or seen[code] then break end
       seen[code] = true
-      local description
+      local description, known = nil, true
       if code == 1 then description = getRarityBonusDescription(1, tier, 0)
       elseif code == 2 then description = getRarityBonusDescription(2, tier, 0)
-      elseif code == 3 then description = getRarityBonusDescription(4, tier * 2, 0)
+      elseif code == 3 then description = getRarityBonusDescription(4, tier, 0)
       elseif code >= 6 and code <= 10 then
         local resistanceSubtypes = {[6] = 0, [7] = 1, [8] = 2, [9] = 3, [10] = 8}
         description = getRarityBonusDescription(3, tier, resistanceSubtypes[code])
       elseif code >= 11 and code <= 18 then
         description = getRarityBonusDescription(5, tier, code - 11)
+      else
+        known = false
       end
-      if not description then break end
-      details[#details + 1] = description
+      if not known then break end
+      if description then details[#details + 1] = description end
     end
   end
   return rarityName .. '\n' .. table.concat(details, '\n')

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-GENERATOR = ROOT / "tools" / "generate-retired-items.py"
+GENERATOR = ROOT / "tools" / "generate" / "generate-retired-items.py"
 
 
 class RetiredItemGeneratorTests(unittest.TestCase):

@@ -118,6 +118,13 @@ class Monster final : public Creature
 		void setSpawn(Spawn* spawn) {
 			this->spawn = spawn;
 		}
+		// Name of the raid that spawned this monster (empty for map spawns).
+		const std::string& getRaidName() const {
+			return raidName;
+		}
+		void setRaidName(const std::string& name) {
+			raidName = name;
+		}
 
 		void onAttackedCreature(Creature* creature) final;
 		void onAttackedCreatureDisappear(bool isLogout) final;
@@ -176,6 +183,7 @@ class Monster final : public Creature
 		CreatureList targetList;
 
 		std::string strDescription;
+		std::string raidName;
 
 		MonsterType* mType;
 		Spawn* spawn = nullptr;

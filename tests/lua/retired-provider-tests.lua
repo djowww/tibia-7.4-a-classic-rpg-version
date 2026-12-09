@@ -40,7 +40,7 @@ local requests,storage={},{}
 local player={getAccountId=function() return 1 end,getGuid=function() return 1 end,
  getStorageValue=function(_,k) return storage[k] or -1 end,setStorageValue=function(_,k,v) storage[k]=v end}
 check('shop catalogs omit retired offers and empty categories; original offers remain',function()
- dofile('data/creaturescripts/scripts/custom/shop.lua')
+ dofile('data/custom/store/creature.lua')
  -- Shop helpers are file-local; reach them through the handler's upvalues.
  local shopProcessBuy=upvalue(onExtendedOpcode,'processBuy')
  replaceUpvalue(onExtendedOpcode,'sendJSON',function(_,action,data) requests[action]=data end)
@@ -80,7 +80,7 @@ end)
 WEAPON_SHIELD,WEAPON_AMMO,WEAPON_WAND=4,7,6
 SLOTP_HEAD,SLOTP_LEGS,SLOTP_FEET,SLOTP_NECKLACE,SLOTP_RING,SLOTP_ARMOR=1,2,4,8,16,32
 check('market filters retired types and rejects direct buy/sell requests',function()
- dofile('data/creaturescripts/scripts/custom/market.lua')
+ dofile('data/custom/market/creature.lua')
  local mutate=upvalue(onExtendedOpcode,'mutate')
  local actions=upvalue(mutate,'actions')
  local marketType=upvalue(actions.create,'marketType')
@@ -211,33 +211,32 @@ check('market keeps a Coin claim reserved when the depot is full, then collects 
  replaceUpvalue(actions.collect,'rows',oldRows);replaceUpvalue(actions.collect,'changed',oldChanged)
 end)
 check('economy rejects retired grants before creating inventory objects',function()
- dofile('data/lib/custom/economy.lua')
+ dofile('data/custom/economy/lib.lua')
  local calls=0
  local subject={getBankBalance=function() return 100 end,marketTransaction=function(_,work) return work() end}
  Game={createItem=function() calls=calls+1;error('retired grant must stop before native creation') end}
  assert(Economy.run(subject,function(ctx) return ctx:give(3157,1) end)==false)
  assert(calls==0)
 end)
-check('retired achievement reward preserves qualification, skills and bonuses',function()
+check('level and skill achievements never create retired items and keep old storage',function()
  SKILL_FIST,SKILL_CLUB,SKILL_SWORD,SKILL_AXE,SKILL_DISTANCE,SKILL_SHIELD,SKILL_MAGLEVEL,SKILL_LEVEL=0,1,2,3,4,5,7,8
  MESSAGE_EVENT_ADVANCE=19
- dofile('data/lib/custom/antigasAchievements.lua')
+ dofile('data/custom/achievements/lib.lua')
  local saved={[17821]=2,[17804]=7}
+ -- No account id (a broken login): nothing can be completed or written.
  local subject={getStorageValue=function(_,id) return saved[id] or -1 end,
-  setStorageValue=function() error('retired item rewards must not alter progress storage') end,
+  setStorageValue=function() error('without an account nothing may change') end,
   getLevel=function() return 200 end,getMagicLevel=function() return 120 end,getSkillLevel=function() return 120 end,
-  addItem=function() error('retired achievement must not create item') end}
+  addItem=function() error('achievements must not create items') end}
  assert(AntigasAchievements.grantPendingRewards(subject)==false)
  assert(saved[17821]==2 and saved[17804]==7)
  subject.isPlayer=function() return true end
  local entries={}
  subject.sendExtendedOpcode=function(_,_,payload) for _,entry in ipairs(json.decode(payload).entries) do entries[entry.id]=entry end end
  assert(AntigasAchievements.sendProgress(subject))
- assert(entries.level_1.ready==false and entries.level_1.reward=='Rank progress','catalog must not advertise an unavailable claim')
- assert(entries.level_1.completed and entries.level_5.completed and entries.skill_2_5.completed and entries.skill_7_5.completed,
-  'a retired reward cannot keep a reached milestone out of the rank')
- assert(entries.level_5.progress==200 and entries.skill_2_5.progress==120)
- assert(saved[17821]==2 and saved[17804]==7,'progress reads must preserve historical qualification and bonuses')
+ assert(entries.level_1.ready==false and entries.level_1.reward:find('XP',1,true),'the reward is the account XP bonus, never a claim')
+ assert(not entries.level_1.completed and entries.level_5.progress==200 and entries.skill_2_5.progress==120)
+ assert(saved[17821]==2 and saved[17804]==7,'progress reads must preserve historical storage and bonuses')
 end)
 check('retired conjure target cannot consume a classic reagent or mana',function()
  local subject={sendCancelMessage=function() end}

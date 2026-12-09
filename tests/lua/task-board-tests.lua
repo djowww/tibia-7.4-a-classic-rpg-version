@@ -25,8 +25,8 @@ local clock = os.time({year = 2026, month = 12, day = 3, hour = 12})
 local realTime = os.time
 os.time = function(t) if t then return realTime(t) end return clock end
 
-dofile("data/lib/custom/economy.lua")
-dofile("data/lib/custom/taskBoard.lua")
+dofile("data/custom/economy/lib.lua")
+dofile("data/custom/taskboard/lib.lua")
 local T = TaskBoard
 T.placed = {Position(100, 100, 7)}
 

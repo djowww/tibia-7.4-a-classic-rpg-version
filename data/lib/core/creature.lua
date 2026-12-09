@@ -27,6 +27,30 @@ function Creature.getClosestFreePosition(self, position, extended)
 	return Position()
 end
 
+-- Where a ladder or rope may put the creature: the position itself when it has a
+-- floor and nothing solid, otherwise the first free floor around it. A few ladders
+-- and rope spots of the base map end on a barrel, crop or rock (32528,31965,6,
+-- 32697,31684,7...), and teleportTo ignores blocking, so the player got stuck.
+function Creature.getLandingPosition(self, position)
+	local tile = Tile(position)
+	if tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID) then
+		return position
+	end
+	for y = -1, 1 do
+		for x = -1, 1 do
+			if x ~= 0 or y ~= 0 then
+				local around = Position(position.x + x, position.y + y, position.z)
+				tile = Tile(around)
+				if tile and tile:getGround() and not tile:hasFlag(TILESTATE_BLOCKSOLID)
+						and tile:getCreatureCount() == 0 and not tile:getHouse() then
+					return around
+				end
+			end
+		end
+	end
+	return nil
+end
+
 function Creature:addSummon(monster)
 	local summon = Monster(monster)
 	if not summon then

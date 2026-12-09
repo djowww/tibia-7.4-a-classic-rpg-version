@@ -1,5 +1,5 @@
 function onStartup()
-	-- Old map objects whose ids are furniture kits now (see data/lib/custom/furniture.lua).
+	-- Old map objects whose ids are furniture kits now (see data/custom/furniture/lib.lua).
 	if Furniture then
 		Furniture.onStartup()
 	end

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<!-- Tournament Camp (data/lib/custom/campTraining.lua): measures damage, gives no skill, never dies. -->
+<!-- Tournament Camp (data/custom/camp/lib.lua): measures damage, gives no skill, never dies. -->
 <monster name="Target Dummy" nameDescription="a target dummy" race="undead" experience="0" speed="0" manacost="0">
 	<health now="100000" max="100000" />
 	<look type="267" head="0" body="0" legs="0" feet="0" corpse="0" />

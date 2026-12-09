@@ -11,6 +11,7 @@ function onUse(player, item, fromPosition, target, toPosition)
  player:addSkillTries(SKILL_FISHING, 1)
  if math.random(0, 79) <= player:getEffectiveSkillLevel(SKILL_FISHING) and math.random(0, 99) <= 50 then
   player:addItem(3578, 1)
+  if AntigasDeeds then AntigasDeeds.add(player, 'angler') end
   target:transform(id + 12)
  end
  return true

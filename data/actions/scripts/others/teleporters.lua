@@ -7,10 +7,19 @@ local upstairs = {
 }
 
 function onUse(player, item, fromPosition, target, toPosition)
+	local destination
 	if table.contains(downstairs, item:getId()) then
-		player:teleportTo(item:getPosition():moveRel(0, 0, 1))
+		destination = item:getPosition():moveRel(0, 0, 1)
 	elseif table.contains(upstairs, item:getId()) then
-		player:teleportTo(item:getPosition():moveRel(0, 1, -1))
+		destination = item:getPosition():moveRel(0, 1, -1)
+	end
+	if destination then
+		local landing = player:getLandingPosition(destination)
+		if landing then
+			player:teleportTo(landing)
+		else
+			player:sendCancelMessage(RETURNVALUE_NOTPOSSIBLE)
+		end
 	end
 	return true
 end

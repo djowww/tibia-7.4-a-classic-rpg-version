@@ -1,6 +1,6 @@
 -- Inspect bot: GM and GOD only. The right-click menu on a player calls
--- inspect() or startCheck(); the server (data/creaturescripts/scripts/custom/
--- botinspect.lua, opcode 135) checks the account again and answers with the
+-- inspect() or startCheck(); the server (data/custom/botdetector/inspect.lua,
+-- opcode 135) checks the account again and answers with the
 -- bot detector report, which is shown here and refreshed while open.
 local OPCODE = 135
 local REFRESH = 5000

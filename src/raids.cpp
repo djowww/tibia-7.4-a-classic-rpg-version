@@ -477,6 +477,10 @@ bool SingleSpawnEvent::executeEvent()
 		return false;
 	}
 
+	if (Raid* raid = g_game.raids.getRunning()) {
+		monster->setRaidName(raid->getName());
+	}
+
 	if (!g_game.placeCreature(monster, position, false, true)) {
 		delete monster;
 		std::cout << "[Error] Raids: Cant place monster " << monsterName << std::endl;
@@ -621,6 +625,9 @@ bool AreaSpawnEvent::executeEvent()
 				std::cout << "[Error - AreaSpawnEvent::executeEvent] Can't create monster " << spawn.name << std::endl;
 				return false;
 			}
+			if (Raid* raid = g_game.raids.getRunning()) {
+				monster->setRaidName(raid->getName());
+			}
 
 			bool success = false;
 			for (int32_t tries = 0; tries < MAXIMUM_TRIES_PER_MONSTER; tries++) {
@@ -632,7 +639,9 @@ bool AreaSpawnEvent::executeEvent()
 			}
 
 			if (!success) {
+				// The monster is gone: setting its lifetime below would write freed memory.
 				delete monster;
+				continue;
 			}
 
 			if (lifetime > 0) {

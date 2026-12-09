@@ -1,5 +1,5 @@
 -- Run from the TFS root with Lua 5.1/LuaJIT. No server or database is used.
-assert(loadfile('data/lib/custom/economy.lua'))()
+assert(loadfile('data/custom/economy/lib.lua'))()
 
 local function item(uid, children, size)
     local value={uid=uid,children=children,size=size}

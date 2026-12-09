@@ -2,24 +2,24 @@
 <globalevents>
 	<globalevent type="startup" name="ServerStartup" script="startup.lua"/>
 	<globalevent type="record" name="PlayerRecord" script="record.lua"/>
-	<globalevent name="DatabaseKeepalive" interval="60000" script="custom/database_keepalive.lua"/>
+	<globalevent name="DatabaseKeepalive" interval="60000" script="data/custom/server/database_keepalive.lua"/>
 	<globalevent name="Server Save" time="06:00:00" script="serversave.lua"/>
-	<globalevent name="AutoSave" interval="10000" script="custom/autosave.lua"/>
+	<globalevent name="AutoSave" interval="10000" script="data/custom/server/autosave.lua"/>
 
 
     <globalevent type="startup" name="lamp_states" script="load_states.lua"/>
 	<!-- Horse-rental advertising removed together with the mount feature. -->
-	<globalevent type="startup" name="ExplorationChests" script="custom/exploration_chests.lua" />
-	<globalevent type="startup" name="TaskBoards" script="custom/task_board.lua" />
-	<globalevent type="startup" name="RewardBoards" script="custom/reward_board.lua" />
-	<globalevent type="startup" name="CampTraining" script="custom/camp_training.lua" />
+	<globalevent type="startup" name="ExplorationChests" script="data/custom/exploration/globalevent.lua" />
+	<globalevent type="startup" name="TaskBoards" script="data/custom/taskboard/globalevent.lua" />
+	<globalevent type="startup" name="RewardBoards" script="data/custom/dailyrewards/globalevent.lua" />
+	<globalevent type="startup" name="CampTraining" script="data/custom/camp/globalevent.lua" />
 	<globalevent type="startup" name="RashidSpawn" script="RashidSpawn.lua" />	
 	<globalevent name="SpawnRaid" interval="60000" script="raids.lua"/>
-	<globalevent name="BotDetector" interval="60000" script="custom/botdetector.lua"/>
-	<globalevent name="HuntNight" interval="10000" script="custom/hunt_night.lua"/>
-	<globalevent type="startup" name="CityLightsStartup" script="custom/city_lights.lua"/>
-	<globalevent name="CityLights" interval="10000" script="custom/city_lights.lua"/>
-	<globalevent name="CityGuards" interval="2000" script="custom/city_guards.lua"/>
+	<globalevent name="BotDetector" interval="60000" script="data/custom/botdetector/globalevent.lua"/>
+	<globalevent name="HuntNight" interval="10000" script="data/custom/huntrules/globalevent.lua"/>
+	<globalevent type="startup" name="CityLightsStartup" script="data/custom/citylights/globalevent.lua"/>
+	<globalevent name="CityLights" interval="10000" script="data/custom/citylights/globalevent.lua"/>
+	<globalevent name="CityGuards" interval="2000" script="data/custom/cityguards/globalevent.lua"/>
 	
 
 </globalevents>

@@ -976,6 +976,7 @@ class LuaScriptInterface
 		static int luaMonsterCreate(lua_State* L);
 
 		static int luaMonsterIsMonster(lua_State* L);
+		static int luaMonsterGetRaidName(lua_State* L);
 
 		static int luaMonsterGetType(lua_State* L);
 

@@ -3,7 +3,7 @@
  *
  * Records the arrival time of every action packet a player sends and how
  * fast the player reacts after losing health. It never punishes anybody:
- * Lua (data/lib/custom/botDetector.lua) reads the statistics, scores them
+ * Lua (data/custom/botdetector/lib.lua) reads the statistics, scores them
  * and alerts the staff.
  */
 

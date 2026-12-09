@@ -1,6 +1,6 @@
 -- Run from the server root with Lua 5.1/LuaJIT or Lua 5.2.
 -- No database or live players are needed.
-dofile('data/creaturescripts/scripts/custom/market.lua')
+dofile('data/custom/market/creature.lua')
 
 local function upvalue(fn, expected)
     for index = 1, 100 do

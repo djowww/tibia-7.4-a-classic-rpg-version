@@ -72,9 +72,28 @@ local list = {
 	[2198] = {x = -1, y = 1, z = -1},
 }
 
+-- A few stairs/holes of the base map lead into solid rock or to no tile at all
+-- (e.g. 33297,32279,11 and 33297,32285,11). teleportTo ignores blocking, so the
+-- player ended up stuck inside the rock. Only use the stairs when the other side
+-- is a real floor.
+local function canLand(pos)
+	local tile = Tile(pos)
+	return tile ~= nil and tile:getGround() ~= nil and not tile:hasFlag(TILESTATE_BLOCKSOLID)
+end
+
 function onStepIn(creature, item, position, fromPosition)
 	local entry = list[item:getId()]
 	local relPos = item:getPosition():moveRel(entry.x, entry.y, entry.z)
+	if not canLand(relPos) then
+		if fromPosition and fromPosition ~= position and Tile(fromPosition) then
+			creature:teleportTo(fromPosition, true)
+		end
+		local player = creature:getPlayer()
+		if player then
+			player:sendCancelMessage(RETURNVALUE_NOTPOSSIBLE)
+		end
+		return true
+	end
 	doRelocate(position, relPos)
 	if item:getId() == 293 then
 		item:transform(294)
@@ -93,7 +112,9 @@ function onAddItem(item, tileitem, position)
 	if tileitem:getId() ~= 293 and tileitem:getId() ~= 475 and tileitem:getId() ~= 476 and tileitem:getId() ~= 1066 then
 		local entry = list[tileitem:getId()]
 		local relPos = tileitem:getPosition():moveRel(entry.x, entry.y, entry.z)
-		item:moveTo(relPos)
+		if canLand(relPos) then
+			item:moveTo(relPos)
+		end
 	end
 	return true
 end

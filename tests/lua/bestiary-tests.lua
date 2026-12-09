@@ -1,5 +1,5 @@
 -- Run against the real library and event handlers with isolated player doubles.
-dofile('data/lib/custom/antigasBestiary.lua')
+dofile('data/custom/bestiary/lib.lua')
 local now = 1000
 MESSAGE_EVENT_ADVANCE = 19
 os.time = function() return now end
@@ -11,7 +11,7 @@ json = {
   end
 }
 MonsterType = function(name) return name == 'rat' or name == 'dragon' end
-dofile('data/creaturescripts/scripts/custom/bestiary.lua')
+dofile('data/custom/bestiary/creature.lua')
 local function player(guid)
   return {
     storage = {}, sent = {}, messages = {},

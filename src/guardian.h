@@ -2,7 +2,7 @@
 // token before it starts the client and reports what it found on the
 // computer: whether the client files match the signed release and whether a
 // known bot tool is running. The client sends the token after login and the
-// bot detector (data/lib/custom/guardian.lua) reads the session from here.
+// bot detector (data/custom/guardian/lib.lua) reads the session from here.
 //
 // Nothing here kicks or bans. Everything a launcher says can be faked by
 // someone who rewrites it, so the reports only add to the staff alert.

@@ -103,17 +103,21 @@
 
 	<!-- main Default Actions -->
 	<!-- Furniture packages (kits) from the furniture shops: unwrap inside your own house -->
-	<action fromid="2775" toid="2812" script="custom/furniture_package.lua" />
-	<action fromid="5086" toid="5088" script="custom/furniture_package.lua" />
-	<action fromid="5285" toid="5289" script="custom/furniture_package.lua" />
-	<action fromid="5092" toid="5096" script="custom/furniture_package.lua" />
-	<action fromid="5104" toid="5111" script="custom/furniture_package.lua" />
+	<action fromid="2775" toid="2812" script="data/custom/furniture/action.lua" />
+	<action fromid="5086" toid="5088" script="data/custom/furniture/action.lua" />
+	<action fromid="5285" toid="5289" script="data/custom/furniture/action.lua" />
+	<action fromid="5092" toid="5096" script="data/custom/furniture/action.lua" />
+	<action fromid="5104" toid="5111" script="data/custom/furniture/action.lua" />
+	<!-- Bookworm achievement: reading the books of the world (the text opens as usual). -->
+	<action fromid="2814" toid="2816" script="data/custom/books/action.lua" />
+	<action fromid="2818" toid="2819" script="data/custom/books/action.lua" />
+	<action fromid="2833" toid="2848" script="data/custom/books/action.lua" />
 
 	<!-- Exploration chests: one action id per region -->
-	<action fromaid="47101" toaid="47110" script="custom/exploration_chest.lua" />
-	<action actionid="47120" script="custom/task_board.lua" allowfaruse="1" blockwalls="0" />
-	<action actionid="47140" script="custom/reward_board.lua" allowfaruse="1" blockwalls="0" />
-	<action actionid="47130" script="custom/camp_mat.lua" />
+	<action fromaid="47101" toaid="47110" script="data/custom/exploration/action.lua" />
+	<action actionid="47120" script="data/custom/taskboard/action.lua" allowfaruse="1" blockwalls="0" />
+	<action actionid="47140" script="data/custom/dailyrewards/action.lua" allowfaruse="1" blockwalls="0" />
+	<action actionid="47130" script="data/custom/camp/action.lua" />
 
 	<!-- Instruments -->
 	<action fromid="2948" toid="2950" script="others/instruments.lua" />
@@ -403,24 +407,24 @@
 	<action itemid="2541" script="others/lamp_states.lua" />
 
 	<!-- Street lamps and other fixed lights without a script of their own (city lights stay lit at night) -->
-	<action itemid="2108" script="custom/city_lights.lua" />
-	<action itemid="2109" script="custom/city_lights.lua" />
-	<action itemid="2116" script="custom/city_lights.lua" />
-	<action itemid="2117" script="custom/city_lights.lua" />
-	<action itemid="2934" script="custom/city_lights.lua" />
-	<action itemid="2935" script="custom/city_lights.lua" />
-	<action itemid="2936" script="custom/city_lights.lua" />
-	<action itemid="2937" script="custom/city_lights.lua" />
-	<action itemid="2938" script="custom/city_lights.lua" />
-	<action itemid="2939" script="custom/city_lights.lua" />
-	<action itemid="2940" script="custom/city_lights.lua" />
-	<action itemid="2941" script="custom/city_lights.lua" />
-	<action itemid="2942" script="custom/city_lights.lua" />
-	<action itemid="2943" script="custom/city_lights.lua" />
-	<action itemid="2944" script="custom/city_lights.lua" />
-	<action itemid="2945" script="custom/city_lights.lua" />
-	<action itemid="2946" script="custom/city_lights.lua" />
-	<action itemid="2947" script="custom/city_lights.lua" />
+	<action itemid="2108" script="data/custom/citylights/action.lua" />
+	<action itemid="2109" script="data/custom/citylights/action.lua" />
+	<action itemid="2116" script="data/custom/citylights/action.lua" />
+	<action itemid="2117" script="data/custom/citylights/action.lua" />
+	<action itemid="2934" script="data/custom/citylights/action.lua" />
+	<action itemid="2935" script="data/custom/citylights/action.lua" />
+	<action itemid="2936" script="data/custom/citylights/action.lua" />
+	<action itemid="2937" script="data/custom/citylights/action.lua" />
+	<action itemid="2938" script="data/custom/citylights/action.lua" />
+	<action itemid="2939" script="data/custom/citylights/action.lua" />
+	<action itemid="2940" script="data/custom/citylights/action.lua" />
+	<action itemid="2941" script="data/custom/citylights/action.lua" />
+	<action itemid="2942" script="data/custom/citylights/action.lua" />
+	<action itemid="2943" script="data/custom/citylights/action.lua" />
+	<action itemid="2944" script="data/custom/citylights/action.lua" />
+	<action itemid="2945" script="data/custom/citylights/action.lua" />
+	<action itemid="2946" script="data/custom/citylights/action.lua" />
+	<action itemid="2947" script="data/custom/citylights/action.lua" />
 
 	<!-- Open Horizontal Doors -->
 	<action itemid="1633" script="others/doors.lua" />

@@ -1,5 +1,6 @@
--- F1: staff command list for GM and GOD accounts. The server builds the list
--- from data/talkactions/talkactions.xml (opcode 134), so it never goes stale.
+-- Staff command list for GM and GOD accounts, opened by saying !commands (no key:
+-- F1 also fired the hotkeys bound to it, like a /m hotkey). The server builds the
+-- list from data/talkactions/talkactions.xml (opcode 134), so it never goes stale.
 local OPCODE = 134
 
 local window
@@ -48,7 +49,8 @@ function hide()
   if window then window:hide() end
 end
 
-function show()
+-- fromServer: the answer to !commands already brings the list.
+function show(fromServer)
   if not g_game.isOnline() or not g_game.isGM() then return end
   window.header.title:setText((account or 'Staff') .. ' commands')
   fill()
@@ -56,7 +58,7 @@ function show()
   window:raise()
   window:focus()
   window.search:focus()
-  request()
+  if not fromServer then request() end
 end
 
 function toggle()
@@ -65,7 +67,12 @@ end
 
 local function onCommands(protocol, opcode, buffer)
   local ok, data = pcall(function() return json.decode(buffer) end)
-  if not ok or type(data) ~= 'table' or data.action ~= 'list' or type(data.commands) ~= 'table' then return end
+  if not ok or type(data) ~= 'table' then return end
+  if data.action == 'open' then
+    show(commands ~= nil)
+    return
+  end
+  if data.action ~= 'list' or type(data.commands) ~= 'table' then return end
   commands = {}
   for _, command in ipairs(data.commands) do
     if type(command) == 'table' and type(command.words) == 'string' then
@@ -74,7 +81,9 @@ local function onCommands(protocol, opcode, buffer)
     end
   end
   account = type(data.account) == 'string' and data.account or nil
-  if window:isVisible() then
+  if data.open then
+    show(true)
+  elseif window:isVisible() then
     window.header.title:setText((account or 'Staff') .. ' commands')
     fill()
   end
@@ -89,13 +98,11 @@ function init()
   window = g_ui.displayUI('gmcommands')
   window:hide()
   ProtocolGame.registerExtendedOpcode(OPCODE, onCommands, true)
-  g_keyboard.bindKeyDown('F1', toggle)
   connect(g_game, {onGameEnd = offline})
 end
 
 function terminate()
   disconnect(g_game, {onGameEnd = offline})
-  g_keyboard.unbindKeyDown('F1', toggle)
   ProtocolGame.unregisterExtendedOpcode(OPCODE)
   if window then window:destroy() window = nil end
 end

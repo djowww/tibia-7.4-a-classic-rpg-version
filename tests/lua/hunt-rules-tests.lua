@@ -8,8 +8,8 @@ function getWorldTime() return worldMinute end
 local clock = 1000000
 os.time = function() return clock end
 
-dofile("data/lib/custom/huntRules.lua")
-dofile("data/lib/custom/bounty.lua")
+dofile("data/custom/huntrules/lib.lua")
+dofile("data/custom/bounty/lib.lua")
 
 local function makePlayer(guid, level)
 	local p = {guid = guid, level = level or 50, storage = {}, bank = 0, money = 0, messages = {}}
@@ -20,6 +20,7 @@ local function makePlayer(guid, level)
 			getName = function(self) return "P" .. self.guid end,
 			isPlayer = function() return true end,
 			getMaster = function() return nil end,
+			getIp = function(self) return self.ip or 0 end,
 			sendTextMessage = function(self, _, text) self.messages[#self.messages + 1] = text end,
 			getStorageValue = function(self, key) return self.storage[key] or -1 end,
 			setStorageValue = function(self, key, value) self.storage[key] = value end,
@@ -74,7 +75,7 @@ assert(poor:chargeBounty(4000) == 0, "nothing to charge from a broke player")
 
 -- Fluxo completo do onDeath.
 Game = {broadcastMessage = function() end}
-dofile("data/creaturescripts/scripts/custom/bounty.lua")
+dofile("data/custom/bounty/creature.lua")
 local victim = makePlayer(5, 30)
 onDeath(victim, nil, killer, killer, true, true)
 assert(killer:getBounty() == 4000, "unjustified kill puts the murderer's gold on his head")
@@ -82,5 +83,18 @@ local hunter = makePlayer(6, 60)
 onDeath(killer, nil, hunter, hunter, false, false)
 assert(hunter.money == 4000 and hunter.bank == 0 and killer:getBounty() == 0, "hunter collects the bounty in the backpack")
 assert((hunter.saved or 0) >= 1, "hunter is saved right after collecting the bounty")
+
+-- One IP: a second account on the same connection cannot collect the bounty.
+local wanted = makePlayer(7, 30)
+wanted:setBounty(5000)
+wanted.ip = 16777343
+local alt = makePlayer(8, 30)
+alt.ip, alt.money = 16777343, 0
+onDeath(wanted, nil, alt, alt, false, false)
+assert(alt.money == 0 and wanted:getBounty() == 5000, "same IP does not collect and the bounty stays on the head")
+local stranger = makePlayer(9, 30)
+stranger.ip, stranger.money = 33554442, 0
+onDeath(wanted, nil, stranger, stranger, false, false)
+assert(stranger.money == 5000 and wanted:getBounty() == 0, "another IP collects normally")
 
 print("hunt-rules-tests: ok")

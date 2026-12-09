@@ -289,7 +289,7 @@ end
 -- Character screen "Night Watch": the selected character stands still in the
 -- temple of its home town, drawn at the size of the game (no zoom), under the
 -- light of the game clock. Scenes are pictures built from the server map
--- (tools/generate-charselect-scenes.py), one per town, with the temple tile
+-- (tools/generate/generate-charselect-scenes.py), one per town, with the temple tile
 -- at SCENE_TILE of a 62x36 tile picture.
 local SCENE_W, SCENE_H = 62, 36
 local SCENE_TILE_X, SCENE_TILE_Y = 31, 18

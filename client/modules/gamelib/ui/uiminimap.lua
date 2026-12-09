@@ -1,6 +1,6 @@
 -- Guide marks: stairs, holes, shops, banks, temples and quests that every
 -- player sees from the start. They come from /data/minimap-markers.txt, built
--- by tools/generate-minimap-markers.py, one "x,y,z,icon,description" per line.
+-- by tools/generate/generate-minimap-markers.py, one "x,y,z,icon,description" per line.
 -- They are never written to the player's settings, so the marks a player
 -- creates keep working as before. Only the marks near the camera get a widget,
 -- since the file has thousands of stairs.

@@ -2108,6 +2108,7 @@ void LuaScriptInterface::registerFunctions()
 	registerMetaMethod("Monster", "__eq", LuaScriptInterface::luaUserdataCompare);
 
 	registerMethod("Monster", "isMonster", LuaScriptInterface::luaMonsterIsMonster);
+	registerMethod("Monster", "getRaidName", LuaScriptInterface::luaMonsterGetRaidName);
 
 	registerMethod("Monster", "getType", LuaScriptInterface::luaMonsterGetType);
 
@@ -9346,6 +9347,18 @@ int LuaScriptInterface::luaMonsterCreate(lua_State* L)
 	if (monster) {
 		pushUserdata<Monster>(L, monster);
 		setMetatable(L, -1, "Monster");
+	} else {
+		lua_pushnil(L);
+	}
+	return 1;
+}
+
+int LuaScriptInterface::luaMonsterGetRaidName(lua_State* L)
+{
+	// monster:getRaidName() -> name of the raid that spawned it, "" for map spawns
+	const Monster* monster = getUserdata<const Monster>(L, 1);
+	if (monster) {
+		pushString(L, monster->getRaidName());
 	} else {
 		lua_pushnil(L);
 	}

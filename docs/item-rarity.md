@@ -2,7 +2,7 @@
 
 ## Regras
 
-O núcleo atual mantém a raridade como metadados persistentes e identidade visual. Desde a integração das regras clássicas auditadas, esses metadados **não concedem bônus numéricos** de ataque, defesa, vida, mana, velocidade, skills ou resistência. Atributos de refino e efeitos nativos dos equipamentos continuam seguindo suas próprias regras. Os testes verificam essa separação sem reativar os bônus antigos.
+A raridade dá bônus pequenos ao personagem (09/12/2026). Cada status vale conforme o tier: vida máxima, mana máxima e resistência de 1% a 5%; velocidade de +1 a +5 fixos; skills, ataque e defesa de +1 a +3 (metade do tier, arredondada para cima). Somando todo o equipamento, o personagem tem no máximo +10% de vida, +10% de mana, 10% de resistência por elemento, +10 de velocidade e +3 em cada skill. Magic level nunca vem da raridade: não é mais sorteado, e itens antigos com ele não aplicam nem mostram esse status. Um item só dá bônus no próprio slot (arma e escudo nas mãos, o resto onde é vestido); segurado na mão ou no slot de flecha, não dá nada.
 
 Cada equipamento elegível criado pelo loot de monstros pode receber uma raridade. A quantidade de status por item corresponde ao tier: incomum 1, raro 2, épico 3, lendário 4 e mítico 5. Cada item recebe status distintos, sem repetição no mesmo item. A configuração `itemRarityLootChance` usa escala de 0 a 10000; o padrão 1000 representa 10% dos equipamentos elegíveis. As chances originais de cada item no loot continuam valendo.
 
@@ -15,12 +15,12 @@ Cada equipamento elegível criado pelo loot de monstros pode receber uma raridad
 | Mítico | Carmim; 5 marcas | 2% | 5 |
 
 - A primeira linha preserva o status principal do tipo do equipamento: armas recebem ataque, escudos defesa, botas velocidade, joias uma skill, e torso/pernas vida, mana ou resistência.
-- Os status adicionais são sorteados sem repetição entre vida máxima, mana máxima, velocidade, resistências (físico, energia, terra, fogo e gelo) e skills (fist, club, sword, axe, distance, shielding, fishing e magic level). Esses campos são preservados nos equipamentos elegíveis, sem aplicação numérica no personagem.
-- Os valores armazenados e apresentados usam o percentual do tier para vida, mana e resistência; velocidade adicional usa 2% por tier; skills usam +1 por tier. O campo principal de botas varia entre 1–2%, 3–4%, 5–6%, 7–8% ou 9–10%, conforme o tier. Esses valores descrevem os metadados, não aumentos efetivos.
-- Ataque e defesa efetivos preservam os atributos nativos ou refinados do item, sem somar os campos de raridade.
+- Os status adicionais são sorteados sem repetição entre vida máxima, mana máxima, velocidade, resistências (físico, energia, terra, fogo e gelo) e skills (fist, club, sword, axe, distance, shielding, fishing e magic level). Magic level saiu do sorteio.
+- O valor gravado no item continua o antigo; o que vale no jogo e aparece no look é o valor aplicado acima, calculado pelo tier (`Item::getRarityAppliedValue`).
+- Ataque e defesa somam o bônus ao atributo nativo ou refinado do item; varinhas somam o bônus ao dano.
 - Capacetes, mochilas, munição e outros itens empilháveis ficam fora do sorteio.
 
-Equipar, retirar ou transformar um item raro, subir ou perder níveis e alterar máximos via Lua não deve introduzir bônus numéricos de raridade. Efeitos nativos, como a skill de um anel equipado, continuam sendo aplicados e removidos normalmente, uma única vez.
+Equipar, retirar ou transformar um item raro recalcula os bônus uma vez; subir ou perder nível recalcula os percentuais de vida e mana. Efeitos nativos, como a skill de um anel equipado, continuam sendo aplicados e removidos normalmente, uma única vez.
 
 ## Identificação no cliente
 

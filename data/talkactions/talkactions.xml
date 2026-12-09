@@ -30,19 +30,19 @@
 	<talkaction words="/summon" separator=" " script="place_summon.lua" permission="access" minaccounttype="god" usage="/summon monster" help="Creates a monster as your summon." />
 	<talkaction words="/chameleon" separator=" " script="chameleon.lua" permission="access" minaccounttype="god" usage="/chameleon item" help="Disguises you as an item." />
 	<talkaction words="/addskill" separator=" " script="add_skill.lua" permission="access" minaccounttype="god" usage="/addskill name, skill[, count]" help="Adds levels to a skill of a player (level, magic, sword, shielding...)." />
-	<talkaction words="/addatk" separator=" " script="custom/add_attack.lua" permission="access" minaccounttype="god" usage="/addatk amount" help="Raises the attack of the weapon in your hand." />
-	<talkaction words="/resetatk" script="custom/add_attack.lua" permission="access" minaccounttype="god" usage="/resetatk" help="Restores the normal attack of the weapon in your hand." />
+	<talkaction words="/addatk" separator=" " script="data/custom/gmtools/add_attack.lua" permission="access" minaccounttype="god" usage="/addatk amount" help="Raises the attack of the weapon in your hand." />
+	<talkaction words="/resetatk" script="data/custom/gmtools/add_attack.lua" permission="access" minaccounttype="god" usage="/resetatk" help="Restores the normal attack of the weapon in your hand." />
 	<talkaction words="/mccheck" script="mccheck.lua" permission="access" minaccounttype="god" usage="/mccheck" help="Lists players logged in from the same IP." />
 	<talkaction words="/ghost" script="ghost.lua" permission="access" minaccounttype="gamemaster" usage="/ghost" help="Turns invisibility on or off. Invisible GODs also walk through walls." />
 	<talkaction words="/clean" script="clean.lua" permission="access" minaccounttype="god" usage="/clean" help="Removes loose items from the map." />
-	<talkaction words="/chests" script="custom/exploration_chests.lua" permission="access" usage="/chests" help="Shows where each exploration chest is this boot, with a /gotopos." />
+	<talkaction words="/chests" script="data/custom/exploration/talkaction.lua" permission="access" usage="/chests" help="Shows where each exploration chest is this boot, with a /gotopos." />
 	<talkaction words="/storagevalue" separator=" " script="storagevalue.lua" permission="access" usage="/storagevalue key, value" help="Sets a storage value on your own character." />
-	<talkaction words="/globalboost" separator=" " script="global_rate_boost.lua" permission="access" minaccounttype="god" usage="/globalboost exp|skill|magic, percent, hours" help="Boosts a rate for every player for some hours." />
-	<!-- bot detector: alerts only (data/lib/custom/botDetector.lua) -->
-	<talkaction words="/suspects" script="custom/botdetector.lua" permission="access" minaccounttype="gamemaster" usage="/suspects" help="Lists the players the bot detector flagged." />
-	<talkaction words="/botinfo" separator=" " script="custom/botdetector.lua" permission="access" minaccounttype="gamemaster" usage="/botinfo name" help="Shows the bot detector data of a player." />
-	<talkaction words="/botcheck" separator=" " script="custom/botdetector.lua" permission="access" minaccounttype="gamemaster" usage="/botcheck name" help="Sends a human check to a player. The answer is reported back to you." />
-	<talkaction words="/botclear" separator=" " script="custom/botdetector.lua" permission="access" minaccounttype="gamemaster" usage="/botclear name" help="Marks a player as verified for 2 hours." />
+	<talkaction words="/globalboost" separator=" " script="data/custom/globalboost/talkaction.lua" permission="access" minaccounttype="god" usage="/globalboost exp|skill|magic, percent, hours" help="Boosts a rate for every player for some hours." />
+	<!-- bot detector: alerts only (data/custom/botdetector/lib.lua) -->
+	<talkaction words="/suspects" script="data/custom/botdetector/talkaction.lua" permission="access" minaccounttype="gamemaster" usage="/suspects" help="Lists the players the bot detector flagged." />
+	<talkaction words="/botinfo" separator=" " script="data/custom/botdetector/talkaction.lua" permission="access" minaccounttype="gamemaster" usage="/botinfo name" help="Shows the bot detector data of a player." />
+	<talkaction words="/botcheck" separator=" " script="data/custom/botdetector/talkaction.lua" permission="access" minaccounttype="gamemaster" usage="/botcheck name" help="Sends a human check to a player. The answer is reported back to you." />
+	<talkaction words="/botclear" separator=" " script="data/custom/botdetector/talkaction.lua" permission="access" minaccounttype="gamemaster" usage="/botclear name" help="Marks a player as verified for 2 hours." />
 	
 	<!--Tutors -->
 	<talkaction words="/mute" separator=" " script="mute.lua" permission="account" minaccounttype="tutor" usage="/mute name, minutes" help="Mutes a player for 1 to 10080 minutes." />
@@ -51,9 +51,10 @@
 
 	<!-- player talkactions -->
 	<talkaction words="!online" script="online.lua" permission="access" usage="!online" help="Lists the players online." />
+	<talkaction words="!commands" script="data/custom/gmtools/talkaction.lua" permission="access" minaccounttype="gamemaster" usage="!commands" help="Opens this window with the staff commands." />
 	
-	<talkaction words="!human" separator=" " script="custom/botdetector.lua" permission="public" />
-	<talkaction words="!humano" separator=" " script="custom/botdetector.lua" permission="public" />
+	<talkaction words="!human" separator=" " script="data/custom/botdetector/talkaction.lua" permission="public" />
+	<talkaction words="!humano" separator=" " script="data/custom/botdetector/talkaction.lua" permission="public" />
 	
 
 	<!-- test talkactions -->

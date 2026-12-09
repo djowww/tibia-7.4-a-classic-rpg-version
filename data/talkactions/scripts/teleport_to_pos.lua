@@ -4,6 +4,16 @@ function onSay(player, words, param)
 	end
 
 	local split = param:split(",")
-	local position = {x = split[1], y = split[2], z = split[3]}
-	return player:teleportTo(position)
+	local x, y, z = tonumber(split[1]), tonumber(split[2]), tonumber(split[3])
+	if not x or not y or not z then
+		player:sendCancelMessage("Usage: /gotopos x, y, z")
+		return false
+	end
+
+	-- false = the command is not repeated in the default chat (the old
+	-- "return player:teleportTo(...)" showed the coordinates to everyone around)
+	if not player:teleportTo(Position(x, y, z)) then
+		player:sendCancelMessage("You cannot teleport there.")
+	end
+	return false
 end

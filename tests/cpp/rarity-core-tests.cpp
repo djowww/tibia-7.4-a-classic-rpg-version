@@ -523,13 +523,13 @@ int main()
 	require(!weapon->setRarityExtraData(1 | (1 << 5) | (2 << 10) | (3 << 15)),
 		"duplicate extra statuses must be rejected");
 		weapon->setIntAttr(ITEM_ATTRIBUTE_ATTACK, 47);
-		require(weapon->getAttack() == 47, "rarity metadata must not change refined attack under audited rules");
+		require(weapon->getAttack() == 50, "a mythic attack bonus adds +3 to the refined attack");
 		WeaponMelee melee(nullptr);
 		const int32_t rareMeleeDamage = melee.getWeaponDamage(&player, nullptr, weapon, true);
 		weapon->setRarityData(ITEM_RARITY_NONE, ITEM_RARITY_BONUS_NONE, 0, 0);
-		require(rareMeleeDamage == melee.getWeaponDamage(&player, nullptr, weapon, true), "rarity must not change actual melee damage under audited rules");
+		require(rareMeleeDamage != melee.getWeaponDamage(&player, nullptr, weapon, true), "the rarity attack bonus must reach melee damage");
 		weapon->setRarityData(ITEM_RARITY_MYTHIC, ITEM_RARITY_BONUS_ATTACK, 5, 0);
-		require(weapon->getDescription(1).find("Atk:47") != std::string::npos, "look must show refined attack without a numerical rarity bonus");
+		require(weapon->getDescription(1).find("Atk:50") != std::string::npos, "look must show the attack with its rarity bonus");
 		PropWriteStream saved;
 		weapon->serializeAttr(saved);
 		size_t size;
@@ -538,7 +538,7 @@ int main()
 		loaded.init(bytes, size);
 		Item* restored = Item::CreateItem(sword);
 		require(restored->unserializeAttr(loaded), "serialized rarity must load");
-		require(restored->getRarityTier() == ITEM_RARITY_MYTHIC && restored->getAttack() == 47, "rarity metadata and refined attack must persist independently");
+		require(restored->getRarityTier() == ITEM_RARITY_MYTHIC && restored->getAttack() == 50, "rarity metadata and refined attack must persist independently");
 	require(restored->getRarityBonusCount() == 5 && restored->getRarityExtraData() == expectedExtraBonuses,
 		"all rarity statuses must persist with the item");
 		Item* clone = restored->clone();
@@ -553,21 +553,21 @@ int main()
 
 		Item* armorItem = equip(player, armor, CONST_SLOT_ARMOR, ITEM_RARITY_BONUS_MAX_HEALTH_PERCENT, 5);
 		const int32_t hpBase = player.getDefaultStats(STAT_MAXHITPOINTS);
-		require(player.getMaxHealth() == hpBase, "rarity metadata must not grant extra health");
+		require(player.getMaxHealth() == hpBase + hpBase / 100, "an uncommon health bonus gives 1% of maximum health");
 		g_moveEvents->onPlayerEquip(&player, armorItem, CONST_SLOT_ARMOR, false);
-		require(player.getMaxHealth() == hpBase, "repeated equip must not introduce a numerical rarity bonus");
+		require(player.getMaxHealth() == hpBase + hpBase / 100, "repeated equip must not stack the rarity bonus");
 		require(!player.isItemAbilityEnabled(CONST_SLOT_ARMOR), "rarity must not activate native item abilities");
 		Item* legsItem = equip(player, legs, CONST_SLOT_LEGS, ITEM_RARITY_BONUS_MAX_MANA_PERCENT, 5);
 		Item* bootsItem = equip(player, boots, CONST_SLOT_FEET, ITEM_RARITY_BONUS_SPEED_PERCENT, 10);
 		luaCheck("assert(rarityPlayer:addExperience(" + std::to_string(Player::getExpForLevel(20)) + ", false))");
 		const int32_t hpAfterLevel = player.getDefaultStats(STAT_MAXHITPOINTS);
 		const int32_t manaAfterLevel = player.getDefaultStats(STAT_MAXMANAPOINTS);
-		require(hpAfterLevel > hpBase && player.getMaxHealth() == hpAfterLevel, "normal level health gains must remain free of rarity bonuses");
-		require(player.getMaxMana() == static_cast<uint32_t>(manaAfterLevel), "normal level mana gains must remain free of rarity bonuses");
-		require(player.getSpeed() == static_cast<int32_t>(player.getBaseSpeed()), "rarity boots must not change level-based speed");
+		require(hpAfterLevel > hpBase && player.getMaxHealth() == hpAfterLevel + hpAfterLevel / 100, "the health percentage follows the new level");
+		require(player.getMaxMana() == static_cast<uint32_t>(manaAfterLevel + manaAfterLevel / 100), "the mana percentage follows the new level");
+		require(player.getSpeed() == static_cast<int32_t>(player.getBaseSpeed()) + 1, "uncommon boots add a flat +1 speed");
 		luaCheck("assert(rarityPlayer:removeExperience(" + std::to_string(Player::getExpForLevel(20)) + "))");
-		require(player.getMaxHealth() == player.getDefaultStats(STAT_MAXHITPOINTS), "level downgrade must not introduce a rarity health bonus");
-		luaCheck("assert(rarityPlayer:setMaxHealth(1000)); assert(rarityPlayer:getMaxHealth() == 1000); assert(rarityPlayer:setMaxMana(800)); assert(rarityPlayer:getMaxMana() == 800)");
+		require(player.getMaxHealth() == player.getDefaultStats(STAT_MAXHITPOINTS) + player.getDefaultStats(STAT_MAXHITPOINTS) / 100, "level downgrade recomputes the health percentage");
+		luaCheck("assert(rarityPlayer:setMaxHealth(1000)); assert(rarityPlayer:getMaxHealth() == 1010); assert(rarityPlayer:setMaxMana(800)); assert(rarityPlayer:getMaxMana() == 808)");
 		unequip(player, armorItem, CONST_SLOT_ARMOR);
 		unequip(player, legsItem, CONST_SLOT_LEGS);
 		unequip(player, bootsItem, CONST_SLOT_FEET);
@@ -582,9 +582,9 @@ int main()
 	Item* ringItem = equip(player, ring, CONST_SLOT_RING, ITEM_RARITY_BONUS_SKILL, 5, SKILL_SWORD, ITEM_RARITY_MYTHIC);
 		Item* necklaceItem = equip(player, necklace, CONST_SLOT_NECKLACE, ITEM_RARITY_BONUS_SKILL, 3, SKILL_SWORD);
 	const uint32_t ringExtras = ringItem->getRarityExtraData();
-		require(player.getSkillLevel(SKILL_SWORD) == originalSkill, "rarity jewelry must not change sword skill");
+		require(player.getSkillLevel(SKILL_SWORD) == originalSkill + 3, "jewelry sword bonuses add up to the +3 cap");
 		unequip(player, necklaceItem, CONST_SLOT_NECKLACE);
-		require(player.getSkillLevel(SKILL_SWORD) == originalSkill, "removing rarity jewelry must preserve native sword skill");
+		require(player.getSkillLevel(SKILL_SWORD) == originalSkill + 3, "the mythic ring alone still gives its +3");
 
 		// Force the production transform path that replaces the Item instance.
 		ItemType& targetType = Item::items.getItemType(necklace);
@@ -594,7 +594,7 @@ int main()
 		require(transformed && transformed != ringItem, "test must exercise replacement transform");
 	require(transformed->getRarityTier() == ITEM_RARITY_MYTHIC && transformed->getRarityExtraData() == ringExtras,
 		"replacement transform must preserve rarity and all extra statuses");
-		require(player.getSkillLevel(SKILL_SWORD) == originalSkill, "replacement transformation must preserve native sword skill");
+		require(player.getSkillLevel(SKILL_SWORD) == originalSkill, "a ring turned into a necklace gives no bonus in the ring slot");
 		targetType.type = originalType;
 		unequip(player, transformed, CONST_SLOT_RING);
 		require(player.getSkillLevel(SKILL_SWORD) == originalSkill, "transformed bonus must remove once");
@@ -612,7 +612,7 @@ int main()
 		getRandomGenerator().seed(12345);
 		damage = 100;
 		player.blockHit(nullptr, COMBAT_PHYSICALDAMAGE, damage, false, false);
-		require(damage > 0 && rarePhysicalDamage == damage, "rarity resistance metadata must leave native physical armor reduction unchanged");
+		require(damage > 0 && rarePhysicalDamage == damage - damage * 2 / 100, "two uncommon physical resistances take 2% after armor");
 		armorItem->setRarityData(ITEM_RARITY_UNCOMMON, ITEM_RARITY_BONUS_RESISTANCE, 5, 0);
 		legsItem->setRarityData(ITEM_RARITY_UNCOMMON, ITEM_RARITY_BONUS_RESISTANCE, 5, 0);
 		damage = 100;
@@ -624,7 +624,7 @@ int main()
 		Item* shieldItem = Item::CreateItem(shield);
 		shieldItem->setRarityData(ITEM_RARITY_RARE, ITEM_RARITY_BONUS_DEFENSE, 2, 0);
 		shieldItem->setIntAttr(ITEM_ATTRIBUTE_DEFENSE, 30);
-		require(shieldItem->getDefense() == 30, "rarity metadata must not change refined shield defense");
+		require(shieldItem->getDefense() == 31, "a rare defense bonus adds +1 to the refined shield defense");
 		delete shieldItem;
 		WeaponWand wand(nullptr);
 		pugi::xml_document wandConfig;
@@ -635,14 +635,14 @@ int main()
 		require(wand.configureEvent(wandNode), "wand fixture must configure");
 		Item* wandItem = Item::CreateItem(wandId);
 		wandItem->setRarityData(ITEM_RARITY_MYTHIC, ITEM_RARITY_BONUS_ATTACK, 5, 0);
-		require(wand.getWeaponDamage(&player, nullptr, wandItem) == -20, "rarity metadata must not change the isolated wand damage fixture");
+		require(wand.getWeaponDamage(&player, nullptr, wandItem) == -23, "a mythic wand adds +3 damage");
 		delete wandItem;
 		Item* bowItem = equip(player, bowId, CONST_SLOT_RIGHT, ITEM_RARITY_BONUS_ATTACK, 5);
 		Item* arrow = Item::CreateItem(ammoId, 1);
 		WeaponDistance distance(nullptr);
 		const int32_t rareDistanceDamage = distance.getWeaponDamage(&player, nullptr, arrow, true);
 		bowItem->setRarityData(ITEM_RARITY_NONE, ITEM_RARITY_BONUS_NONE, 0, 0);
-		require(rareDistanceDamage == distance.getWeaponDamage(&player, nullptr, arrow, true), "rarity metadata must not change actual ammunition damage");
+		require(rareDistanceDamage != distance.getWeaponDamage(&player, nullptr, arrow, true), "the attack bonus of a rare bow reaches the arrow damage");
 		delete arrow;
 		unequip(player, bowItem, CONST_SLOT_RIGHT);
 

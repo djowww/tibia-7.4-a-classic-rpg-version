@@ -106,6 +106,7 @@ Unmute Player: /unmute nick.
 	player:registerEvent("AchievementsDeath")
 	player:registerEvent("AchievementsAdvance")
 	player:registerEvent("AchievementsOpcode")
+	player:registerEvent("AchievementsLogout")
 	AntigasAchievements.applySpeed(player)
 	player:registerEvent("TaskBoardKill")
 	player:registerEvent("TaskBoard")

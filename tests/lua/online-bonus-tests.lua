@@ -24,8 +24,8 @@ function stopEvent(eventId)
 	return true
 end
 
-dofile("data/lib/custom/onlineBonus.lua")
-dofile("data/lib/custom/antigasBestiary.lua")
+dofile("data/custom/onlinebonus/lib.lua")
+dofile("data/custom/bestiary/lib.lua")
 -- Night and fatigue rules are tested in hunt-rules-tests.lua.
 function Player:applyHuntRules(exp)
 	return exp
@@ -100,7 +100,7 @@ local function popEvent()
 	return eventId, event
 end
 
-dofile("data/creaturescripts/scripts/custom/onlineBonus.lua")
+dofile("data/custom/onlinebonus/creature.lua")
 
 -- Legacy whole-percent values migrate without losing already-earned bonus.
 local legacyPlayer = makePlayer(1000, 23)
