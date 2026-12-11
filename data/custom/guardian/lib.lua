@@ -55,6 +55,13 @@ function Guardian.onExtendedOpcode(player, opcode, buffer)
 		login = { at = os.time() }
 		Guardian.logins[cid] = login
 	end
+	-- The launcher answers once per login: a client repeating the token in a
+	-- loop only gets the last answer again (each bind walks every session).
+	local now = os.time()
+	if login.status and login.answeredAt == now then
+		return true
+	end
+	login.answeredAt = now
 	if type(buffer) ~= "string" or #buffer ~= 32 or buffer:find("[^0-9a-f]") then
 		login.status = "unknown"
 	else

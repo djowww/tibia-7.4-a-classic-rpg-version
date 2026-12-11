@@ -26,7 +26,7 @@ struct Outfit {
 	Outfit(std::string name, uint16_t lookType, bool premium, bool unlocked) :
 		name(std::move(name)), lookType(lookType), premium(premium), unlocked(unlocked) {}
 
-	bool enabled;
+	bool enabled = true;
 	std::string name;
 	uint16_t lookType;
 	bool premium;

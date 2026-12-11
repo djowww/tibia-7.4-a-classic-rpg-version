@@ -3172,7 +3172,10 @@ void Player::onCombatRemoveCondition(Condition* condition)
 			}
 		}
 	} else {
-		if (!canDoAction()) {
+		// Poison, fire and energy run on their own damage reserve and ignore ticks:
+		// postponing them below never ended them, so a cure right after using an
+		// item (exana pox on a friend, cure poison rune) spent mana or the rune for nothing.
+		if (!canDoAction() && !dynamic_cast<ConditionDamage*>(condition)) {
 			const uint32_t delay = getNextActionTime();
 			const int32_t ticks = delay - (delay % EVENT_CREATURE_THINK_INTERVAL);
 			if (ticks < 0) {

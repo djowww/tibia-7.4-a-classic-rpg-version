@@ -2217,6 +2217,7 @@ void LuaScriptInterface::registerFunctions()
 
 	registerMethod("House", "getOwnerGuid", LuaScriptInterface::luaHouseGetOwnerGuid);
 	registerMethod("House", "setOwnerGuid", LuaScriptInterface::luaHouseSetOwnerGuid);
+	registerMethod("House", "setPaidUntil", LuaScriptInterface::luaHouseSetPaidUntil);
 
 	registerMethod("House", "getBeds", LuaScriptInterface::luaHouseGetBeds);
 	registerMethod("House", "getBedCount", LuaScriptInterface::luaHouseGetBedCount);
@@ -10368,6 +10369,24 @@ int LuaScriptInterface::luaHouseSetOwnerGuid(lua_State* L)
 	} else {
 		lua_pushnil(L);
 	}
+	return 1;
+}
+
+int LuaScriptInterface::luaHouseSetPaidUntil(lua_State* L)
+{
+	// house:setPaidUntil(timestamp): rent already paid up to this time (written to the database too)
+	House* house = getUserdata<House>(L, 1);
+	if (!house) {
+		lua_pushnil(L);
+		return 1;
+	}
+
+	const time_t paidUntil = getNumber<time_t>(L, 2);
+	house->setPaidUntil(paidUntil);
+	house->setPayRentWarnings(0);
+	std::ostringstream query;
+	query << "UPDATE `houses` SET `paid` = " << paidUntil << ", `warnings` = 0 WHERE `id` = " << house->getId();
+	pushBoolean(L, Database::getInstance()->executeQuery(query.str()));
 	return 1;
 }
 
